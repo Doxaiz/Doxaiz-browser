@@ -6,7 +6,6 @@ on:
       - arena/cce2a0e5-doxaiz-browser
     paths:
       - .github/workflows/cef-windows-spike.yml
-      - docs/cef-spike.md
   workflow_dispatch:
 
 permissions:
