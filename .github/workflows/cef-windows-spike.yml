@@ -49,6 +49,25 @@ jobs:
           }
           Get-ChildItem $bundle | Select-Object Name, Length
 
+      - name: Smoke-launch CEF on a blank page
+        shell: pwsh
+        working-directory: .cef-rs
+        run: |
+          $bundle = (Resolve-Path ./target/doxaiz-cef-spike).Path
+          $app = Join-Path $bundle 'cefsimple.exe'
+          $process = Start-Process -FilePath $app -ArgumentList '--url=about:blank' -WorkingDirectory $bundle -PassThru
+          try {
+            Start-Sleep -Seconds 10
+            $process.Refresh()
+            if ($process.HasExited) {
+              throw "CEF sample exited early with code $($process.ExitCode)."
+            }
+            Write-Output "CEF sample remained running for 10 seconds (PID $($process.Id))."
+          }
+          finally {
+            Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+          }
+
       - name: Upload disposable upstream sample artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
