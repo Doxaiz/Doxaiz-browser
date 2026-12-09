@@ -1,0 +1,58 @@
+name: CEF Windows spike (upstream sample only)
+
+on:
+  push:
+    branches:
+      - arena/cce2a0e5-doxaiz-browser
+    paths:
+      - .github/workflows/cef-windows-spike.yml
+      - docs/cef-spike.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-upstream-cefsimple:
+    name: Build pinned cef-rs cefsimple sample
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - name: Checkout Doxaiz research branch
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Checkout pinned cef-rs source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: tauri-apps/cef-rs
+          ref: da1a10e485f12e3dd8af978bdfdfe1af0f850057
+          path: .cef-rs
+          persist-credentials: false
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # pinned action revision
+        with:
+          toolchain: stable
+
+      - name: Build and bundle upstream cefsimple with sandbox feature
+        shell: pwsh
+        working-directory: .cef-rs
+        run: cargo run --bin bundle-cef-app -- cefsimple -o ./target/doxaiz-cef-spike
+
+      - name: Verify bundle output exists
+        shell: pwsh
+        working-directory: .cef-rs
+        run: |
+          $bundle = Resolve-Path ./target/doxaiz-cef-spike
+          if (-not (Test-Path "$bundle/cefsimple.exe")) {
+            throw "Expected bundled cefsimple.exe was not produced."
+          }
+          Get-ChildItem $bundle | Select-Object Name, Length
+
+      - name: Upload disposable upstream sample artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: cefsimple-upstream-windows-x64-${{ github.run_number }}
+          path: .cef-rs/target/doxaiz-cef-spike/
+          if-no-files-found: error
+          retention-days: 7
