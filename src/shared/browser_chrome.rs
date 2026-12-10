@@ -401,7 +401,7 @@ pub fn create_root_view(
     let state = Arc::new(Mutex::new(TabState {
         tab_strip: tab_strip.clone(),
         tab_strip_layout,
-        content_panel,
+        content_panel: content_panel.clone(),
         tabs: Vec::new(),
         next_tab_key: 1,
         active_index: 0,
