@@ -44,7 +44,9 @@ wrap_button_delegate! {
 }
 
 wrap_textfield_delegate! {
-    struct AddressBarDelegate;
+    struct AddressBarDelegate {
+        _marker: (),
+    }
 
     impl ViewDelegate {}
 
@@ -130,7 +132,7 @@ pub fn create_root_view(
     add_navigation_button(&mut toolbar, "Вперёд", NavigationAction::Forward);
     add_navigation_button(&mut toolbar, "Обновить", NavigationAction::Reload);
 
-    let mut address_delegate = AddressBarDelegate::new();
+    let mut address_delegate = AddressBarDelegate::new(());
     let mut address_bar = textfield_create(Some(&mut address_delegate))?;
     let placeholder = CefString::from("Адрес сайта (поиск пока не настроен)");
     address_bar.set_placeholder_text(Some(&placeholder));
