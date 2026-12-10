@@ -14,6 +14,7 @@ struct BrowserTab {
     key: u64,
     view: BrowserView,
     button: LabelButton,
+    close_button: LabelButton,
     id: Option<i32>,
     url: String,
     title: Option<String>,
@@ -86,6 +87,8 @@ impl TabState {
         self.content_panel.remove_child_view(Some(&mut tab_view));
         let mut tab_button = View::from(&tab.button);
         self.tab_strip.remove_child_view(Some(&mut tab_button));
+        let mut close_button = View::from(&tab.close_button);
+        self.tab_strip.remove_child_view(Some(&mut close_button));
         if self.tabs.is_empty() {
             self.active_index = 0;
             return;
@@ -210,6 +213,24 @@ wrap_button_delegate! {
 }
 
 wrap_button_delegate! {
+    struct CloseTabButtonDelegate {
+        state: Weak<Mutex<TabState>>,
+        key: u64,
+    }
+
+    impl ViewDelegate {}
+
+    impl ButtonDelegate {
+        fn on_button_pressed(&self, _button: Option<&mut Button>) {
+            let Some(state) = self.state.upgrade() else {
+                return;
+            };
+            close_tab(&state, self.key);
+        }
+    }
+}
+
+wrap_button_delegate! {
     struct NewTabButtonDelegate {
         state: Weak<Mutex<TabState>>,
     }
@@ -283,6 +304,24 @@ fn address_to_url(address: &str) -> Option<String> {
     Some(format!("https://{address}"))
 }
 
+fn close_tab(state: &Arc<Mutex<TabState>>, key: u64) {
+    let browser = {
+        let Ok(state) = state.lock() else {
+            return;
+        };
+        let Some(tab) = state.tabs.iter().find(|tab| tab.key == key) else {
+            return;
+        };
+        tab.view.browser()
+    };
+
+    // Closing the last tab closes the final CEF browser and therefore the application window.
+    // For other tabs, CEF's normal lifecycle callback removes the BrowserView and its controls.
+    if let Some(host) = browser.and_then(|browser| browser.host()) {
+        host.close_browser(0);
+    }
+}
+
 fn append_tab(state: &Arc<Mutex<TabState>>, browser_view: BrowserView, url: &str) {
     let (index, key, tab_strip, tab_strip_layout, content_panel) = {
         let mut state = state.lock().expect("Tab state mutex poisoned");
@@ -297,18 +336,27 @@ fn append_tab(state: &Arc<Mutex<TabState>>, browser_view: BrowserView, url: &str
         )
     };
 
-    browser_view.set_visible(0);
-    let mut browser_child = View::from(&browser_view);
-    content_panel.add_child_view(Some(&mut browser_child));
-
     let mut delegate = TabButtonDelegate::new(Arc::downgrade(state), key);
     let label = CefString::from(format!("Вкладка {}", index + 1).as_str());
     let Some(button) = label_button_create(Some(&mut delegate), Some(&label)) else {
         return;
     };
+    let mut close_delegate = CloseTabButtonDelegate::new(Arc::downgrade(state), key);
+    let close_label = CefString::from("×");
+    let Some(close_button) =
+        label_button_create(Some(&mut close_delegate), Some(&close_label))
+    else {
+        return;
+    };
+    browser_view.set_visible(0);
+    let mut browser_child = View::from(&browser_view);
+    content_panel.add_child_view(Some(&mut browser_child));
+
     let mut button_view = View::from(&button);
     tab_strip.add_child_view(Some(&mut button_view));
     tab_strip_layout.set_flex_for_view(Some(&mut button_view), 1);
+    let mut close_button_view = View::from(&close_button);
+    tab_strip.add_child_view(Some(&mut close_button_view));
 
     let id = browser_view.browser().map(|browser| browser.identifier());
     let mut state = state.lock().expect("Tab state mutex poisoned");
@@ -316,6 +364,7 @@ fn append_tab(state: &Arc<Mutex<TabState>>, browser_view: BrowserView, url: &str
         key,
         view: browser_view,
         button,
+        close_button,
         id,
         url: url.to_owned(),
         title: None,
