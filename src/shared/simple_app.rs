@@ -96,7 +96,7 @@ wrap_browser_view_delegate! {
             };
             let mut window_delegate = SimpleWindowDelegate::new(
                 RefCell::new(Some(popup_browser_view.clone())),
-                RefCell::new(root_view),
+                RefCell::new(Some(root_view)),
                 self.runtime_style,
                 ShowState::NORMAL,
             );
@@ -210,7 +210,7 @@ wrap_browser_process_handler! {
                 .expect("Failed to create the Doxaiz Views shell");
                 let mut delegate = SimpleWindowDelegate::new(
                     RefCell::new(Some(browser_view)),
-                    RefCell::new(root_view),
+                    RefCell::new(Some(root_view)),
                     runtime_style,
                     initial_show_state,
                 );
