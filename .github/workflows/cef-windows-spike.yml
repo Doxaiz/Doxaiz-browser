@@ -281,12 +281,19 @@ jobs:
           if ($LASTEXITCODE -eq 0) {
             throw "Release $env:RELEASE_TAG already exists; refusing to overwrite it."
           }
-          gh release create $env:RELEASE_TAG $archive $checksumFile `
+          $releaseOutput = & gh release create $env:RELEASE_TAG $archive $checksumFile `
             --repo $env:GITHUB_REPOSITORY `
             --target $commit `
             --title "Doxaiz $env:RELEASE_TAG — public test build" `
             --notes-file $notesFile `
-            --prerelease
-          if ($LASTEXITCODE -ne 0) {
-            throw 'Failed to create the public test prerelease.'
+            --prerelease 2>&1
+          $releaseExitCode = $LASTEXITCODE
+          if ($releaseExitCode -ne 0) {
+            foreach ($line in $releaseOutput) {
+              $line = "$line" -replace "[`r`n]+", ' '
+              $line = $line.Replace('%', '%25')
+              Write-Output "::error title=Release upload::$line"
+            }
+            throw "Failed to create the public test prerelease (gh exit $releaseExitCode)."
           }
+          $releaseOutput | ForEach-Object { Write-Output $_ }
