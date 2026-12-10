@@ -258,7 +258,7 @@ wrap_display_handler! {
             url: Option<&CefString>,
         ) {
             if browser.is_some_and(|browser| browser.is_popup() == 0)
-                && frame.is_some_and(|frame| frame.is_main())
+                && frame.is_some_and(|frame| frame.is_main() != 0)
             {
                 if let Some(url) = url {
                     let handler = self.inner.lock().expect("Failed to lock inner");
