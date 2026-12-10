@@ -113,7 +113,7 @@ pub fn create_root_view(
     initial_address: &str,
     address_bar_state: AddressBarState,
 ) -> Option<Panel> {
-    let mut root = panel_create(None)?;
+    let root = panel_create(None)?;
     let root_settings = BoxLayoutSettings {
         horizontal: 0,
         ..Default::default()
