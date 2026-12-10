@@ -207,7 +207,7 @@ jobs:
           $commit = (git rev-parse HEAD).Trim()
 
           $bundle = (Resolve-Path target/doxaiz-preview).Path
-          foreach ($requiredFile in @('doxaiz.exe', 'doxaiz.dll', 'libcef.dll', 'LICENSE.txt')) {
+          foreach ($requiredFile in @('doxaiz.exe', 'doxaiz.dll', 'libcef.dll', 'CREDITS.html')) {
             if (-not (Test-Path (Join-Path $bundle $requiredFile))) {
               throw "Expected bundled file was not produced: $requiredFile"
             }
