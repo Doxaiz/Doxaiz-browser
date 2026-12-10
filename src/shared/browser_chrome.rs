@@ -185,7 +185,7 @@ wrap_browser_view_delegate! {
 }
 
 wrap_panel_delegate! {
-    struct SidebarPanelDelegate;
+    struct SidebarPanelDelegate {}
 
     impl ViewDelegate {
         fn preferred_size(&self, _view: Option<&mut View>) -> Size {
