@@ -41,6 +41,8 @@ jobs:
       - name: Build and bundle Doxaiz with CEF sandbox support
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Continue'
+          $PSNativeCommandUseErrorActionPreference = $false
           $output = & cargo run --manifest-path .cef-rs/cef/Cargo.toml --features sandbox --bin bundle-cef-app -- doxaiz --release --output target/doxaiz-probe 2>&1
           $buildExitCode = $LASTEXITCODE
           $output | ForEach-Object { Write-Output $_ }

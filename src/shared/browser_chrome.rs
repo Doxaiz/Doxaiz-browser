@@ -133,7 +133,7 @@ pub fn create_root_view(
     add_navigation_button(&mut toolbar, "Обновить", NavigationAction::Reload);
 
     let mut address_delegate = AddressBarDelegate::new(());
-    let mut address_bar = textfield_create(Some(&mut address_delegate))?;
+    let address_bar = textfield_create(Some(&mut address_delegate))?;
     let placeholder = CefString::from("Адрес сайта (поиск пока не настроен)");
     address_bar.set_placeholder_text(Some(&placeholder));
     let initial_address = CefString::from(initial_address);
