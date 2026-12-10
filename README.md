@@ -15,7 +15,7 @@
 - [Исследование движков, требования, безопасность и план тестов](docs/engine-research.md)
 - [Критерии готовности к локальному тестовому выпуску и текущие блокеры](docs/release-readiness.md)
 - [Первый CEF spike на GitHub Actions](docs/cef-spike.md) — собирает только upstream `cefsimple`, не Doxaiz
-- [Обзор 13 CEF/browser примеров](docs/browser-examples-survey.md) — архитектуры, лицензии и ограничения
+- [Обзор 14 сгруппированных CEF/browser примеров (15 проектов)](docs/browser-examples-survey.md) — архитектуры, лицензии и ограничения
 
 ## Что важно
 
