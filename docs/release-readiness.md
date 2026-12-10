@@ -22,8 +22,8 @@
 
 ## Проверки этого checkout
 
-- Windows CI run [48610065619](https://github.com/Doxaiz/Doxaiz-browser/actions/runs/48610065619) успешно собрал upstream `cefsimple` и Doxaiz; оба прошли smoke-запуск на `windows-2022`. В Doxaiz запуске открывалась встроенная стартовая data-page, а лог подтвердил событие её загрузки.
-- Публичный prerelease [v0.1.0-test.4](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.1.0-test.4) собран и опубликован отдельным Windows run [48612361908](https://github.com/Doxaiz/Doxaiz-browser/actions/runs/48612361908).
+- Windows CI run [48617881806](https://github.com/Doxaiz/Doxaiz-browser/actions/runs/48617881806) успешно собрал upstream `cefsimple` и Doxaiz; оба прошли smoke-запуск на `windows-2022`. В Doxaiz запуске открывалась встроенная стартовая data-page, а лог подтвердил событие её загрузки.
+- Публичный prerelease [v0.1.0-test.5](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.1.0-test.5) собран и опубликован отдельным Windows run [48620494103](https://github.com/Doxaiz/Doxaiz-browser/actions/runs/48620494103).
 - CI не проверяет ручные клики/вкладки, визуальную отрисовку, реальный поисковый запрос, Windows 10, эффективное enforcement sandbox, расширения или производительность.
 - В локальной среде нет `rustc` и `cargo`; локальная Windows-сборка невозможна.
 - Перед отправкой выполнен `git diff --check`; он прошёл.
