@@ -47,16 +47,13 @@ jobs:
           $buildExitCode = $LASTEXITCODE
           $output | ForEach-Object { Write-Output $_ }
           if ($buildExitCode -ne 0) {
-            Write-Output "::error::Cargo bundler exited with code $buildExitCode. Matching diagnostics follow."
-            $diagnostics = @($output | Where-Object { "$_" -match '(?i)(error|failed|cannot|could not|not found|warning)' })
-            if ($diagnostics.Count -gt 0) {
-              $diagnostics | Select-Object -Last 40 | ForEach-Object { Write-Output "::error::$($_)" }
-            } else {
-              $output | Select-Object -Last 40 | ForEach-Object { Write-Output "::error::$($_)" }
+            # GitHub limits check-run annotations, so expose the exact final build output rather
+            # than a broad filtered list that can omit the compiler's terminal error.
+            $output | Select-Object -Last 12 | ForEach-Object {
+              $line = "$_" -replace "`e\[[0-9;]*m", ''
+              $line = $line.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Output "::error::$line"
             }
-            # Preserve the raw tail in annotations so failures remain diagnosable when runner logs
-            # are temporarily unavailable through the GitHub Actions log endpoint.
-            $output | Select-Object -Last 60 | ForEach-Object { Write-Output "::error title=Build output::$($_)" }
             exit $buildExitCode
           }
 
