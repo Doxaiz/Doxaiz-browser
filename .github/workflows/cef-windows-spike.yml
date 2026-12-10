@@ -54,6 +54,9 @@ jobs:
             } else {
               $output | Select-Object -Last 40 | ForEach-Object { Write-Output "::error::$($_)" }
             }
+            # Preserve the raw tail in annotations so failures remain diagnosable when runner logs
+            # are temporarily unavailable through the GitHub Actions log endpoint.
+            $output | Select-Object -Last 60 | ForEach-Object { Write-Output "::error title=Build output::$($_)" }
             exit $buildExitCode
           }
 
