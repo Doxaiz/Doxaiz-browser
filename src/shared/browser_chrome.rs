@@ -8,6 +8,7 @@ enum NavigationAction {
     Back,
     Forward,
     Reload,
+    Home,
 }
 
 struct BrowserTab {
@@ -71,8 +72,9 @@ impl TabState {
         );
         if index == self.active_index {
             if let Some(address_bar) = self.address_bar.as_ref() {
-                let url = CefString::from(url);
-                address_bar.set_text(Some(&url));
+                let display = display_address(url);
+                let display = CefString::from(display);
+                address_bar.set_text(Some(&display));
             }
         }
     }
@@ -126,8 +128,8 @@ impl TabState {
         }
         self.refresh_tab_labels();
         if let (Some(address_bar), Some(tab)) = (self.address_bar.as_ref(), self.tabs.get(index)) {
-            let url = CefString::from(tab.url.as_str());
-            address_bar.set_text(Some(&url));
+            let display = CefString::from(display_address(&tab.url));
+            address_bar.set_text(Some(&display));
         }
     }
 
@@ -201,6 +203,45 @@ wrap_button_delegate! {
                 NavigationAction::Back => browser.go_back(),
                 NavigationAction::Forward => browser.go_forward(),
                 NavigationAction::Reload => browser.reload(),
+                NavigationAction::Home => {
+                    let url = super::start_page::data_url();
+                    if let Some(frame) = browser.main_frame() {
+                        frame.load_url(Some(&url));
+                    }
+                }
+            }
+        }
+    }
+}
+
+wrap_button_delegate! {
+    struct BookmarkButtonDelegate {
+        state: Weak<Mutex<TabState>>,
+        url: String,
+    }
+
+    impl ViewDelegate {}
+
+    impl ButtonDelegate {
+        fn on_button_pressed(&self, _button: Option<&mut Button>) {
+            let Some(state) = self.state.upgrade() else {
+                return;
+            };
+            let browser = state.lock().ok().and_then(|state| state.active_browser());
+            let Some(browser) = browser else {
+                return;
+            };
+            if let Some(frame) = browser.main_frame() {
+                let url = CefString::from(self.url.as_str());
+                super::diagnostics::record(
+                    "bookmark.opened",
+                    &format!(
+                        "browser_id={} origin={}",
+                        browser.identifier(),
+                        super::diagnostics::url_origin(&self.url)
+                    ),
+                );
+                frame.load_url(Some(&url));
             }
         }
     }
@@ -311,19 +352,59 @@ wrap_textfield_delegate! {
 
 fn address_to_url(address: &str) -> Option<String> {
     let address = address.trim();
-    if address.is_empty() || address.chars().any(char::is_whitespace) {
+    if address.is_empty() {
         return None;
     }
-    if address.starts_with("http://")
-        || address.starts_with("https://")
-        || address.starts_with("about:")
-    {
+    let is_web_url = address
+        .get(..7)
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case("http://"))
+        || address
+            .get(..8)
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("https://"));
+    if is_web_url || address.starts_with("about:") {
         return Some(address.to_owned());
     }
     if address.contains("://") {
         return None;
     }
-    Some(format!("https://{address}"))
+
+    let possible_host = address
+        .rsplit_once(':')
+        .filter(|(_, port)| !port.is_empty() && port.bytes().all(|byte| byte.is_ascii_digit()))
+        .map(|(host, _)| host)
+        .unwrap_or(address);
+    let looks_like_host = possible_host.contains('.')
+        || possible_host.eq_ignore_ascii_case("localhost");
+    if looks_like_host
+        && !address.contains('@')
+        && !address.chars().any(char::is_whitespace)
+    {
+        return Some(format!("https://{address}"));
+    }
+    Some(format!(
+        "https://yandex.ru/search/?text={}",
+        encode_query_component(address)
+    ))
+}
+
+fn encode_query_component(value: &str) -> String {
+    let mut encoded = String::with_capacity(value.len());
+    for byte in value.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
+            encoded.push(byte as char);
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+fn display_address(url: &str) -> &str {
+    if super::start_page::is_start_page_url(url) || url == "about:blank" {
+        ""
+    } else {
+        url
+    }
 }
 
 fn close_tab(state: &Arc<Mutex<TabState>>, key: u64) {
@@ -424,7 +505,7 @@ fn open_new_tab(state: &Arc<Mutex<TabState>>) {
     let Some(mut client) = browser.host().and_then(|host| host.client()) else {
         return;
     };
-    let url = CefString::from("about:blank");
+    let url = super::start_page::data_url();
     let settings = BrowserSettings::default();
     let mut delegate = ShellBrowserViewDelegate::new(runtime_style);
     if let Some(browser_view) = browser_view_create(
@@ -435,8 +516,23 @@ fn open_new_tab(state: &Arc<Mutex<TabState>>) {
         None,
         Some(&mut delegate),
     ) {
-        append_tab(state, browser_view, "about:blank");
+        append_tab(state, browser_view, "");
     }
+}
+
+fn add_bookmark_button(
+    toolbar: &mut Panel,
+    state: &Arc<Mutex<TabState>>,
+    label: &str,
+    url: &str,
+) {
+    let mut delegate = BookmarkButtonDelegate::new(Arc::downgrade(state), url.to_owned());
+    let label = CefString::from(label);
+    let Some(button) = label_button_create(Some(&mut delegate), Some(&label)) else {
+        return;
+    };
+    let mut view = View::from(&button);
+    toolbar.add_child_view(Some(&mut view));
 }
 
 fn add_navigation_button(
@@ -483,6 +579,14 @@ pub fn create_root_view(
     };
     let toolbar_layout = toolbar.set_to_box_layout(Some(&toolbar_settings))?;
 
+    let mut bookmarks_bar = panel_create(None)?;
+    let bookmarks_settings = BoxLayoutSettings {
+        horizontal: 1,
+        between_child_spacing: 3,
+        ..Default::default()
+    };
+    let _bookmarks_layout = bookmarks_bar.set_to_box_layout(Some(&bookmarks_settings))?;
+
     let content_panel = panel_create(None)?;
     content_panel.set_to_fill_layout()?;
 
@@ -497,13 +601,51 @@ pub fn create_root_view(
         runtime_style,
     }));
 
-    add_navigation_button(&mut toolbar, &state, "Назад", NavigationAction::Back);
-    add_navigation_button(&mut toolbar, &state, "Вперёд", NavigationAction::Forward);
-    add_navigation_button(&mut toolbar, &state, "Обновить", NavigationAction::Reload);
+    add_navigation_button(&mut toolbar, &state, "←", NavigationAction::Back);
+    add_navigation_button(&mut toolbar, &state, "→", NavigationAction::Forward);
+    add_navigation_button(&mut toolbar, &state, "↻", NavigationAction::Reload);
+    add_navigation_button(&mut toolbar, &state, "⌂", NavigationAction::Home);
+
+    add_bookmark_button(
+        &mut bookmarks_bar,
+        &state,
+        "Яндекс",
+        "https://yandex.ru/",
+    );
+    add_bookmark_button(
+        &mut bookmarks_bar,
+        &state,
+        "Почта",
+        "https://mail.yandex.ru/",
+    );
+    add_bookmark_button(
+        &mut bookmarks_bar,
+        &state,
+        "Видео",
+        "https://www.youtube.com/",
+    );
+    add_bookmark_button(
+        &mut bookmarks_bar,
+        &state,
+        "Карты",
+        "https://yandex.ru/maps/",
+    );
+    add_bookmark_button(
+        &mut bookmarks_bar,
+        &state,
+        "ВКонтакте",
+        "https://vk.com/",
+    );
+    add_bookmark_button(
+        &mut bookmarks_bar,
+        &state,
+        "GitHub",
+        "https://github.com/",
+    );
 
     let mut address_delegate = AddressBarDelegate::new(Arc::downgrade(&state));
     let address_bar = textfield_create(Some(&mut address_delegate))?;
-    let placeholder = CefString::from("Адрес сайта (поиск пока не настроен)");
+    let placeholder = CefString::from("Поиск или адрес сайта");
     address_bar.set_placeholder_text(Some(&placeholder));
     let initial_address = CefString::from(initial_address);
     address_bar.set_text(Some(&initial_address));
@@ -526,12 +668,53 @@ pub fn create_root_view(
     root.add_child_view(Some(&mut tab_strip_view));
     let mut toolbar_view = View::from(&toolbar);
     root.add_child_view(Some(&mut toolbar_view));
+    let mut bookmarks_view = View::from(&bookmarks_bar);
+    root.add_child_view(Some(&mut bookmarks_view));
     let mut content_view = View::from(&content_panel);
     root.add_child_view(Some(&mut content_view));
     root_layout.set_flex_for_view(Some(&mut content_view), 1);
 
     append_tab(&state, browser_view, initial_address.to_string().as_str());
     Some((root, state))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::address_to_url;
+
+    #[test]
+    fn hostnames_open_directly_and_other_text_uses_yandex_search() {
+        assert_eq!(
+            address_to_url("example.com"),
+            Some("https://example.com".into())
+        );
+        assert_eq!(
+            address_to_url("localhost:3000"),
+            Some("https://localhost:3000".into())
+        );
+        assert_eq!(
+            address_to_url("doxaiz browser"),
+            Some("https://yandex.ru/search/?text=doxaiz%20browser".into())
+        );
+        assert_eq!(
+            address_to_url("name@example.com"),
+            Some("https://yandex.ru/search/?text=name%40example.com".into())
+        );
+        assert_eq!(
+            address_to_url("новый браузер"),
+            Some(
+                "https://yandex.ru/search/?text=%D0%BD%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%B1%D1%80%D0%B0%D1%83%D0%B7%D0%B5%D1%80"
+                    .into()
+            )
+        );
+    }
+
+    #[test]
+    fn explicit_internal_and_web_urls_are_preserved() {
+        assert_eq!(address_to_url("https://example.com/a"), Some("https://example.com/a".into()));
+        assert_eq!(address_to_url("about:blank"), Some("about:blank".into()));
+        assert_eq!(address_to_url(""), None);
+    }
 }
 
 pub fn create_browser_view(

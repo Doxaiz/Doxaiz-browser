@@ -121,14 +121,21 @@ wrap_browser_process_handler! {
             }
 
             let settings = BrowserSettings::default();
-            let url = CefString::from(&command_line.switch_value(Some(&CefString::from("url"))))
-                .to_string();
-            let url = if url.is_empty() {
-                "about:blank"
+            let requested_url = CefString::from(
+                &command_line.switch_value(Some(&CefString::from("url"))),
+            )
+            .to_string();
+            let is_start_page = requested_url.is_empty();
+            let url = if is_start_page {
+                super::start_page::data_url()
             } else {
-                url.as_str()
+                CefString::from(requested_url.as_str())
             };
-            let url = CefString::from(url);
+            let initial_address = if is_start_page {
+                ""
+            } else {
+                requested_url.as_str()
+            };
 
             // Use the tabbed Views shell by default. `--use-native` remains a raw-window probe.
             let use_views = command_line.has_switch(Some(&CefString::from("use-native"))) == 0;
@@ -142,12 +149,9 @@ wrap_browser_process_handler! {
                     return;
                 };
 
-                let (root_view, tab_state) = create_root_view(
-                    browser_view,
-                    &url.to_string(),
-                    runtime_style,
-                )
-                .expect("Failed to create the Doxaiz tabbed Views shell");
+                let (root_view, tab_state) =
+                    create_root_view(browser_view, initial_address, runtime_style)
+                        .expect("Failed to create the Doxaiz tabbed Views shell");
 
                 if let Some(handler) = SimpleHandler::instance() {
                     handler

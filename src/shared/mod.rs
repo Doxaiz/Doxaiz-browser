@@ -7,6 +7,7 @@ pub mod diagnostics;
 pub mod resources;
 pub mod simple_app;
 pub mod simple_handler;
+pub mod start_page;
 
 #[cfg(target_os = "macos")]
 pub type Library = library_loader::LibraryLoader;

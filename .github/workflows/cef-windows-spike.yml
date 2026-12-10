@@ -22,7 +22,7 @@ on:
         description: Test release tag (v0.1.0-test.N)
         required: true
         type: string
-        default: v0.1.0-test.2
+        default: v0.1.0-test.3
 
 permissions:
   contents: read
@@ -81,12 +81,12 @@ jobs:
           }
           Get-ChildItem $bundle | Select-Object Name, Length
 
-      - name: Smoke-launch Doxaiz CEF probe
+      - name: Smoke-launch Doxaiz CEF probe and start page
         shell: pwsh
         run: |
           $bundle = (Resolve-Path target/doxaiz-probe).Path
           $app = Join-Path $bundle 'doxaiz.exe'
-          $process = Start-Process -FilePath $app -ArgumentList '--url=about:blank' -WorkingDirectory $bundle -PassThru
+          $process = Start-Process -FilePath $app -WorkingDirectory $bundle -PassThru
           try {
             Start-Sleep -Seconds 10
             $process.Refresh()
@@ -230,8 +230,10 @@ jobs:
           Effective CEF sandbox enforcement, extension compatibility, privacy behavior, and
           security have not been independently validated. Do not use real accounts, passwords,
           payment data, or an existing browser profile. No installer or auto-updater is included.
-          The UI supports basic navigation and creating, switching, and closing tabs; search,
-          profiles, extensions, and other production-browser features are absent.
+          The UI includes a custom Doxaiz new-tab page, basic Yandex web search, a short built-in
+          bookmarks row, and creating, switching, and closing tabs. Search text is sent to Yandex;
+          it is not included in Doxaiz diagnostics. Profiles, extensions, settings, and other
+          production-browser features are absent.
 
           TEMPORARY TEST DIAGNOSTICS: the app writes a local log to
           %LOCALAPPDATA%\Doxaiz\Logs\doxaiz-diagnostics.log (or a Doxaiz\Logs folder under
@@ -248,7 +250,7 @@ jobs:
           "@ | Set-Content -Path (Join-Path $bundle 'TEST-BUILD-NOTICE.txt') -Encoding utf8
 
           $smoke = Start-Process -FilePath (Join-Path $bundle 'doxaiz.exe') `
-            -ArgumentList '--url=about:blank' -WorkingDirectory $bundle -PassThru
+            -WorkingDirectory $bundle -PassThru
           try {
             Start-Sleep -Seconds 10
             $smoke.Refresh()
@@ -273,7 +275,10 @@ jobs:
           if (-not (Select-String -Path $diagnosticsLog -Pattern 'app.started' -Quiet)) {
             throw 'The local diagnostics log does not contain the app.started event.'
           }
-          Write-Output "Local diagnostics log created and app.started recorded: $diagnosticsLog"
+          if (-not (Select-String -Path $diagnosticsLog -Pattern 'navigation.address_changed.*origin=data:' -Quiet)) {
+            throw 'The local diagnostics log does not confirm that the Doxaiz start page loaded.'
+          }
+          Write-Output "Local diagnostics log confirms app startup and start-page navigation: $diagnosticsLog"
 
           $archive = Join-Path (Resolve-Path target).Path "Doxaiz-$env:RELEASE_TAG-windows-x64.zip"
           Compress-Archive -Path (Join-Path $bundle '*') -DestinationPath $archive -CompressionLevel Optimal
@@ -293,8 +298,10 @@ jobs:
           evaluation; do not use real accounts, passwords, payment data, or an existing profile.
 
           The package contains a Windows x64 CEF bundle, a checksum, and third-party notices.
-          The shell supports basic navigation and creating, switching, and closing tabs. Search,
-          profiles, extensions, and production-browser safeguards are not implemented.
+          The shell includes a custom Doxaiz new-tab page, basic Yandex web search, a built-in
+          bookmarks row, and creating, switching, and closing tabs. Search text is sent to Yandex
+          and is not included in Doxaiz diagnostics. Profiles, extensions, settings, and
+          production-browser safeguards are not implemented.
 
           Temporary diagnostic logging is enabled by default for this test build. Logs are stored
           locally at %LOCALAPPDATA%\Doxaiz\Logs\doxaiz-diagnostics.log (or under the system
