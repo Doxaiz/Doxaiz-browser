@@ -40,7 +40,14 @@ jobs:
 
       - name: Build and bundle Doxaiz with CEF sandbox support
         shell: pwsh
-        run: cargo run --manifest-path .cef-rs/cef/Cargo.toml --features sandbox --bin bundle-cef-app -- doxaiz --release --output target/doxaiz-probe
+        run: |
+          $output = & cargo run --manifest-path .cef-rs/cef/Cargo.toml --features sandbox --bin bundle-cef-app -- doxaiz --release --output target/doxaiz-probe 2>&1
+          $buildExitCode = $LASTEXITCODE
+          $output | ForEach-Object { Write-Output $_ }
+          if ($buildExitCode -ne 0) {
+            $output | Select-Object -Last 20 | ForEach-Object { Write-Output "::error::$($_)" }
+            exit $buildExitCode
+          }
 
       - name: Verify bundle output exists
         shell: pwsh
