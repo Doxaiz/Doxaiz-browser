@@ -65,6 +65,13 @@ impl SimpleHandler {
         self.tab_state = Some(tab_state);
     }
 
+    fn on_keyboard_shortcut(&self, event: &KeyEvent) -> bool {
+        self.tab_state
+            .as_ref()
+            .and_then(Weak::upgrade)
+            .is_some_and(|state| super::browser_chrome::handle_keyboard_shortcut(&state, event))
+    }
+
     fn on_address_change(
         &mut self,
         browser: Option<&mut Browser>,
@@ -316,6 +323,10 @@ wrap_client! {
     }
 
     impl Client {
+        fn keyboard_handler(&self) -> Option<KeyboardHandler> {
+            Some(SimpleHandlerKeyboardHandler::new(self.inner.clone()))
+        }
+
         fn display_handler(&self) -> Option<DisplayHandler> {
             Some(SimpleHandlerDisplayHandler::new(self.inner.clone()))
         }
@@ -326,6 +337,28 @@ wrap_client! {
 
         fn load_handler(&self) -> Option<LoadHandler> {
             Some(SimpleHandlerLoadHandler::new(self.inner.clone()))
+        }
+    }
+}
+
+wrap_keyboard_handler! {
+    struct SimpleHandlerKeyboardHandler {
+        inner: Arc<Mutex<SimpleHandler>>,
+    }
+
+    impl KeyboardHandler {
+        fn on_pre_key_event(
+            &self,
+            _browser: Option<&mut Browser>,
+            event: Option<&KeyEvent>,
+            _os_event: Option<&mut MSG>,
+            _is_keyboard_shortcut: Option<&mut ::std::os::raw::c_int>,
+        ) -> ::std::os::raw::c_int {
+            let Some(event) = event else {
+                return 0;
+            };
+            let inner = self.inner.lock().expect("Failed to lock inner");
+            inner.on_keyboard_shortcut(event).into()
         }
     }
 }

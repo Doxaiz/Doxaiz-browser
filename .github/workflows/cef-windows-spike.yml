@@ -22,7 +22,7 @@ on:
         description: Test release tag (v0.1.0-test.N)
         required: true
         type: string
-        default: v0.1.0-test.5
+        default: v0.1.0-test.6
 
 permissions:
   contents: read
@@ -232,8 +232,9 @@ jobs:
           payment data, or an existing browser profile. No installer or auto-updater is included.
           The UI includes a custom Doxaiz new-tab page, basic Yandex web search, a built-in
           bookmarks row and collapsible bookmarks sidebar, and creating, switching, and closing
-          tabs. Bookmark lists are fixed and cannot yet be edited. Search text is sent to Yandex;
-          it is not included in Doxaiz diagnostics. Profiles, extensions, settings, and other
+          tabs. Common shortcuts include Ctrl+T/W/R and Ctrl+Tab/Shift+Tab. Bookmark lists are
+          fixed and cannot yet be edited. Search text is sent to Yandex; it is not included in
+          Doxaiz diagnostics. Profiles, extensions, settings, and other
           production-browser features are absent.
 
           TEMPORARY TEST DIAGNOSTICS: the app writes a local log to
@@ -301,8 +302,9 @@ jobs:
           The package contains a Windows x64 CEF bundle, a checksum, and third-party notices.
           The shell includes a custom Doxaiz new-tab page, basic Yandex web search, a built-in
           bookmarks row and collapsible bookmarks sidebar, and creating, switching, and closing
-          tabs. Bookmark lists are fixed and cannot yet be edited. Search text is sent to Yandex
-          and is not included in Doxaiz diagnostics. Profiles, extensions, settings, and
+          tabs. Common shortcuts include Ctrl+T/W/R and Ctrl+Tab/Shift+Tab. Bookmark lists are
+          fixed and cannot yet be edited. Search text is sent to Yandex and is not included in
+          Doxaiz diagnostics. Profiles, extensions, settings, and
           production-browser safeguards are not implemented.
 
           Temporary diagnostic logging is enabled by default for this test build. Logs are stored

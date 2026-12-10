@@ -420,6 +420,54 @@ fn navigate_address(state: &Arc<Mutex<TabState>>, address: &str) {
     }
 }
 
+pub fn handle_keyboard_shortcut(state: &Arc<Mutex<TabState>>, event: &KeyEvent) -> bool {
+    const SHIFT_DOWN: u32 = 1 << 1;
+    const CONTROL_DOWN: u32 = 1 << 2;
+    const ALT_DOWN: u32 = 1 << 3;
+
+    if event.type_.get_raw() != KeyEventType::RAWKEYDOWN.get_raw()
+        || event.modifiers & CONTROL_DOWN == 0
+        || event.modifiers & ALT_DOWN != 0
+    {
+        return false;
+    }
+
+    match event.windows_key_code {
+        84 => open_new_tab(state), // Ctrl+T
+        87 => {
+            let key = state
+                .lock()
+                .ok()
+                .and_then(|state| state.tabs.get(state.active_index).map(|tab| tab.key));
+            if let Some(key) = key {
+                close_tab(state, key);
+            }
+        }
+        82 => {
+            let browser = state.lock().ok().and_then(|state| state.active_browser());
+            if let Some(browser) = browser {
+                browser.reload();
+            }
+        }
+        9 => {
+            if let Ok(mut state) = state.lock() {
+                let tab_count = state.tabs.len();
+                if tab_count > 1 {
+                    let shift_down = event.modifiers & SHIFT_DOWN != 0;
+                    let next_index = if shift_down {
+                        (state.active_index + tab_count - 1) % tab_count
+                    } else {
+                        (state.active_index + 1) % tab_count
+                    };
+                    state.select_tab(next_index);
+                }
+            }
+        }
+        _ => return false,
+    }
+    true
+}
+
 fn address_to_url(address: &str) -> Option<String> {
     let address = address.trim();
     if address.is_empty() {
