@@ -1,5 +1,5 @@
 use cef::*;
-use super::browser_chrome::AddressBarState;
+use super::browser_chrome::TabState;
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 fn get_data_uri(data: &[u8], mime_type: &str) -> String {
@@ -35,7 +35,7 @@ pub struct SimpleHandler {
     browser_list: Vec<Browser>,
     is_closing: bool,
     weak_self: Weak<Mutex<Self>>,
-    address_bar_state: AddressBarState,
+    tab_state: Option<Weak<Mutex<TabState>>>,
 }
 
 impl SimpleHandler {
@@ -45,7 +45,7 @@ impl SimpleHandler {
             .and_then(|weak| weak.upgrade())
     }
 
-    pub fn new(is_alloy_style: bool, address_bar_state: AddressBarState) -> Arc<Mutex<Self>> {
+    pub fn new(is_alloy_style: bool) -> Arc<Mutex<Self>> {
         Arc::new_cyclic(|weak| {
             if let Err(instance) = SIMPLE_HANDLER_INSTANCE.set(weak.clone()) {
                 assert_eq!(instance.strong_count(), 0, "Replacing a viable instance");
@@ -56,21 +56,68 @@ impl SimpleHandler {
                 browser_list: Vec::new(),
                 is_closing: false,
                 weak_self: weak.clone(),
-                address_bar_state,
+                tab_state: None,
             })
         })
+    }
+
+    pub fn set_tab_state(&mut self, tab_state: Weak<Mutex<TabState>>) {
+        self.tab_state = Some(tab_state);
+    }
+
+    fn on_address_change(
+        &mut self,
+        browser: Option<&mut Browser>,
+        frame: Option<&mut Frame>,
+        url: Option<&CefString>,
+    ) {
+        if frame.is_none_or(|frame| frame.is_main() == 0) {
+            return;
+        }
+        let Some(browser) = browser else {
+            return;
+        };
+        if browser.is_popup() != 0 {
+            return;
+        }
+        let Some(url) = url else {
+            return;
+        };
+        let Some(tab_state) = self.tab_state.as_ref().and_then(Weak::upgrade) else {
+            return;
+        };
+        if let Ok(mut tab_state) = tab_state.lock() {
+            tab_state.update_address(browser.identifier(), &url.to_string());
+        }
     }
 
     fn on_title_change(&mut self, browser: Option<&mut Browser>, title: Option<&CefString>) {
         debug_assert_ne!(currently_on(ThreadId::UI), 0);
 
         let mut browser = browser.cloned();
-        if let Some(browser_view) = browser_view_get_for_browser(browser.as_mut()) {
-            if let Some(window) = browser_view.window() {
-                window.set_title(title);
+        let Some(browser_ref) = browser.as_ref() else {
+            return;
+        };
+        let title_text = title.map(CefString::to_string).unwrap_or_default();
+        let active_tab = self
+            .tab_state
+            .as_ref()
+            .and_then(Weak::upgrade)
+            .and_then(|tab_state| {
+                tab_state
+                    .lock()
+                    .ok()
+                    .map(|mut tab_state| tab_state.update_title(browser_ref.identifier(), &title_text))
+            });
+
+        if active_tab.unwrap_or(true) {
+            if let Some(browser_view) = browser_view_get_for_browser(browser.as_mut()) {
+                if let Some(window) = browser_view.window() {
+                    window.set_title(title);
+                }
+            } else if self.is_alloy_style {
+                platform_title_change(browser.as_mut(), title);
             }
-        } else if self.is_alloy_style {
-            platform_title_change(browser.as_mut(), title);
         }
     }
 
@@ -89,7 +136,12 @@ impl SimpleHandler {
             }
         );
 
-        // Add to the list of existing browsers.
+        // Register the CEF browser with its corresponding Views tab and lifecycle list.
+        if let Some(tab_state) = self.tab_state.as_ref().and_then(Weak::upgrade) {
+            if let Ok(mut tab_state) = tab_state.lock() {
+                tab_state.register_browser(&browser);
+            }
+        }
         self.browser_list.push(browser);
     }
 
@@ -114,6 +166,11 @@ impl SimpleHandler {
 
         // Remove from the list of existing browsers.
         let mut browser = browser.cloned().expect("Browser is None");
+        if let Some(tab_state) = self.tab_state.as_ref().and_then(Weak::upgrade) {
+            if let Ok(mut tab_state) = tab_state.lock() {
+                tab_state.remove_browser(browser.identifier());
+            }
+        }
         if let Some(index) = self
             .browser_list
             .iter()
@@ -257,21 +314,8 @@ wrap_display_handler! {
             frame: Option<&mut Frame>,
             url: Option<&CefString>,
         ) {
-            if browser.is_some_and(|browser| browser.is_popup() == 0)
-                && frame.is_some_and(|frame| frame.is_main() != 0)
-            {
-                if let Some(url) = url {
-                    let handler = self.inner.lock().expect("Failed to lock inner");
-                    let address_bar = handler
-                        .address_bar_state
-                        .lock()
-                        .expect("Address bar state mutex poisoned")
-                        .clone();
-                    if let Some(address_bar) = address_bar {
-                        address_bar.set_text(Some(url));
-                    }
-                }
-            }
+            let mut inner = self.inner.lock().expect("Failed to lock inner");
+            inner.on_address_change(browser, frame, url);
         }
 
         fn on_title_change(&self, browser: Option<&mut Browser>, title: Option<&CefString>) {

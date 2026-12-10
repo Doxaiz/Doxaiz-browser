@@ -1,13 +1,16 @@
 use cef::*;
 use std::cell::RefCell;
-
-use super::{browser_chrome::{create_root_view, AddressBarState}, simple_handler::*};
 use std::sync::{Arc, Mutex};
+
+use super::{
+    browser_chrome::{create_browser_view, create_root_view, TabState},
+    simple_handler::*,
+};
 
 wrap_window_delegate! {
     struct SimpleWindowDelegate {
-        browser_view: RefCell<Option<BrowserView>>,
         root_view: RefCell<Option<Panel>>,
+        tab_state: RefCell<Option<Arc<Mutex<TabState>>>>,
         runtime_style: RuntimeStyle,
         initial_show_state: ShowState,
     }
@@ -15,8 +18,8 @@ wrap_window_delegate! {
     impl ViewDelegate {
         fn preferred_size(&self, _view: Option<&mut View>) -> Size {
             Size {
-                width: 800,
-                height: 600,
+                width: 1000,
+                height: 700,
             }
         }
     }
@@ -25,7 +28,6 @@ wrap_window_delegate! {
 
     impl WindowDelegate {
         fn on_window_created(&self, window: Option<&mut Window>) {
-            // The root view keeps the navigation controls above the browser content.
             let root_view = self.root_view.borrow();
             let (Some(window), Some(root_view)) = (window, root_view.as_ref()) else {
                 return;
@@ -40,20 +42,31 @@ wrap_window_delegate! {
         }
 
         fn on_window_destroyed(&self, _window: Option<&mut Window>) {
-            *self.browser_view.borrow_mut() = None;
+            *self.tab_state.borrow_mut() = None;
             *self.root_view.borrow_mut() = None;
         }
 
         fn can_close(&self, _window: Option<&mut Window>) -> i32 {
-            // Allow the window to close if the browser says it's OK.
-            let browser_view = self.browser_view.borrow();
-            let browser_view = browser_view.as_ref().expect("BrowserView is None");
-            if let Some(browser) = browser_view.browser() {
-                let browser_host = browser.host().expect("BrowserHost is None");
-                browser_host.try_close_browser()
-            } else {
-                1
-            }
+            self.tab_state
+                .borrow()
+                .as_ref()
+                .map(|state| {
+                    let browsers = state
+                        .lock()
+                        .expect("Tab state mutex poisoned")
+                        .browsers();
+                    let mut can_close = 1;
+                    for browser in browsers {
+                        if browser
+                            .host()
+                            .is_some_and(|host| host.try_close_browser() == 0)
+                        {
+                            can_close = 0;
+                        }
+                    }
+                    can_close
+                })
+                .unwrap_or(1)
         }
 
         fn initial_show_state(&self, _window: Option<&mut Window>) -> ShowState {
@@ -61,52 +74,6 @@ wrap_window_delegate! {
         }
 
         fn window_runtime_style(&self) -> RuntimeStyle {
-            self.runtime_style
-        }
-    }
-}
-
-wrap_browser_view_delegate! {
-    struct SimpleBrowserViewDelegate {
-        runtime_style: RuntimeStyle,
-        initial_address: String,
-    }
-
-    impl ViewDelegate {}
-
-    impl BrowserViewDelegate {
-        fn on_popup_browser_view_created(
-            &self,
-            _browser_view: Option<&mut BrowserView>,
-            popup_browser_view: Option<&mut BrowserView>,
-            _is_devtools: i32,
-        ) -> i32 {
-            // Create a new top-level Window for the popup. It will show itself after
-            // creation.
-            let Some(popup_browser_view) = popup_browser_view.cloned() else {
-                return 0;
-            };
-            let popup_address_state: AddressBarState = Arc::new(Mutex::new(None));
-            let Some(root_view) = create_root_view(
-                &popup_browser_view,
-                &self.initial_address,
-                popup_address_state,
-            ) else {
-                return 0;
-            };
-            let mut window_delegate = SimpleWindowDelegate::new(
-                RefCell::new(Some(popup_browser_view.clone())),
-                RefCell::new(Some(root_view)),
-                self.runtime_style,
-                ShowState::NORMAL,
-            );
-            window_create_top_level(Some(&mut window_delegate));
-
-            // We created the Window.
-            1
-        }
-
-        fn browser_runtime_style(&self) -> RuntimeStyle {
             self.runtime_style
         }
     }
@@ -131,7 +98,6 @@ wrap_browser_process_handler! {
         fn on_context_initialized(&self) {
             debug_assert_ne!(currently_on(ThreadId::UI), 0);
 
-            // Check if Alloy style will be used.
             let command_line = command_line_get_global().expect("Failed to get command line");
             let use_alloy_style =
                 command_line.has_switch(Some(&CefString::from("use-alloy-style"))) != 0;
@@ -141,21 +107,12 @@ wrap_browser_process_handler! {
                 RuntimeStyle::DEFAULT
             };
 
-            let address_bar_state: AddressBarState = Arc::new(Mutex::new(None));
             {
-                // SimpleHandler implements browser-level callbacks.
                 let mut client = self.client.borrow_mut();
-                *client = Some(SimpleHandlerClient::new(SimpleHandler::new(
-                    use_alloy_style,
-                    address_bar_state.clone(),
-                )));
+                *client = Some(SimpleHandlerClient::new(SimpleHandler::new(use_alloy_style)));
             }
 
-            // Specify CEF browser settings here.
             let settings = BrowserSettings::default();
-
-            // Check if a "--url=" value was provided via the command-line. If so, use
-            // that instead of the default URL.
             let url = CefString::from(&command_line.switch_value(Some(&CefString::from("url"))))
                 .to_string();
             let url = if url.is_empty() {
@@ -165,26 +122,32 @@ wrap_browser_process_handler! {
             };
             let url = CefString::from(url);
 
-            // Use the Views shell by default. `--use-native` bypasses its controls for the old probe path.
+            // Use the tabbed Views shell by default. `--use-native` remains a raw-window probe.
             let use_views = command_line.has_switch(Some(&CefString::from("use-native"))) == 0;
-
-            // If using Views create the browser using the Views framework, otherwise
-            // create the browser using the native platform framework.
             if use_views {
-                // Create the BrowserView.
-                let mut client = self.default_client();
-                let mut delegate =
-                    SimpleBrowserViewDelegate::new(runtime_style, url.to_string());
-                let browser_view = browser_view_create(
-                    client.as_mut(),
-                    Some(&url),
-                    Some(&settings),
-                    None,
-                    None,
-                    Some(&mut delegate),
-                );
+                let Some(mut client) = self.default_client() else {
+                    return;
+                };
+                let Some(browser_view) =
+                    create_browser_view(&mut client, &url, &settings, runtime_style)
+                else {
+                    return;
+                };
 
-                // Optionally configure the initial show state.
+                let (root_view, tab_state) = create_root_view(
+                    browser_view,
+                    &url.to_string(),
+                    runtime_style,
+                )
+                .expect("Failed to create the Doxaiz tabbed Views shell");
+
+                if let Some(handler) = SimpleHandler::instance() {
+                    handler
+                        .lock()
+                        .expect("SimpleHandler mutex poisoned")
+                        .set_tab_state(Arc::downgrade(&tab_state));
+                }
+
                 let initial_show_state = CefString::from(
                     &command_line.switch_value(Some(&CefString::from("initial-show-state"))),
                 )
@@ -192,36 +155,22 @@ wrap_browser_process_handler! {
                 let initial_show_state = match initial_show_state.as_str() {
                     "minimized" => ShowState::MINIMIZED,
                     "maximized" => ShowState::MAXIMIZED,
-                    // Hidden show state is only supported on MacOS.
                     #[cfg(target_os = "macos")]
                     "hidden" => ShowState::HIDDEN,
                     _ => ShowState::NORMAL,
                 };
-
-                // Build the browser controls around the content view, then create the top-level window.
-                let Some(browser_view) = browser_view else {
-                    return;
-                };
-                let root_view = create_root_view(
-                    &browser_view,
-                    &url.to_string(),
-                    address_bar_state,
-                )
-                .expect("Failed to create the Doxaiz Views shell");
                 let mut delegate = SimpleWindowDelegate::new(
-                    RefCell::new(Some(browser_view)),
                     RefCell::new(Some(root_view)),
+                    RefCell::new(Some(tab_state)),
                     runtime_style,
                     initial_show_state,
                 );
                 window_create_top_level(Some(&mut delegate));
             } else {
-                // Information used when creating the native window.
                 let window_info = WindowInfo {
                     runtime_style,
                     ..Default::default()
                 };
-
                 #[cfg(target_os = "windows")]
                 let window_info = window_info.set_as_popup(Default::default(), "Doxaiz CEF probe");
 

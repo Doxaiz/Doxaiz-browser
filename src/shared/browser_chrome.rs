@@ -1,9 +1,7 @@
-//! Minimal native CEF Views controls for the first Doxaiz shell iteration.
+//! Minimal native CEF Views shell with a top tab strip and navigation row.
 
 use cef::*;
-use std::sync::{Arc, Mutex};
-
-pub type AddressBarState = Arc<Mutex<Option<Textfield>>>;
+use std::sync::{Arc, Mutex, Weak};
 
 #[derive(Clone, Copy)]
 enum NavigationAction {
@@ -12,17 +10,162 @@ enum NavigationAction {
     Reload,
 }
 
-fn main_browser() -> Option<Browser> {
-    let handler = super::simple_handler::SimpleHandler::instance()?;
-    let browser = handler
-        .lock()
-        .ok()?
-        .main_browser();
-    browser
+struct BrowserTab {
+    key: u64,
+    view: BrowserView,
+    button: LabelButton,
+    id: Option<i32>,
+    url: String,
+    title: Option<String>,
+}
+
+/// UI-thread-owned state for the browser window. CEF delegates keep only Weak references to avoid
+/// a cycle between the views, their delegates, and this controller.
+pub struct TabState {
+    tab_strip: Panel,
+    tab_strip_layout: BoxLayout,
+    content_panel: Panel,
+    tabs: Vec<BrowserTab>,
+    next_tab_key: u64,
+    active_index: usize,
+    address_bar: Option<Textfield>,
+    runtime_style: RuntimeStyle,
+}
+
+impl TabState {
+    fn active_browser(&self) -> Option<Browser> {
+        self.tabs.get(self.active_index)?.view.browser()
+    }
+
+    pub fn browsers(&self) -> Vec<Browser> {
+        self.tabs
+            .iter()
+            .filter_map(|tab| tab.view.browser())
+            .collect()
+    }
+
+    pub fn register_browser(&mut self, browser: &Browser) {
+        let identifier = browser.identifier();
+        if let Some(tab) = self.tabs.iter_mut().find(|tab| {
+            tab.view
+                .browser()
+                .is_some_and(|tab_browser| tab_browser.identifier() == identifier)
+        }) {
+            tab.id = Some(identifier);
+        }
+    }
+
+    pub fn update_address(&mut self, browser_id: i32, url: &str) {
+        let Some(index) = self.tabs.iter().position(|tab| tab.id == Some(browser_id)) else {
+            return;
+        };
+        self.tabs[index].url = url.to_owned();
+        if index == self.active_index {
+            if let Some(address_bar) = self.address_bar.as_ref() {
+                let url = CefString::from(url);
+                address_bar.set_text(Some(&url));
+            }
+        }
+    }
+
+    pub fn update_title(&mut self, browser_id: i32, title: &str) -> bool {
+        let Some(index) = self.tabs.iter().position(|tab| tab.id == Some(browser_id)) else {
+            return false;
+        };
+        self.tabs[index].title = Some(title.to_owned());
+        self.refresh_tab_labels();
+        index == self.active_index
+    }
+
+    pub fn remove_browser(&mut self, browser_id: i32) {
+        let Some(index) = self.tabs.iter().position(|tab| tab.id == Some(browser_id)) else {
+            return;
+        };
+        let tab = self.tabs.remove(index);
+        let mut tab_view = View::from(&tab.view);
+        self.content_panel.remove_child_view(Some(&mut tab_view));
+        let mut tab_button = View::from(&tab.button);
+        self.tab_strip.remove_child_view(Some(&mut tab_button));
+        if self.tabs.is_empty() {
+            self.active_index = 0;
+            return;
+        }
+        if index < self.active_index {
+            self.active_index -= 1;
+        } else if self.active_index >= self.tabs.len() {
+            self.active_index = self.tabs.len() - 1;
+        }
+        self.select_tab(self.active_index);
+    }
+
+    fn select_tab(&mut self, index: usize) {
+        if index >= self.tabs.len() {
+            return;
+        }
+        self.active_index = index;
+        for (tab_index, tab) in self.tabs.iter().enumerate() {
+            tab.view
+                .set_visible(if tab_index == index { 1 } else { 0 });
+        }
+        self.refresh_tab_labels();
+        if let (Some(address_bar), Some(tab)) = (self.address_bar.as_ref(), self.tabs.get(index)) {
+            let url = CefString::from(tab.url.as_str());
+            address_bar.set_text(Some(&url));
+        }
+    }
+
+    fn select_tab_key(&mut self, key: u64) {
+        if let Some(index) = self.tabs.iter().position(|tab| tab.key == key) {
+            self.select_tab(index);
+        }
+    }
+
+    fn refresh_tab_labels(&self) {
+        for (index, tab) in self.tabs.iter().enumerate() {
+            let title = tab
+                .title
+                .as_deref()
+                .filter(|title| !title.trim().is_empty())
+                .map(str::trim)
+                .unwrap_or("Новая вкладка");
+            let label = if index == self.active_index {
+                format!("● {}", title)
+            } else {
+                title.to_owned()
+            };
+            let label = CefString::from(label.as_str());
+            tab.button.set_text(Some(&label));
+        }
+    }
+}
+
+wrap_browser_view_delegate! {
+    struct ShellBrowserViewDelegate {
+        runtime_style: RuntimeStyle,
+    }
+
+    impl ViewDelegate {}
+
+    impl BrowserViewDelegate {
+        fn on_popup_browser_view_created(
+            &self,
+            _browser_view: Option<&mut BrowserView>,
+            _popup_browser_view: Option<&mut BrowserView>,
+            _is_devtools: i32,
+        ) -> i32 {
+            // Let CEF use its default popup handling until Doxaiz has a multi-window manager.
+            0
+        }
+
+        fn browser_runtime_style(&self) -> RuntimeStyle {
+            self.runtime_style
+        }
+    }
 }
 
 wrap_button_delegate! {
     struct NavigationButtonDelegate {
+        state: Weak<Mutex<TabState>>,
         action: NavigationAction,
     }
 
@@ -30,10 +173,13 @@ wrap_button_delegate! {
 
     impl ButtonDelegate {
         fn on_button_pressed(&self, _button: Option<&mut Button>) {
-            let Some(browser) = main_browser() else {
+            let Some(state) = self.state.upgrade() else {
                 return;
             };
-
+            let browser = state.lock().ok().and_then(|state| state.active_browser());
+            let Some(browser) = browser else {
+                return;
+            };
             match self.action {
                 NavigationAction::Back => browser.go_back(),
                 NavigationAction::Forward => browser.go_forward(),
@@ -43,9 +189,46 @@ wrap_button_delegate! {
     }
 }
 
+wrap_button_delegate! {
+    struct TabButtonDelegate {
+        state: Weak<Mutex<TabState>>,
+        key: u64,
+    }
+
+    impl ViewDelegate {}
+
+    impl ButtonDelegate {
+        fn on_button_pressed(&self, _button: Option<&mut Button>) {
+            let Some(state) = self.state.upgrade() else {
+                return;
+            };
+            if let Ok(mut state) = state.lock() {
+                state.select_tab_key(self.key);
+            }
+        }
+    }
+}
+
+wrap_button_delegate! {
+    struct NewTabButtonDelegate {
+        state: Weak<Mutex<TabState>>,
+    }
+
+    impl ViewDelegate {}
+
+    impl ButtonDelegate {
+        fn on_button_pressed(&self, _button: Option<&mut Button>) {
+            let Some(state) = self.state.upgrade() else {
+                return;
+            };
+            open_new_tab(&state);
+        }
+    }
+}
+
 wrap_textfield_delegate! {
     struct AddressBarDelegate {
-        _marker: (),
+        state: Weak<Mutex<TabState>>,
     }
 
     impl ViewDelegate {}
@@ -64,13 +247,16 @@ wrap_textfield_delegate! {
             {
                 return 0;
             }
-
             let address = CefString::from(&textfield.text()).to_string();
             let Some(url) = address_to_url(&address) else {
                 return 1;
             };
             let url = CefString::from(url.as_str());
-            if let Some(browser) = main_browser() {
+            let Some(state) = self.state.upgrade() else {
+                return 1;
+            };
+            let browser = state.lock().ok().and_then(|state| state.active_browser());
+            if let Some(browser) = browser {
                 if let Some(frame) = browser.main_frame() {
                     frame.load_url(Some(&url));
                 }
@@ -97,8 +283,81 @@ fn address_to_url(address: &str) -> Option<String> {
     Some(format!("https://{address}"))
 }
 
-fn add_navigation_button(toolbar: &mut Panel, label: &str, action: NavigationAction) {
-    let mut delegate = NavigationButtonDelegate::new(action);
+fn append_tab(state: &Arc<Mutex<TabState>>, browser_view: BrowserView, url: &str) {
+    let (index, key, tab_strip, tab_strip_layout, content_panel) = {
+        let mut state = state.lock().expect("Tab state mutex poisoned");
+        let key = state.next_tab_key;
+        state.next_tab_key = state.next_tab_key.wrapping_add(1);
+        (
+            state.tabs.len(),
+            key,
+            state.tab_strip.clone(),
+            state.tab_strip_layout.clone(),
+            state.content_panel.clone(),
+        )
+    };
+
+    browser_view.set_visible(0);
+    let mut browser_child = View::from(&browser_view);
+    content_panel.add_child_view(Some(&mut browser_child));
+
+    let mut delegate = TabButtonDelegate::new(Arc::downgrade(state), key);
+    let label = CefString::from(format!("Вкладка {}", index + 1).as_str());
+    let Some(button) = label_button_create(Some(&mut delegate), Some(&label)) else {
+        return;
+    };
+    let mut button_view = View::from(&button);
+    tab_strip.add_child_view(Some(&mut button_view));
+    tab_strip_layout.set_flex_for_view(Some(&mut button_view), 1);
+
+    let id = browser_view.browser().map(|browser| browser.identifier());
+    let mut state = state.lock().expect("Tab state mutex poisoned");
+    state.tabs.push(BrowserTab {
+        key,
+        view: browser_view,
+        button,
+        id,
+        url: url.to_owned(),
+        title: None,
+    });
+    state.select_tab(index);
+}
+
+fn open_new_tab(state: &Arc<Mutex<TabState>>) {
+    let (active_browser, runtime_style) = {
+        let Ok(state) = state.lock() else {
+            return;
+        };
+        (state.active_browser(), state.runtime_style)
+    };
+    let Some(browser) = active_browser else {
+        return;
+    };
+    let Some(mut client) = browser.host().and_then(|host| host.client()) else {
+        return;
+    };
+    let url = CefString::from("about:blank");
+    let settings = BrowserSettings::default();
+    let mut delegate = ShellBrowserViewDelegate::new(runtime_style);
+    if let Some(browser_view) = browser_view_create(
+        Some(&mut client),
+        Some(&url),
+        Some(&settings),
+        None,
+        None,
+        Some(&mut delegate),
+    ) {
+        append_tab(state, browser_view, "about:blank");
+    }
+}
+
+fn add_navigation_button(
+    toolbar: &mut Panel,
+    state: &Arc<Mutex<TabState>>,
+    label: &str,
+    action: NavigationAction,
+) {
+    let mut delegate = NavigationButtonDelegate::new(Arc::downgrade(state), action);
     let label = CefString::from(label);
     let Some(button) = label_button_create(Some(&mut delegate), Some(&label)) else {
         return;
@@ -107,18 +366,26 @@ fn add_navigation_button(toolbar: &mut Panel, label: &str, action: NavigationAct
     toolbar.add_child_view(Some(&mut view));
 }
 
-/// Build a vertical root view containing the Russian address/navigation bar and CEF page.
+/// Build a tabbed Views window. CEF controls use weak controller references to avoid ownership cycles.
 pub fn create_root_view(
-    browser_view: &BrowserView,
+    browser_view: BrowserView,
     initial_address: &str,
-    address_bar_state: AddressBarState,
-) -> Option<Panel> {
+    runtime_style: RuntimeStyle,
+) -> Option<(Panel, Arc<Mutex<TabState>>)> {
     let root = panel_create(None)?;
     let root_settings = BoxLayoutSettings {
         horizontal: 0,
         ..Default::default()
     };
     let root_layout = root.set_to_box_layout(Some(&root_settings))?;
+
+    let mut tab_strip = panel_create(None)?;
+    let tab_strip_settings = BoxLayoutSettings {
+        horizontal: 1,
+        between_child_spacing: 4,
+        ..Default::default()
+    };
+    let tab_strip_layout = tab_strip.set_to_box_layout(Some(&tab_strip_settings))?;
 
     let mut toolbar = panel_create(None)?;
     let toolbar_settings = BoxLayoutSettings {
@@ -128,29 +395,70 @@ pub fn create_root_view(
     };
     let toolbar_layout = toolbar.set_to_box_layout(Some(&toolbar_settings))?;
 
-    add_navigation_button(&mut toolbar, "Назад", NavigationAction::Back);
-    add_navigation_button(&mut toolbar, "Вперёд", NavigationAction::Forward);
-    add_navigation_button(&mut toolbar, "Обновить", NavigationAction::Reload);
+    let content_panel = panel_create(None)?;
+    content_panel.set_to_fill_layout()?;
 
-    let mut address_delegate = AddressBarDelegate::new(());
+    let state = Arc::new(Mutex::new(TabState {
+        tab_strip: tab_strip.clone(),
+        tab_strip_layout,
+        content_panel,
+        tabs: Vec::new(),
+        next_tab_key: 1,
+        active_index: 0,
+        address_bar: None,
+        runtime_style,
+    }));
+
+    add_navigation_button(&mut toolbar, &state, "Назад", NavigationAction::Back);
+    add_navigation_button(&mut toolbar, &state, "Вперёд", NavigationAction::Forward);
+    add_navigation_button(&mut toolbar, &state, "Обновить", NavigationAction::Reload);
+
+    let mut address_delegate = AddressBarDelegate::new(Arc::downgrade(&state));
     let address_bar = textfield_create(Some(&mut address_delegate))?;
     let placeholder = CefString::from("Адрес сайта (поиск пока не настроен)");
     address_bar.set_placeholder_text(Some(&placeholder));
     let initial_address = CefString::from(initial_address);
     address_bar.set_text(Some(&initial_address));
-    *address_bar_state
+    state
         .lock()
-        .expect("Address bar state mutex poisoned") = Some(address_bar.clone());
+        .expect("Tab state mutex poisoned")
+        .address_bar = Some(address_bar.clone());
 
     let mut address_view = View::from(&address_bar);
     toolbar.add_child_view(Some(&mut address_view));
     toolbar_layout.set_flex_for_view(Some(&mut address_view), 1);
 
+    let mut new_tab_delegate = NewTabButtonDelegate::new(Arc::downgrade(&state));
+    let new_tab_label = CefString::from("+");
+    let new_tab_button = label_button_create(Some(&mut new_tab_delegate), Some(&new_tab_label))?;
+    let mut new_tab_view = View::from(&new_tab_button);
+    tab_strip.add_child_view(Some(&mut new_tab_view));
+
+    let mut tab_strip_view = View::from(&tab_strip);
+    root.add_child_view(Some(&mut tab_strip_view));
     let mut toolbar_view = View::from(&toolbar);
     root.add_child_view(Some(&mut toolbar_view));
-    let mut browser_child = View::from(browser_view);
-    root.add_child_view(Some(&mut browser_child));
-    root_layout.set_flex_for_view(Some(&mut browser_child), 1);
+    let mut content_view = View::from(&content_panel);
+    root.add_child_view(Some(&mut content_view));
+    root_layout.set_flex_for_view(Some(&mut content_view), 1);
 
-    Some(root)
+    append_tab(&state, browser_view, initial_address.to_string().as_str());
+    Some((root, state))
+}
+
+pub fn create_browser_view(
+    client: &mut Client,
+    url: &CefString,
+    settings: &BrowserSettings,
+    runtime_style: RuntimeStyle,
+) -> Option<BrowserView> {
+    let mut delegate = ShellBrowserViewDelegate::new(runtime_style);
+    browser_view_create(
+        Some(client),
+        Some(url),
+        Some(settings),
+        None,
+        None,
+        Some(&mut delegate),
+    )
 }
