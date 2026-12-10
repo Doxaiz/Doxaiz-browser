@@ -22,7 +22,7 @@ on:
         description: Test release tag (v0.1.0-test.N)
         required: true
         type: string
-        default: v0.1.0-test.4
+        default: v0.1.0-test.5
 
 permissions:
   contents: read
@@ -230,8 +230,9 @@ jobs:
           Effective CEF sandbox enforcement, extension compatibility, privacy behavior, and
           security have not been independently validated. Do not use real accounts, passwords,
           payment data, or an existing browser profile. No installer or auto-updater is included.
-          The UI includes a custom Doxaiz new-tab page, basic Yandex web search, a short built-in
-          bookmarks row, and creating, switching, and closing tabs. Search text is sent to Yandex;
+          The UI includes a custom Doxaiz new-tab page, basic Yandex web search, a built-in
+          bookmarks row and collapsible bookmarks sidebar, and creating, switching, and closing
+          tabs. Bookmark lists are fixed and cannot yet be edited. Search text is sent to Yandex;
           it is not included in Doxaiz diagnostics. Profiles, extensions, settings, and other
           production-browser features are absent.
 
@@ -299,7 +300,8 @@ jobs:
 
           The package contains a Windows x64 CEF bundle, a checksum, and third-party notices.
           The shell includes a custom Doxaiz new-tab page, basic Yandex web search, a built-in
-          bookmarks row, and creating, switching, and closing tabs. Search text is sent to Yandex
+          bookmarks row and collapsible bookmarks sidebar, and creating, switching, and closing
+          tabs. Bookmark lists are fixed and cannot yet be edited. Search text is sent to Yandex
           and is not included in Doxaiz diagnostics. Profiles, extensions, settings, and
           production-browser safeguards are not implemented.
 

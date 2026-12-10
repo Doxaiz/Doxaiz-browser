@@ -26,6 +26,8 @@ struct BrowserTab {
 pub struct TabState {
     tab_strip: Panel,
     tab_strip_layout: BoxLayout,
+    sidebar_panel: Panel,
+    sidebar_visible: bool,
     content_panel: Panel,
     tabs: Vec<BrowserTab>,
     next_tab_key: u64,
@@ -178,6 +180,43 @@ wrap_browser_view_delegate! {
 
         fn browser_runtime_style(&self) -> RuntimeStyle {
             self.runtime_style
+        }
+    }
+}
+
+wrap_panel_delegate! {
+    struct SidebarPanelDelegate;
+
+    impl ViewDelegate {
+        fn preferred_size(&self, _view: Option<&mut View>) -> Size {
+            Size {
+                width: 220,
+                height: 600,
+            }
+        }
+    }
+
+    impl PanelDelegate {}
+}
+
+wrap_button_delegate! {
+    struct SidebarButtonDelegate {
+        state: Weak<Mutex<TabState>>,
+    }
+
+    impl ViewDelegate {}
+
+    impl ButtonDelegate {
+        fn on_button_pressed(&self, _button: Option<&mut Button>) {
+            let Some(state) = self.state.upgrade() else {
+                return;
+            };
+            if let Ok(mut state) = state.lock() {
+                state.sidebar_visible = !state.sidebar_visible;
+                state
+                    .sidebar_panel
+                    .set_visible(if state.sidebar_visible { 1 } else { 0 });
+            }
         }
     }
 }
@@ -618,12 +657,37 @@ pub fn create_root_view(
     };
     let _bookmarks_layout = bookmarks_bar.set_to_box_layout(Some(&bookmarks_settings))?;
 
+    let mut sidebar_delegate = SidebarPanelDelegate::new();
+    let mut sidebar_panel = panel_create(Some(&mut sidebar_delegate))?;
+    let sidebar_settings = BoxLayoutSettings {
+        horizontal: 0,
+        between_child_spacing: 5,
+        ..Default::default()
+    };
+    sidebar_panel.set_to_box_layout(Some(&sidebar_settings))?;
+    sidebar_panel.set_visible(0);
+
     let content_panel = panel_create(None)?;
     content_panel.set_to_fill_layout()?;
+
+    let body_panel = panel_create(None)?;
+    let body_settings = BoxLayoutSettings {
+        horizontal: 1,
+        between_child_spacing: 0,
+        ..Default::default()
+    };
+    let body_layout = body_panel.set_to_box_layout(Some(&body_settings))?;
+    let mut sidebar_view = View::from(&sidebar_panel);
+    body_panel.add_child_view(Some(&mut sidebar_view));
+    let mut content_body_view = View::from(&content_panel);
+    body_panel.add_child_view(Some(&mut content_body_view));
+    body_layout.set_flex_for_view(Some(&mut content_body_view), 1);
 
     let state = Arc::new(Mutex::new(TabState {
         tab_strip: tab_strip.clone(),
         tab_strip_layout,
+        sidebar_panel: sidebar_panel.clone(),
+        sidebar_visible: false,
         content_panel: content_panel.clone(),
         tabs: Vec::new(),
         next_tab_key: 1,
@@ -631,6 +695,47 @@ pub fn create_root_view(
         address_bar: None,
         runtime_style,
     }));
+
+    add_bookmark_button(&mut sidebar_panel, &state, "Яндекс", "https://yandex.ru/");
+    add_bookmark_button(
+        &mut sidebar_panel,
+        &state,
+        "Почта",
+        "https://mail.yandex.ru/",
+    );
+    add_bookmark_button(
+        &mut sidebar_panel,
+        &state,
+        "Видео",
+        "https://www.youtube.com/",
+    );
+    add_bookmark_button(
+        &mut sidebar_panel,
+        &state,
+        "Карты",
+        "https://yandex.ru/maps/",
+    );
+    add_bookmark_button(
+        &mut sidebar_panel,
+        &state,
+        "ВКонтакте",
+        "https://vk.com/",
+    );
+    add_bookmark_button(
+        &mut sidebar_panel,
+        &state,
+        "GitHub",
+        "https://github.com/",
+    );
+
+    let mut sidebar_button_delegate = SidebarButtonDelegate::new(Arc::downgrade(&state));
+    let sidebar_button_label = CefString::from("Закладки");
+    let sidebar_button = label_button_create(
+        Some(&mut sidebar_button_delegate),
+        Some(&sidebar_button_label),
+    )?;
+    let mut sidebar_button_view = View::from(&sidebar_button);
+    toolbar.add_child_view(Some(&mut sidebar_button_view));
 
     add_navigation_button(&mut toolbar, &state, "←", NavigationAction::Back);
     add_navigation_button(&mut toolbar, &state, "→", NavigationAction::Forward);
@@ -707,9 +812,9 @@ pub fn create_root_view(
     root.add_child_view(Some(&mut toolbar_view));
     let mut bookmarks_view = View::from(&bookmarks_bar);
     root.add_child_view(Some(&mut bookmarks_view));
-    let mut content_view = View::from(&content_panel);
-    root.add_child_view(Some(&mut content_view));
-    root_layout.set_flex_for_view(Some(&mut content_view), 1);
+    let mut body_view = View::from(&body_panel);
+    root.add_child_view(Some(&mut body_view));
+    root_layout.set_flex_for_view(Some(&mut body_view), 1);
 
     append_tab(&state, browser_view, initial_address.to_string().as_str());
     Some((root, state))
