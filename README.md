@@ -16,6 +16,7 @@
 - [Критерии готовности к локальному тестовому выпуску и текущие блокеры](docs/release-readiness.md)
 - [Первый CEF spike на GitHub Actions](docs/cef-spike.md) — сборка upstream `cefsimple` и CI-проверка Rust/CEF приложения Doxaiz
 - [Первый Views UI](docs/rust-ui-prototype.md) — пределы текущей адресной строки и план ручной проверки
+- [Временная диагностика](docs/temporary-diagnostics.md) — локальный лог тестовой сборки, состав данных и способ отключения
 - [Сторонние лицензии прототипа](licenses/THIRD-PARTY-NOTICES.md) — `cef-rs`, CEF и обязательные проверки перед упаковкой
 - [Обзор 14 сгруппированных CEF/browser примеров (15 проектов)](docs/browser-examples-survey.md) — архитектуры, лицензии и ограничения
 

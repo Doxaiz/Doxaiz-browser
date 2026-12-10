@@ -3,6 +3,7 @@
 use cef::*;
 
 pub mod browser_chrome;
+pub mod diagnostics;
 pub mod resources;
 pub mod simple_app;
 pub mod simple_handler;
@@ -51,6 +52,22 @@ pub fn run_main(main_args: &MainArgs, cmd_line: &CommandLine, sandbox_info: *mut
         return;
     }
 
+    let diagnostics_disabled =
+        cmd_line.has_switch(Some(&CefString::from("disable-diagnostics"))) == 1;
+    if !diagnostics_disabled && diagnostics::initialize().is_some() {
+        diagnostics::record(
+            "app.started",
+            &format!(
+                "version={} os={} arch={} pid={} sandbox_compiled={}",
+                env!("CARGO_PKG_VERSION"),
+                std::env::consts::OS,
+                std::env::consts::ARCH,
+                std::process::id(),
+                cfg!(feature = "sandbox")
+            ),
+        );
+    }
+
     let mut app = simple_app::SimpleApp::new();
 
     let settings = Settings {
@@ -73,4 +90,5 @@ pub fn run_main(main_args: &MainArgs, cmd_line: &CommandLine, sandbox_info: *mut
     run_message_loop();
 
     shutdown();
+    diagnostics::record("app.stopped", "reason=cef_shutdown");
 }

@@ -106,6 +106,14 @@ wrap_browser_process_handler! {
             } else {
                 RuntimeStyle::DEFAULT
             };
+            super::diagnostics::record(
+                "cef.initialized",
+                if use_alloy_style {
+                    "runtime_style=alloy"
+                } else {
+                    "runtime_style=chrome"
+                },
+            );
 
             {
                 let mut client = self.client.borrow_mut();

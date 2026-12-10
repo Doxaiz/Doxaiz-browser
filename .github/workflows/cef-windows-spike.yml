@@ -22,7 +22,7 @@ on:
         description: Test release tag (v0.1.0-test.N)
         required: true
         type: string
-        default: v0.1.0-test.1
+        default: v0.1.0-test.2
 
 permissions:
   contents: read
@@ -230,8 +230,18 @@ jobs:
           Effective CEF sandbox enforcement, extension compatibility, privacy behavior, and
           security have not been independently validated. Do not use real accounts, passwords,
           payment data, or an existing browser profile. No installer or auto-updater is included.
-          The UI currently supports basic navigation and creating/switching blank tabs; search,
-          per-tab close, profiles, extensions, and other production-browser features are absent.
+          The UI supports basic navigation and creating, switching, and closing tabs; search,
+          profiles, extensions, and other production-browser features are absent.
+
+          TEMPORARY TEST DIAGNOSTICS: the app writes a local log to
+          %LOCALAPPDATA%\Doxaiz\Logs\doxaiz-diagnostics.log (or a Doxaiz\Logs folder under
+          the system temp directory if LOCALAPPDATA is unavailable). Logs are never uploaded
+          automatically. They record timestamps, app/platform details, browser and tab lifecycle,
+          navigation origin (scheme and host only), and numeric load-error codes. URL paths,
+          queries, fragments, page text, form input, cookies, credentials, and request headers
+          are intentionally excluded. The log rotates at 2 MiB and retains at most one prior file.
+          Add --disable-diagnostics to the command line to disable logging for a session. This
+          temporary logging will be removed from the final release.
 
           Source commit: $commit
           Third-party notices are in Doxaiz-Licenses and in the bundled CEF distribution.
@@ -254,6 +264,17 @@ jobs:
             Stop-Process -Id $smoke.Id -Force -ErrorAction SilentlyContinue
           }
 
+          $diagnosticsBase = $env:LOCALAPPDATA
+          if (-not $diagnosticsBase) { $diagnosticsBase = $env:TEMP }
+          $diagnosticsLog = Join-Path $diagnosticsBase 'Doxaiz/Logs/doxaiz-diagnostics.log'
+          if (-not (Test-Path $diagnosticsLog)) {
+            throw "The smoke test did not create the expected local diagnostics log: $diagnosticsLog"
+          }
+          if (-not (Select-String -Path $diagnosticsLog -Pattern 'app.started' -Quiet)) {
+            throw 'The local diagnostics log does not contain the app.started event.'
+          }
+          Write-Output "Local diagnostics log created and app.started recorded: $diagnosticsLog"
+
           $archive = Join-Path (Resolve-Path target).Path "Doxaiz-$env:RELEASE_TAG-windows-x64.zip"
           Compress-Archive -Path (Join-Path $bundle '*') -DestinationPath $archive -CompressionLevel Optimal
           $checksum = (Get-FileHash -Path $archive -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -272,8 +293,17 @@ jobs:
           evaluation; do not use real accounts, passwords, payment data, or an existing profile.
 
           The package contains a Windows x64 CEF bundle, a checksum, and third-party notices.
-          The shell supports basic navigation and blank-tab creation/switching. Search, profiles,
-          per-tab closing, extensions, and production-browser safeguards are not implemented.
+          The shell supports basic navigation and creating, switching, and closing tabs. Search,
+          profiles, extensions, and production-browser safeguards are not implemented.
+
+          Temporary diagnostic logging is enabled by default for this test build. Logs are stored
+          locally at %LOCALAPPDATA%\Doxaiz\Logs\doxaiz-diagnostics.log (or under the system
+          temp directory if LOCALAPPDATA is unavailable) and are never uploaded automatically.
+          They contain timestamps, app/platform details, browser/tab lifecycle events, navigation
+          origins only (scheme and host; no path/query/fragment), and numeric load-error codes.
+          They exclude page text, form inputs, cookies, credentials, and request headers. Logging
+          can be disabled with --disable-diagnostics. This temporary logging will be removed from
+          the final release.
 
           Source commit: $commit
           Build workflow: https://github.com/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID

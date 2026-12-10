@@ -61,6 +61,14 @@ impl TabState {
             return;
         };
         self.tabs[index].url = url.to_owned();
+        super::diagnostics::record(
+            "navigation.address_changed",
+            &format!(
+                "browser_id={} origin={}",
+                browser_id,
+                super::diagnostics::url_origin(url)
+            ),
+        );
         if index == self.active_index {
             if let Some(address_bar) = self.address_bar.as_ref() {
                 let url = CefString::from(url);
@@ -106,6 +114,12 @@ impl TabState {
             return;
         }
         self.active_index = index;
+        if let Some(tab) = self.tabs.get(index) {
+            super::diagnostics::record(
+                "tab.selected",
+                &format!("key={} index={}", tab.key, index),
+            );
+        }
         for (tab_index, tab) in self.tabs.iter().enumerate() {
             tab.view
                 .set_visible(if tab_index == index { 1 } else { 0 });
@@ -279,6 +293,14 @@ wrap_textfield_delegate! {
             let browser = state.lock().ok().and_then(|state| state.active_browser());
             if let Some(browser) = browser {
                 if let Some(frame) = browser.main_frame() {
+                    super::diagnostics::record(
+                        "navigation.requested",
+                        &format!(
+                            "browser_id={} origin={}",
+                            browser.identifier(),
+                            super::diagnostics::url_origin(&url.to_string())
+                        ),
+                    );
                     frame.load_url(Some(&url));
                 }
             }
@@ -314,6 +336,14 @@ fn close_tab(state: &Arc<Mutex<TabState>>, key: u64) {
         };
         tab.view.browser()
     };
+    let browser_id = browser
+        .as_ref()
+        .map(|browser| browser.identifier())
+        .unwrap_or_default();
+    super::diagnostics::record(
+        "tab.close_requested",
+        &format!("key={} browser_id={}", key, browser_id),
+    );
 
     // Closing the last tab closes the final CEF browser and therefore the application window.
     // For other tabs, CEF's normal lifecycle callback removes the BrowserView and its controls.
@@ -369,6 +399,15 @@ fn append_tab(state: &Arc<Mutex<TabState>>, browser_view: BrowserView, url: &str
         url: url.to_owned(),
         title: None,
     });
+    super::diagnostics::record(
+        "tab.created",
+        &format!(
+            "key={} browser_id={:?} origin={}",
+            key,
+            id,
+            super::diagnostics::url_origin(url)
+        ),
+    );
     state.select_tab(index);
 }
 

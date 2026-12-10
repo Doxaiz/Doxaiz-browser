@@ -135,6 +135,14 @@ impl SimpleHandler {
                 RuntimeStyle::CHROME
             }
         );
+        super::diagnostics::record(
+            "browser.created",
+            &format!(
+                "browser_id={} runtime_style={}",
+                browser.identifier(),
+                if self.is_alloy_style { "alloy" } else { "chrome" }
+            ),
+        );
 
         // Register the CEF browser with its corresponding Views tab and lifecycle list.
         if let Some(tab_state) = self.tab_state.as_ref().and_then(Weak::upgrade) {
@@ -166,6 +174,10 @@ impl SimpleHandler {
 
         // Remove from the list of existing browsers.
         let mut browser = browser.cloned().expect("Browser is None");
+        super::diagnostics::record(
+            "browser.closing",
+            &format!("browser_id={}", browser.identifier()),
+        );
         if let Some(tab_state) = self.tab_state.as_ref().and_then(Weak::upgrade) {
             if let Ok(mut tab_state) = tab_state.lock() {
                 tab_state.remove_browser(browser.identifier());
@@ -187,13 +199,29 @@ impl SimpleHandler {
 
     fn on_load_error(
         &mut self,
-        _browser: Option<&mut Browser>,
+        browser: Option<&mut Browser>,
         frame: Option<&mut Frame>,
         error_code: Errorcode,
         error_text: Option<&CefString>,
         failed_url: Option<&CefString>,
     ) {
         debug_assert_ne!(currently_on(ThreadId::UI), 0);
+
+        let browser_id = browser
+            .as_ref()
+            .map(|browser| browser.identifier())
+            .unwrap_or_default();
+        let failed_url_text = failed_url.map(CefString::to_string).unwrap_or_default();
+        let raw_error_code = sys::cef_errorcode_t::from(error_code) as i32;
+        super::diagnostics::record(
+            "navigation.failed",
+            &format!(
+                "browser_id={} error_code={} origin={}",
+                browser_id,
+                raw_error_code,
+                super::diagnostics::url_origin(&failed_url_text)
+            ),
+        );
 
         // Allow Chrome to show the error page.
         if !self.is_alloy_style {
