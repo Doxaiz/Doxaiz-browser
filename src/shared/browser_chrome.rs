@@ -215,6 +215,34 @@ wrap_button_delegate! {
 }
 
 wrap_button_delegate! {
+    struct GoButtonDelegate {
+        state: Weak<Mutex<TabState>>,
+    }
+
+    impl ViewDelegate {}
+
+    impl ButtonDelegate {
+        fn on_button_pressed(&self, _button: Option<&mut Button>) {
+            let Some(state) = self.state.upgrade() else {
+                return;
+            };
+            let address = state
+                .lock()
+                .ok()
+                .and_then(|state| {
+                    state
+                        .address_bar
+                        .as_ref()
+                        .map(|field| CefString::from(&field.text()).to_string())
+                });
+            if let Some(address) = address {
+                navigate_address(&state, &address);
+            }
+        }
+    }
+}
+
+wrap_button_delegate! {
     struct BookmarkButtonDelegate {
         state: Weak<Mutex<TabState>>,
         url: String,
@@ -324,28 +352,31 @@ wrap_textfield_delegate! {
                 return 0;
             }
             let address = CefString::from(&textfield.text()).to_string();
-            let Some(url) = address_to_url(&address) else {
-                return 1;
-            };
-            let url = CefString::from(url.as_str());
-            let Some(state) = self.state.upgrade() else {
-                return 1;
-            };
-            let browser = state.lock().ok().and_then(|state| state.active_browser());
-            if let Some(browser) = browser {
-                if let Some(frame) = browser.main_frame() {
-                    super::diagnostics::record(
-                        "navigation.requested",
-                        &format!(
-                            "browser_id={} origin={}",
-                            browser.identifier(),
-                            super::diagnostics::url_origin(&url.to_string())
-                        ),
-                    );
-                    frame.load_url(Some(&url));
-                }
+            if let Some(state) = self.state.upgrade() {
+                navigate_address(&state, &address);
             }
             1
+        }
+    }
+}
+
+fn navigate_address(state: &Arc<Mutex<TabState>>, address: &str) {
+    let Some(url) = address_to_url(address) else {
+        return;
+    };
+    let url = CefString::from(url.as_str());
+    let browser = state.lock().ok().and_then(|state| state.active_browser());
+    if let Some(browser) = browser {
+        if let Some(frame) = browser.main_frame() {
+            super::diagnostics::record(
+                "navigation.requested",
+                &format!(
+                    "browser_id={} origin={}",
+                    browser.identifier(),
+                    super::diagnostics::url_origin(&url.to_string())
+                ),
+            );
+            frame.load_url(Some(&url));
         }
     }
 }
@@ -658,6 +689,12 @@ pub fn create_root_view(
     toolbar.add_child_view(Some(&mut address_view));
     toolbar_layout.set_flex_for_view(Some(&mut address_view), 1);
 
+    let mut go_delegate = GoButtonDelegate::new(Arc::downgrade(&state));
+    let go_label = CefString::from("Перейти");
+    let go_button = label_button_create(Some(&mut go_delegate), Some(&go_label))?;
+    let mut go_view = View::from(&go_button);
+    toolbar.add_child_view(Some(&mut go_view));
+
     let mut new_tab_delegate = NewTabButtonDelegate::new(Arc::downgrade(&state));
     let new_tab_label = CefString::from("+");
     let new_tab_button = label_button_create(Some(&mut new_tab_delegate), Some(&new_tab_label))?;
@@ -714,6 +751,11 @@ mod tests {
         assert_eq!(address_to_url("https://example.com/a"), Some("https://example.com/a".into()));
         assert_eq!(address_to_url("about:blank"), Some("about:blank".into()));
         assert_eq!(address_to_url(""), None);
+        assert_eq!(address_to_url("   "), None);
+        assert_eq!(
+            address_to_url("javascript:alert(1)"),
+            Some("https://yandex.ru/search/?text=javascript%3Aalert%281%29".into())
+        );
     }
 }
 

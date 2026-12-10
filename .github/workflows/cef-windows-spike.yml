@@ -22,7 +22,7 @@ on:
         description: Test release tag (v0.1.0-test.N)
         required: true
         type: string
-        default: v0.1.0-test.3
+        default: v0.1.0-test.4
 
 permissions:
   contents: read
