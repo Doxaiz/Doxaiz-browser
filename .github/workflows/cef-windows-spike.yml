@@ -6,12 +6,80 @@ on:
       - arena/cce2a0e5-doxaiz-browser
     paths:
       - .github/workflows/cef-windows-spike.yml
+      - Cargo.toml
+      - Cargo.lock
+      - src/**
+      - docs/cef-spike.md
+      - licenses/**
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  build-doxaiz-rust-probe:
+    name: Build and smoke-test Doxaiz Rust CEF probe
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - name: Checkout Doxaiz branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # pinned action revision
+        with:
+          toolchain: stable
+
+      - name: Checkout pinned cef-rs tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: tauri-apps/cef-rs
+          ref: da1a10e485f12e3dd8af978bdfdfe1af0f850057
+          path: .cef-rs
+          persist-credentials: false
+
+      - name: Build and bundle Doxaiz with CEF sandbox support
+        shell: pwsh
+        run: cargo run --manifest-path .cef-rs/cef/Cargo.toml --features sandbox --bin bundle-cef-app -- doxaiz --release --output target/doxaiz-probe
+
+      - name: Verify bundle output exists
+        shell: pwsh
+        run: |
+          $bundle = Resolve-Path target/doxaiz-probe
+          if (-not (Test-Path "$bundle/doxaiz.exe")) {
+            throw "Expected bundled Doxaiz executable was not produced."
+          }
+          if (-not (Test-Path "$bundle/libcef.dll")) {
+            throw "Expected CEF runtime was not bundled."
+          }
+          Get-ChildItem $bundle | Select-Object Name, Length
+
+      - name: Smoke-launch Doxaiz CEF probe
+        shell: pwsh
+        run: |
+          $bundle = (Resolve-Path target/doxaiz-probe).Path
+          $app = Join-Path $bundle 'doxaiz.exe'
+          $process = Start-Process -FilePath $app -ArgumentList '--url=about:blank' -WorkingDirectory $bundle -PassThru
+          try {
+            Start-Sleep -Seconds 10
+            $process.Refresh()
+            if ($process.HasExited) {
+              throw "Doxaiz probe exited early with code $($process.ExitCode)."
+            }
+            Write-Output "Doxaiz CEF probe remained running for 10 seconds (PID $($process.Id))."
+          }
+          finally {
+            Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Upload private test artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: doxaiz-rust-cef-probe-windows-x64-${{ github.run_number }}
+          path: target/doxaiz-probe/
+          if-no-files-found: error
+          retention-days: 7
+
   build-upstream-cefsimple:
     name: Build pinned cef-rs cefsimple sample
     runs-on: windows-2022
