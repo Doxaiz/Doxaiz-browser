@@ -1,11 +1,13 @@
 use cef::*;
 use std::cell::RefCell;
 
-use super::simple_handler::*;
+use super::{browser_chrome::{create_root_view, AddressBarState}, simple_handler::*};
+use std::sync::{Arc, Mutex};
 
 wrap_window_delegate! {
     struct SimpleWindowDelegate {
         browser_view: RefCell<Option<BrowserView>>,
+        root_view: RefCell<Option<Panel>>,
         runtime_style: RuntimeStyle,
         initial_show_state: ShowState,
     }
@@ -23,12 +25,13 @@ wrap_window_delegate! {
 
     impl WindowDelegate {
         fn on_window_created(&self, window: Option<&mut Window>) {
-            // Add the browser view and show the window.
-            let browser_view = self.browser_view.borrow();
-            let (Some(window), Some(browser_view)) = (window, browser_view.as_ref()) else {
+            // The root view keeps the navigation controls above the browser content.
+            let root_view = self.root_view.borrow();
+            let (Some(window), Some(root_view)) = (window, root_view.as_ref()) else {
                 return;
             };
-            let mut view = View::from(browser_view);
+            window.set_to_fill_layout();
+            let mut view = View::from(root_view);
             window.add_child_view(Some(&mut view));
 
             if self.initial_show_state != ShowState::HIDDEN {
@@ -37,8 +40,8 @@ wrap_window_delegate! {
         }
 
         fn on_window_destroyed(&self, _window: Option<&mut Window>) {
-            let mut browser_view = self.browser_view.borrow_mut();
-            *browser_view = None;
+            *self.browser_view.borrow_mut() = None;
+            *self.root_view.borrow_mut() = None;
         }
 
         fn can_close(&self, _window: Option<&mut Window>) -> i32 {
@@ -66,6 +69,7 @@ wrap_window_delegate! {
 wrap_browser_view_delegate! {
     struct SimpleBrowserViewDelegate {
         runtime_style: RuntimeStyle,
+        initial_address: String,
     }
 
     impl ViewDelegate {}
@@ -79,8 +83,20 @@ wrap_browser_view_delegate! {
         ) -> i32 {
             // Create a new top-level Window for the popup. It will show itself after
             // creation.
+            let Some(popup_browser_view) = popup_browser_view.cloned() else {
+                return 0;
+            };
+            let popup_address_state: AddressBarState = Arc::new(Mutex::new(None));
+            let Some(root_view) = create_root_view(
+                &popup_browser_view,
+                &self.initial_address,
+                popup_address_state,
+            ) else {
+                return 0;
+            };
             let mut window_delegate = SimpleWindowDelegate::new(
-                RefCell::new(popup_browser_view.cloned()),
+                RefCell::new(Some(popup_browser_view.clone())),
+                RefCell::new(root_view),
                 self.runtime_style,
                 ShowState::NORMAL,
             );
@@ -125,11 +141,13 @@ wrap_browser_process_handler! {
                 RuntimeStyle::DEFAULT
             };
 
+            let address_bar_state: AddressBarState = Arc::new(Mutex::new(None));
             {
                 // SimpleHandler implements browser-level callbacks.
                 let mut client = self.client.borrow_mut();
                 *client = Some(SimpleHandlerClient::new(SimpleHandler::new(
                     use_alloy_style,
+                    address_bar_state.clone(),
                 )));
             }
 
@@ -147,15 +165,16 @@ wrap_browser_process_handler! {
             };
             let url = CefString::from(url);
 
-            // Views is enabled by default (add `--use-native` to disable).
-            let use_views = command_line.has_switch(Some(&CefString::from("use-native"))) != 0;
+            // Use the Views shell by default. `--use-native` bypasses its controls for the old probe path.
+            let use_views = command_line.has_switch(Some(&CefString::from("use-native"))) == 0;
 
             // If using Views create the browser using the Views framework, otherwise
             // create the browser using the native platform framework.
             if use_views {
                 // Create the BrowserView.
                 let mut client = self.default_client();
-                let mut delegate = SimpleBrowserViewDelegate::new(runtime_style);
+                let mut delegate =
+                    SimpleBrowserViewDelegate::new(runtime_style, url.to_string());
                 let browser_view = browser_view_create(
                     client.as_mut(),
                     Some(&url),
@@ -179,9 +198,19 @@ wrap_browser_process_handler! {
                     _ => ShowState::NORMAL,
                 };
 
-                // Create the Window. It will show itself after creation.
+                // Build the browser controls around the content view, then create the top-level window.
+                let Some(browser_view) = browser_view else {
+                    return;
+                };
+                let root_view = create_root_view(
+                    &browser_view,
+                    &url.to_string(),
+                    address_bar_state,
+                )
+                .expect("Failed to create the Doxaiz Views shell");
                 let mut delegate = SimpleWindowDelegate::new(
-                    RefCell::new(browser_view),
+                    RefCell::new(Some(browser_view)),
+                    RefCell::new(root_view),
                     runtime_style,
                     initial_show_state,
                 );

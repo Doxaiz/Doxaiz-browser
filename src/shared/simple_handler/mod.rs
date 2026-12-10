@@ -1,4 +1,5 @@
 use cef::*;
+use super::browser_chrome::AddressBarState;
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 fn get_data_uri(data: &[u8], mime_type: &str) -> String {
@@ -34,6 +35,7 @@ pub struct SimpleHandler {
     browser_list: Vec<Browser>,
     is_closing: bool,
     weak_self: Weak<Mutex<Self>>,
+    address_bar_state: AddressBarState,
 }
 
 impl SimpleHandler {
@@ -43,7 +45,7 @@ impl SimpleHandler {
             .and_then(|weak| weak.upgrade())
     }
 
-    pub fn new(is_alloy_style: bool) -> Arc<Mutex<Self>> {
+    pub fn new(is_alloy_style: bool, address_bar_state: AddressBarState) -> Arc<Mutex<Self>> {
         Arc::new_cyclic(|weak| {
             if let Err(instance) = SIMPLE_HANDLER_INSTANCE.set(weak.clone()) {
                 assert_eq!(instance.strong_count(), 0, "Replacing a viable instance");
@@ -54,6 +56,7 @@ impl SimpleHandler {
                 browser_list: Vec::new(),
                 is_closing: false,
                 weak_self: weak.clone(),
+                address_bar_state,
             })
         })
     }
@@ -216,6 +219,10 @@ impl SimpleHandler {
     pub fn is_closing(&self) -> bool {
         self.is_closing
     }
+
+    pub fn main_browser(&self) -> Option<Browser> {
+        self.browser_list.first().cloned()
+    }
 }
 
 wrap_client! {
@@ -244,6 +251,29 @@ wrap_display_handler! {
     }
 
     impl DisplayHandler {
+        fn on_address_change(
+            &self,
+            browser: Option<&mut Browser>,
+            frame: Option<&mut Frame>,
+            url: Option<&CefString>,
+        ) {
+            if browser.is_some_and(|browser| browser.is_popup() == 0)
+                && frame.is_some_and(|frame| frame.is_main())
+            {
+                if let Some(url) = url {
+                    let handler = self.inner.lock().expect("Failed to lock inner");
+                    let address_bar = handler
+                        .address_bar_state
+                        .lock()
+                        .expect("Address bar state mutex poisoned")
+                        .clone();
+                    if let Some(address_bar) = address_bar {
+                        address_bar.set_text(Some(url));
+                    }
+                }
+            }
+        }
+
         fn on_title_change(&self, browser: Option<&mut Browser>, title: Option<&CefString>) {
             let mut inner = self.inner.lock().expect("Failed to lock inner");
             inner.on_title_change(browser, title);

@@ -2,6 +2,7 @@
 
 use cef::*;
 
+pub mod browser_chrome;
 pub mod resources;
 pub mod simple_app;
 pub mod simple_handler;
