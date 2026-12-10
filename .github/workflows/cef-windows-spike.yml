@@ -161,6 +161,8 @@ jobs:
   publish-test-prerelease:
     if: github.event_name == 'workflow_dispatch' && inputs.publish_test_release == true
     name: Build and publish Doxaiz public test prerelease
+    permissions:
+      contents: write
     runs-on: windows-2022
     timeout-minutes: 120
     steps:
