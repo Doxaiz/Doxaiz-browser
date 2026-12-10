@@ -14,7 +14,7 @@
 
 - [Исследование движков, требования, безопасность и план тестов](docs/engine-research.md)
 - [Критерии готовности к локальному тестовому выпуску и текущие блокеры](docs/release-readiness.md)
-- [Первый CEF spike на GitHub Actions](docs/cef-spike.md) — теперь отдельно собирает upstream `cefsimple` и минимальный Rust/CEF runtime probe Doxaiz; успешная сборка probe ещё не подтверждена
+- [Первый CEF spike на GitHub Actions](docs/cef-spike.md) — отдельно собирает upstream `cefsimple` и минимальный Rust/CEF runtime probe Doxaiz; CI уже подтвердил сборку и 10-секундный smoke-запуск probe
 - [Сторонние лицензии прототипа](licenses/THIRD-PARTY-NOTICES.md) — `cef-rs`, CEF и обязательные проверки перед упаковкой
 - [Обзор 14 сгруппированных CEF/browser примеров (15 проектов)](docs/browser-examples-survey.md) — архитектуры, лицензии и ограничения
 

@@ -1,4 +1,4 @@
-name: CEF Windows spike (upstream sample only)
+name: CEF and Doxaiz Rust Windows spike
 
 on:
   push:
@@ -71,14 +71,6 @@ jobs:
           finally {
             Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
           }
-
-      - name: Upload private test artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: doxaiz-rust-cef-probe-windows-x64-${{ github.run_number }}
-          path: target/doxaiz-probe/
-          if-no-files-found: error
-          retention-days: 7
 
   build-upstream-cefsimple:
     name: Build pinned cef-rs cefsimple sample
