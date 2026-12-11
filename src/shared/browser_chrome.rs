@@ -21,6 +21,30 @@ enum NavigationAction {
     Forward,
     Reload,
     Home,
+    ZoomIn,
+    ZoomOut,
+    ResetZoom,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ZoomAction {
+    In,
+    Out,
+    Reset,
+}
+
+fn next_zoom_level(current: f64, action: ZoomAction) -> f64 {
+    match action {
+        ZoomAction::In => (current + 1.0).clamp(-10.0, 10.0),
+        ZoomAction::Out => (current - 1.0).clamp(-10.0, 10.0),
+        ZoomAction::Reset => 0.0,
+    }
+}
+
+fn apply_zoom(browser: &Browser, action: ZoomAction) {
+    if let Some(host) = browser.host() {
+        host.set_zoom_level(next_zoom_level(host.zoom_level(), action));
+    }
 }
 
 struct BrowserTab {
@@ -319,6 +343,9 @@ wrap_button_delegate! {
                         frame.load_url(Some(&url));
                     }
                 }
+                NavigationAction::ZoomIn => apply_zoom(&browser, ZoomAction::In),
+                NavigationAction::ZoomOut => apply_zoom(&browser, ZoomAction::Out),
+                NavigationAction::ResetZoom => apply_zoom(&browser, ZoomAction::Reset),
             }
         }
     }
@@ -514,6 +541,9 @@ enum BrowserShortcut {
     Reload,
     FocusAddress,
     BookmarkPage,
+    ZoomIn,
+    ZoomOut,
+    ResetZoom,
     Back,
     Forward,
     NextTab,
@@ -537,6 +567,15 @@ fn browser_shortcut_for_key(key_code: i32, modifiers: u32) -> Option<BrowserShor
     }
     if modifiers & CONTROL_DOWN == 0 {
         return None;
+    }
+    if matches!(key_code, 187 | 107) {
+        return Some(BrowserShortcut::ZoomIn);
+    }
+    if matches!(key_code, 189 | 109) && modifiers & SHIFT_DOWN == 0 {
+        return Some(BrowserShortcut::ZoomOut);
+    }
+    if matches!(key_code, 48 | 96) && modifiers & SHIFT_DOWN == 0 {
+        return Some(BrowserShortcut::ResetZoom);
     }
 
     match key_code {
@@ -585,6 +624,17 @@ pub fn handle_keyboard_shortcut(state: &Arc<Mutex<TabState>>, event: &KeyEvent) 
             }
         }
         BrowserShortcut::BookmarkPage => toggle_active_bookmark(state),
+        BrowserShortcut::ZoomIn | BrowserShortcut::ZoomOut | BrowserShortcut::ResetZoom => {
+            let browser = state.lock().ok().and_then(|state| state.active_browser());
+            if let Some(browser) = browser {
+                let action = match shortcut {
+                    BrowserShortcut::ZoomIn => ZoomAction::In,
+                    BrowserShortcut::ZoomOut => ZoomAction::Out,
+                    _ => ZoomAction::Reset,
+                };
+                apply_zoom(&browser, action);
+            }
+        }
         BrowserShortcut::Back | BrowserShortcut::Forward => {
             let browser = state.lock().ok().and_then(|state| state.active_browser());
             if let Some(browser) = browser {
@@ -1089,6 +1139,9 @@ pub fn create_root_view(
     add_navigation_button(&mut toolbar, &state, "›", NavigationAction::Forward);
     add_navigation_button(&mut toolbar, &state, "⟳", NavigationAction::Reload);
     add_navigation_button(&mut toolbar, &state, "⌂", NavigationAction::Home);
+    add_navigation_button(&mut toolbar, &state, "−", NavigationAction::ZoomOut);
+    add_navigation_button(&mut toolbar, &state, "100%", NavigationAction::ResetZoom);
+    add_navigation_button(&mut toolbar, &state, "+", NavigationAction::ZoomIn);
 
     let mut sidebar_button_view = View::from(&sidebar_button);
     toolbar.add_child_view(Some(&mut sidebar_button_view));
@@ -1211,7 +1264,9 @@ pub fn create_root_view(
 
 #[cfg(test)]
 mod tests {
-    use super::{BrowserShortcut, address_to_url, browser_shortcut_for_key};
+    use super::{
+        BrowserShortcut, ZoomAction, address_to_url, browser_shortcut_for_key, next_zoom_level,
+    };
 
     #[test]
     fn browser_shortcuts_require_control_and_respect_shift_variants() {
@@ -1224,6 +1279,9 @@ mod tests {
         assert_eq!(browser_shortcut_for_key(82, CONTROL), Some(BrowserShortcut::Reload));
         assert_eq!(browser_shortcut_for_key(76, CONTROL), Some(BrowserShortcut::FocusAddress));
         assert_eq!(browser_shortcut_for_key(68, CONTROL), Some(BrowserShortcut::BookmarkPage));
+        assert_eq!(browser_shortcut_for_key(187, CONTROL | SHIFT), Some(BrowserShortcut::ZoomIn));
+        assert_eq!(browser_shortcut_for_key(189, CONTROL), Some(BrowserShortcut::ZoomOut));
+        assert_eq!(browser_shortcut_for_key(48, CONTROL), Some(BrowserShortcut::ResetZoom));
         assert_eq!(browser_shortcut_for_key(37, ALT), Some(BrowserShortcut::Back));
         assert_eq!(browser_shortcut_for_key(39, ALT), Some(BrowserShortcut::Forward));
         assert_eq!(browser_shortcut_for_key(37, ALT | CONTROL), None);
@@ -1236,6 +1294,15 @@ mod tests {
         assert_eq!(browser_shortcut_for_key(84, CONTROL | ALT), None);
         assert_eq!(browser_shortcut_for_key(84, CONTROL | SHIFT), None);
         assert_eq!(browser_shortcut_for_key(9, 0), None);
+    }
+
+    #[test]
+    fn zoom_steps_are_bounded_and_reset_to_default() {
+        assert_eq!(next_zoom_level(0.0, ZoomAction::In), 1.0);
+        assert_eq!(next_zoom_level(2.0, ZoomAction::Out), 1.0);
+        assert_eq!(next_zoom_level(10.0, ZoomAction::In), 10.0);
+        assert_eq!(next_zoom_level(-10.0, ZoomAction::Out), -10.0);
+        assert_eq!(next_zoom_level(6.0, ZoomAction::Reset), 0.0);
     }
 
     #[test]
