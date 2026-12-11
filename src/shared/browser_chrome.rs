@@ -211,10 +211,8 @@ impl TabState {
 
     fn refresh_tab_labels(&self) {
         for (index, tab) in self.tabs.iter().enumerate() {
-            let label = CefString::from(display_tab_label(
-                tab.title.as_deref(),
-                tab.is_loading,
-            ));
+            let label_text = display_tab_label(tab.title.as_deref(), tab.is_loading);
+            let label = CefString::from(label_text.as_str());
             let is_active = index == self.active_index;
             tab.button.set_text(Some(&label));
             let background = if is_active {
