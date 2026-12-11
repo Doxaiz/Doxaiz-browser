@@ -22,7 +22,7 @@
 
 ## Проверки этого checkout
 
-- Windows CI run [48626552430](https://github.com/Doxaiz/Doxaiz-browser/actions/runs/48626552430) успешно собрал upstream `cefsimple` и Doxaiz; оба прошли smoke-запуск на `windows-2022`. В Doxaiz запуске открывалась встроенная стартовая data-page, а лог подтвердил событие её загрузки.
+- Windows CI run [48683014594](https://github.com/Doxaiz/Doxaiz-browser/actions/runs/48683014594) успешно выполнил Rust unit tests, собрал upstream `cefsimple` и Doxaiz, затем smoke-запустил оба приложения на `windows-2022`. В Doxaiz запуске открывалась встроенная стартовая data-page, а лог подтвердил событие её загрузки. Unit tests покрывают обработку адресов и распознавание сочетаний клавиш, но не интерактивное поведение окна.
 - Публичный prerelease [v0.1.0-test.6](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.1.0-test.6) собран и опубликован отдельным Windows run [48628465887](https://github.com/Doxaiz/Doxaiz-browser/actions/runs/48628465887).
 - CI не проверяет ручные клики/вкладки, визуальную отрисовку, реальный поисковый запрос, Windows 10, эффективное enforcement sandbox, расширения или производительность.
 - В локальной среде нет `rustc` и `cargo`; локальная Windows-сборка невозможна.
