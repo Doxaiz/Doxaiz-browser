@@ -2,6 +2,7 @@
 
 use cef::*;
 
+pub mod bookmarks;
 pub mod browser_chrome;
 pub mod diagnostics;
 pub mod resources;

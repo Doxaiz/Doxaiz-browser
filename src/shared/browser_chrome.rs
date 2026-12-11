@@ -33,13 +33,24 @@ struct BrowserTab {
     title: Option<String>,
 }
 
+struct BookmarkButtons {
+    url: String,
+    toolbar_button: Option<LabelButton>,
+    sidebar_button: LabelButton,
+}
+
 /// UI-thread-owned state for the browser window. CEF delegates keep only Weak references to avoid
 /// a cycle between the views, their delegates, and this controller.
 pub struct TabState {
     tab_strip: Panel,
     tab_strip_layout: BoxLayout,
     sidebar_panel: Panel,
+    sidebar_scroll_view: ScrollView,
     sidebar_visible: bool,
+    bookmarks_bar: Panel,
+    bookmarks: Vec<super::bookmarks::Bookmark>,
+    bookmark_buttons: Vec<BookmarkButtons>,
+    bookmark_toggle_button: Option<LabelButton>,
     content_panel: Panel,
     tabs: Vec<BrowserTab>,
     next_tab_key: u64,
@@ -76,6 +87,7 @@ impl TabState {
             return;
         };
         self.tabs[index].url = url.to_owned();
+        self.refresh_bookmark_toggle();
         super::diagnostics::record(
             "navigation.address_changed",
             &format!(
@@ -115,6 +127,7 @@ impl TabState {
         self.tab_strip.remove_child_view(Some(&mut close_button));
         if self.tabs.is_empty() {
             self.active_index = 0;
+            self.refresh_bookmark_toggle();
             return;
         }
         if index < self.active_index {
@@ -145,6 +158,7 @@ impl TabState {
             let display = CefString::from(display_address(&tab.url));
             address_bar.set_text(Some(&display));
         }
+        self.refresh_bookmark_toggle();
     }
 
     fn select_tab_key(&mut self, key: u64) {
@@ -174,6 +188,22 @@ impl TabState {
             tab.close_button.set_background_color(background);
             tab.close_button.set_enabled_text_colors(COLOR_MUTED);
         }
+    }
+
+    fn refresh_bookmark_toggle(&self) {
+        let Some(button) = self.bookmark_toggle_button.as_ref() else {
+            return;
+        };
+        let active_url = self.tabs.get(self.active_index).map(|tab| tab.url.as_str());
+        let is_saved = active_url.is_some_and(|url| {
+            self.bookmarks
+                .iter()
+                .any(|bookmark| bookmark.url == url)
+        });
+        let label = CefString::from(if is_saved { "★" } else { "☆" });
+        button.set_text(Some(&label));
+        button.set_background_color(if is_saved { COLOR_ACCENT } else { COLOR_BUTTON });
+        button.set_enabled_text_colors(COLOR_TEXT);
     }
 }
 
@@ -208,7 +238,7 @@ wrap_panel_delegate! {
         fn preferred_size(&self, _view: Option<&mut View>) -> Size {
             Size {
                 width: 220,
-                height: 600,
+                height: 17_000,
             }
         }
     }
@@ -255,7 +285,7 @@ wrap_button_delegate! {
             if let Ok(mut state) = state.lock() {
                 state.sidebar_visible = !state.sidebar_visible;
                 state
-                    .sidebar_panel
+                    .sidebar_scroll_view
                     .set_visible(if state.sidebar_visible { 1 } else { 0 });
             }
         }
@@ -350,6 +380,22 @@ wrap_button_delegate! {
                     ),
                 );
                 frame.load_url(Some(&url));
+            }
+        }
+    }
+}
+
+wrap_button_delegate! {
+    struct BookmarkToggleButtonDelegate {
+        state: Weak<Mutex<TabState>>,
+    }
+
+    impl ViewDelegate {}
+
+    impl ButtonDelegate {
+        fn on_button_pressed(&self, _button: Option<&mut Button>) {
+            if let Some(state) = self.state.upgrade() {
+                toggle_active_bookmark(&state);
             }
         }
     }
@@ -467,6 +513,7 @@ enum BrowserShortcut {
     CloseTab,
     Reload,
     FocusAddress,
+    BookmarkPage,
     Back,
     Forward,
     NextTab,
@@ -494,6 +541,7 @@ fn browser_shortcut_for_key(key_code: i32, modifiers: u32) -> Option<BrowserShor
 
     match key_code {
         76 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::FocusAddress),
+        68 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::BookmarkPage),
         84 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::NewTab),
         87 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::CloseTab),
         82 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::Reload),
@@ -536,6 +584,7 @@ pub fn handle_keyboard_shortcut(state: &Arc<Mutex<TabState>>, event: &KeyEvent) 
                 }
             }
         }
+        BrowserShortcut::BookmarkPage => toggle_active_bookmark(state),
         BrowserShortcut::Back | BrowserShortcut::Forward => {
             let browser = state.lock().ok().and_then(|state| state.active_browser());
             if let Some(browser) = browser {
@@ -735,20 +784,149 @@ fn open_new_tab(state: &Arc<Mutex<TabState>>) {
     }
 }
 
+fn create_bookmark_button(
+    state: &Arc<Mutex<TabState>>,
+    label: &str,
+    url: &str,
+) -> Option<LabelButton> {
+    let mut delegate = BookmarkButtonDelegate::new(Arc::downgrade(state), url.to_owned());
+    let label = CefString::from(label);
+    let button = label_button_create(Some(&mut delegate), Some(&label))?;
+    style_button(&button, COLOR_BUTTON, COLOR_TEXT, "Segoe UI, 13px");
+    Some(button)
+}
+
 fn add_bookmark_button(
     toolbar: &mut Panel,
     state: &Arc<Mutex<TabState>>,
     label: &str,
     url: &str,
 ) {
-    let mut delegate = BookmarkButtonDelegate::new(Arc::downgrade(state), url.to_owned());
-    let label = CefString::from(label);
-    let Some(button) = label_button_create(Some(&mut delegate), Some(&label)) else {
+    let Some(button) = create_bookmark_button(state, label, url) else {
         return;
     };
-    style_button(&button, COLOR_BUTTON, COLOR_TEXT, "Segoe UI, 13px");
     let mut view = View::from(&button);
     toolbar.add_child_view(Some(&mut view));
+}
+
+fn add_saved_bookmark_buttons(state: &Arc<Mutex<TabState>>, bookmark: &super::bookmarks::Bookmark) {
+    let (mut bookmarks_bar, mut sidebar_panel, show_in_bar) = {
+        let Ok(state) = state.lock() else {
+            return;
+        };
+        (
+            state.bookmarks_bar.clone(),
+            state.sidebar_panel.clone(),
+            state.bookmark_buttons.len() < 4,
+        )
+    };
+    let Some(sidebar_button) = create_bookmark_button(state, &bookmark.title, &bookmark.url) else {
+        return;
+    };
+    let toolbar_button = if show_in_bar {
+        create_bookmark_button(state, &bookmark.title, &bookmark.url)
+    } else {
+        None
+    };
+
+    let mut sidebar_view = View::from(&sidebar_button);
+    sidebar_panel.add_child_view(Some(&mut sidebar_view));
+    if let Some(button) = toolbar_button.as_ref() {
+        let mut toolbar_view = View::from(button);
+        bookmarks_bar.add_child_view(Some(&mut toolbar_view));
+    }
+    if let Ok(mut state) = state.lock() {
+        state.bookmark_buttons.push(BookmarkButtons {
+            url: bookmark.url.clone(),
+            toolbar_button,
+            sidebar_button,
+        });
+    }
+}
+
+fn toggle_active_bookmark(state: &Arc<Mutex<TabState>>) {
+    let (bookmark, added, removed_buttons, bookmarks_snapshot) = {
+        let Ok(mut state) = state.lock() else {
+            return;
+        };
+        let Some(tab) = state.tabs.get(state.active_index) else {
+            return;
+        };
+        let url = tab.url.clone();
+        if !super::bookmarks::is_bookmarkable_url(&url) {
+            super::diagnostics::record("bookmark.ignored", "reason=unsupported_url");
+            return;
+        }
+        let title = tab
+            .title
+            .as_deref()
+            .map(str::trim)
+            .filter(|title| !title.is_empty())
+            .map(str::to_owned)
+            .unwrap_or_else(|| super::diagnostics::url_origin(&url));
+        let title = title
+            .chars()
+            .map(|character| if character.is_control() { ' ' } else { character })
+            .collect::<String>();
+        let title = title.split_whitespace().collect::<Vec<_>>().join(" ");
+        let title = title.chars().take(256).collect::<String>();
+        let bookmark = super::bookmarks::Bookmark { title, url };
+
+        if let Some(index) = state
+            .bookmarks
+            .iter()
+            .position(|item| item.url == bookmark.url)
+        {
+            state.bookmarks.remove(index);
+            let removed_buttons = state
+                .bookmark_buttons
+                .iter()
+                .position(|item| item.url == bookmark.url)
+                .map(|index| state.bookmark_buttons.remove(index));
+            state.refresh_bookmark_toggle();
+            (bookmark, false, removed_buttons, state.bookmarks.clone())
+        } else {
+            if state.bookmarks.len() >= super::bookmarks::MAX_BOOKMARKS {
+                super::diagnostics::record("bookmark.ignored", "reason=bookmark_limit");
+                return;
+            }
+            state.bookmarks.push(bookmark.clone());
+            state.refresh_bookmark_toggle();
+            (bookmark, true, None, state.bookmarks.clone())
+        }
+    };
+
+    if let Some(buttons) = removed_buttons {
+        if let Ok(state) = state.lock() {
+            let mut sidebar_button = View::from(&buttons.sidebar_button);
+            state
+                .sidebar_panel
+                .remove_child_view(Some(&mut sidebar_button));
+            if let Some(toolbar_button) = buttons.toolbar_button.as_ref() {
+                let mut toolbar_button = View::from(toolbar_button);
+                state
+                    .bookmarks_bar
+                    .remove_child_view(Some(&mut toolbar_button));
+            }
+        }
+    } else if added {
+        add_saved_bookmark_buttons(state, &bookmark);
+    }
+
+    super::diagnostics::record(
+        if added {
+            "bookmark.added"
+        } else {
+            "bookmark.removed"
+        },
+        &format!("origin={}", super::diagnostics::url_origin(&bookmark.url)),
+    );
+    if let Err(error) = super::bookmarks::save(&bookmarks_snapshot) {
+        super::diagnostics::record(
+            "bookmark.store_failed",
+            &format!("kind={:?}", error.kind()),
+        );
+    }
 }
 
 fn add_navigation_button(
@@ -820,7 +998,15 @@ pub fn create_root_view(
         ..Default::default()
     };
     sidebar_panel.set_to_box_layout(Some(&sidebar_settings))?;
-    sidebar_panel.set_visible(0);
+    let sidebar_view_size = Size {
+        width: 220,
+        height: 600,
+    };
+    let mut sidebar_content_view = View::from(&sidebar_panel);
+    let mut sidebar_scroll_view = scroll_view_create(None)?;
+    sidebar_scroll_view.set_size(Some(&sidebar_view_size));
+    sidebar_scroll_view.set_content_view(Some(&mut sidebar_content_view));
+    sidebar_scroll_view.set_visible(0);
 
     let content_panel = panel_create(None)?;
     content_panel.set_background_color(COLOR_TOOLBAR);
@@ -834,17 +1020,23 @@ pub fn create_root_view(
         ..Default::default()
     };
     let body_layout = body_panel.set_to_box_layout(Some(&body_settings))?;
-    let mut sidebar_view = View::from(&sidebar_panel);
+    let mut sidebar_view = View::from(&sidebar_scroll_view);
     body_panel.add_child_view(Some(&mut sidebar_view));
     let mut content_body_view = View::from(&content_panel);
     body_panel.add_child_view(Some(&mut content_body_view));
     body_layout.set_flex_for_view(Some(&mut content_body_view), 1);
 
+    let bookmarks = super::bookmarks::load();
     let state = Arc::new(Mutex::new(TabState {
         tab_strip: tab_strip.clone(),
         tab_strip_layout,
         sidebar_panel: sidebar_panel.clone(),
+        sidebar_scroll_view: sidebar_scroll_view.clone(),
         sidebar_visible: false,
+        bookmarks_bar: bookmarks_bar.clone(),
+        bookmark_buttons: Vec::new(),
+        bookmark_toggle_button: None,
+        bookmarks,
         content_panel: content_panel.clone(),
         tabs: Vec::new(),
         next_tab_key: 1,
@@ -938,6 +1130,15 @@ pub fn create_root_view(
         "https://github.com/",
     );
 
+    let saved_bookmarks = state
+        .lock()
+        .expect("Tab state mutex poisoned")
+        .bookmarks
+        .clone();
+    for bookmark in &saved_bookmarks {
+        add_saved_bookmark_buttons(&state, bookmark);
+    }
+
     let mut address_delegate = AddressBarDelegate::new(Arc::downgrade(&state));
     let address_bar = textfield_create(Some(&mut address_delegate))?;
     address_bar.set_background_color(COLOR_FIELD);
@@ -955,6 +1156,30 @@ pub fn create_root_view(
     let mut address_view = View::from(&address_bar);
     toolbar.add_child_view(Some(&mut address_view));
     toolbar_layout.set_flex_for_view(Some(&mut address_view), 1);
+
+    let mut bookmark_toggle_delegate =
+        BookmarkToggleButtonDelegate::new(Arc::downgrade(&state));
+    let bookmark_toggle_label = CefString::from("☆");
+    let bookmark_toggle_button = label_button_create(
+        Some(&mut bookmark_toggle_delegate),
+        Some(&bookmark_toggle_label),
+    )?;
+    style_button(
+        &bookmark_toggle_button,
+        COLOR_BUTTON,
+        COLOR_TEXT,
+        "Segoe UI, 18px",
+    );
+    state
+        .lock()
+        .expect("Tab state mutex poisoned")
+        .bookmark_toggle_button = Some(bookmark_toggle_button.clone());
+    state
+        .lock()
+        .expect("Tab state mutex poisoned")
+        .refresh_bookmark_toggle();
+    let mut bookmark_toggle_view = View::from(&bookmark_toggle_button);
+    toolbar.add_child_view(Some(&mut bookmark_toggle_view));
 
     let mut go_delegate = GoButtonDelegate::new(Arc::downgrade(&state));
     let go_label = CefString::from("Перейти");
@@ -998,6 +1223,7 @@ mod tests {
         assert_eq!(browser_shortcut_for_key(87, CONTROL), Some(BrowserShortcut::CloseTab));
         assert_eq!(browser_shortcut_for_key(82, CONTROL), Some(BrowserShortcut::Reload));
         assert_eq!(browser_shortcut_for_key(76, CONTROL), Some(BrowserShortcut::FocusAddress));
+        assert_eq!(browser_shortcut_for_key(68, CONTROL), Some(BrowserShortcut::BookmarkPage));
         assert_eq!(browser_shortcut_for_key(37, ALT), Some(BrowserShortcut::Back));
         assert_eq!(browser_shortcut_for_key(39, ALT), Some(BrowserShortcut::Forward));
         assert_eq!(browser_shortcut_for_key(37, ALT | CONTROL), None);
