@@ -43,7 +43,17 @@ jobs:
       - name: Rust formatting
         run: scripts/test.sh fmt
       - name: Rust lint
-        run: scripts/test.sh clippy
+        shell: bash
+        run: |
+          set +e
+          scripts/test.sh clippy 2>&1 | tee "$RUNNER_TEMP/clippy.log"
+          status=${PIPESTATUS[0]}
+          if ((status != 0)); then
+            while IFS= read -r diagnostic; do
+              echo "::error::$diagnostic"
+            done < <(grep -E '^(error|warning):' "$RUNNER_TEMP/clippy.log")
+          fi
+          exit "$status"
       - name: Rust tests
         run: scripts/test.sh test
       # Two devices syncing through the real server, which keeps its data in
