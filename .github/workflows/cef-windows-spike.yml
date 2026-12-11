@@ -22,7 +22,7 @@ on:
         description: Test release tag (v0.1.0-test.N)
         required: true
         type: string
-        default: v0.1.0-test.6
+        default: v0.1.0-test.7
 
 permissions:
   contents: read
@@ -49,6 +49,10 @@ jobs:
           ref: da1a10e485f12e3dd8af978bdfdfe1af0f850057
           path: .cef-rs
           persist-credentials: false
+
+      - name: Run Doxaiz unit tests on Windows
+        shell: pwsh
+        run: cargo test --lib --locked --features sandbox
 
       - name: Build and bundle Doxaiz with CEF sandbox support
         shell: pwsh

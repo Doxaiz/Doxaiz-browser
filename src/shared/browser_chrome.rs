@@ -420,21 +420,45 @@ fn navigate_address(state: &Arc<Mutex<TabState>>, address: &str) {
     }
 }
 
-pub fn handle_keyboard_shortcut(state: &Arc<Mutex<TabState>>, event: &KeyEvent) -> bool {
+#[derive(Debug, PartialEq, Eq)]
+enum BrowserShortcut {
+    NewTab,
+    CloseTab,
+    Reload,
+    NextTab,
+    PreviousTab,
+}
+
+fn browser_shortcut_for_key(key_code: i32, modifiers: u32) -> Option<BrowserShortcut> {
     const SHIFT_DOWN: u32 = 1 << 1;
     const CONTROL_DOWN: u32 = 1 << 2;
     const ALT_DOWN: u32 = 1 << 3;
 
-    if event.type_.get_raw() != KeyEventType::RAWKEYDOWN.get_raw()
-        || event.modifiers & CONTROL_DOWN == 0
-        || event.modifiers & ALT_DOWN != 0
-    {
-        return false;
+    if modifiers & CONTROL_DOWN == 0 || modifiers & ALT_DOWN != 0 {
+        return None;
     }
 
-    match event.windows_key_code {
-        84 => open_new_tab(state), // Ctrl+T
-        87 => {
+    match key_code {
+        84 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::NewTab),
+        87 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::CloseTab),
+        82 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::Reload),
+        9 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::NextTab),
+        9 => Some(BrowserShortcut::PreviousTab),
+        _ => None,
+    }
+}
+
+pub fn handle_keyboard_shortcut(state: &Arc<Mutex<TabState>>, event: &KeyEvent) -> bool {
+    if event.type_.get_raw() != KeyEventType::RAWKEYDOWN.get_raw() {
+        return false;
+    }
+    let Some(shortcut) = browser_shortcut_for_key(event.windows_key_code, event.modifiers) else {
+        return false;
+    };
+
+    match shortcut {
+        BrowserShortcut::NewTab => open_new_tab(state),
+        BrowserShortcut::CloseTab => {
             let key = state
                 .lock()
                 .ok()
@@ -443,18 +467,17 @@ pub fn handle_keyboard_shortcut(state: &Arc<Mutex<TabState>>, event: &KeyEvent) 
                 close_tab(state, key);
             }
         }
-        82 => {
+        BrowserShortcut::Reload => {
             let browser = state.lock().ok().and_then(|state| state.active_browser());
             if let Some(browser) = browser {
                 browser.reload();
             }
         }
-        9 => {
+        BrowserShortcut::NextTab | BrowserShortcut::PreviousTab => {
             if let Ok(mut state) = state.lock() {
                 let tab_count = state.tabs.len();
                 if tab_count > 1 {
-                    let shift_down = event.modifiers & SHIFT_DOWN != 0;
-                    let next_index = if shift_down {
+                    let next_index = if shortcut == BrowserShortcut::PreviousTab {
                         (state.active_index + tab_count - 1) % tab_count
                     } else {
                         (state.active_index + 1) % tab_count
@@ -463,7 +486,6 @@ pub fn handle_keyboard_shortcut(state: &Arc<Mutex<TabState>>, event: &KeyEvent) 
                 }
             }
         }
-        _ => return false,
     }
     true
 }
@@ -870,7 +892,27 @@ pub fn create_root_view(
 
 #[cfg(test)]
 mod tests {
-    use super::address_to_url;
+    use super::{BrowserShortcut, address_to_url, browser_shortcut_for_key};
+
+    #[test]
+    fn browser_shortcuts_require_control_and_respect_shift_variants() {
+        const CONTROL: u32 = 1 << 2;
+        const SHIFT: u32 = 1 << 1;
+        const ALT: u32 = 1 << 3;
+
+        assert_eq!(browser_shortcut_for_key(84, CONTROL), Some(BrowserShortcut::NewTab));
+        assert_eq!(browser_shortcut_for_key(87, CONTROL), Some(BrowserShortcut::CloseTab));
+        assert_eq!(browser_shortcut_for_key(82, CONTROL), Some(BrowserShortcut::Reload));
+        assert_eq!(browser_shortcut_for_key(9, CONTROL), Some(BrowserShortcut::NextTab));
+        assert_eq!(
+            browser_shortcut_for_key(9, CONTROL | SHIFT),
+            Some(BrowserShortcut::PreviousTab)
+        );
+        assert_eq!(browser_shortcut_for_key(84, 0), None);
+        assert_eq!(browser_shortcut_for_key(84, CONTROL | ALT), None);
+        assert_eq!(browser_shortcut_for_key(84, CONTROL | SHIFT), None);
+        assert_eq!(browser_shortcut_for_key(9, 0), None);
+    }
 
     #[test]
     fn hostnames_open_directly_and_other_text_uses_yandex_search() {
