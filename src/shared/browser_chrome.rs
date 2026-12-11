@@ -461,11 +461,14 @@ fn navigate_address(state: &Arc<Mutex<TabState>>, address: &str) {
     }
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum BrowserShortcut {
     NewTab,
     CloseTab,
     Reload,
+    FocusAddress,
+    Back,
+    Forward,
     NextTab,
     PreviousTab,
 }
@@ -475,11 +478,22 @@ fn browser_shortcut_for_key(key_code: i32, modifiers: u32) -> Option<BrowserShor
     const CONTROL_DOWN: u32 = 1 << 2;
     const ALT_DOWN: u32 = 1 << 3;
 
-    if modifiers & CONTROL_DOWN == 0 || modifiers & ALT_DOWN != 0 {
+    if modifiers & ALT_DOWN != 0 {
+        if modifiers & (CONTROL_DOWN | SHIFT_DOWN) != 0 {
+            return None;
+        }
+        return match key_code {
+            37 => Some(BrowserShortcut::Back),
+            39 => Some(BrowserShortcut::Forward),
+            _ => None,
+        };
+    }
+    if modifiers & CONTROL_DOWN == 0 {
         return None;
     }
 
     match key_code {
+        76 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::FocusAddress),
         84 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::NewTab),
         87 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::CloseTab),
         82 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::Reload),
@@ -512,6 +526,24 @@ pub fn handle_keyboard_shortcut(state: &Arc<Mutex<TabState>>, event: &KeyEvent) 
             let browser = state.lock().ok().and_then(|state| state.active_browser());
             if let Some(browser) = browser {
                 browser.reload();
+            }
+        }
+        BrowserShortcut::FocusAddress => {
+            if let Ok(state) = state.lock() {
+                if let Some(address_bar) = state.address_bar.as_ref() {
+                    address_bar.request_focus();
+                    address_bar.select_all(0);
+                }
+            }
+        }
+        BrowserShortcut::Back | BrowserShortcut::Forward => {
+            let browser = state.lock().ok().and_then(|state| state.active_browser());
+            if let Some(browser) = browser {
+                if shortcut == BrowserShortcut::Back {
+                    browser.go_back();
+                } else {
+                    browser.go_forward();
+                }
             }
         }
         BrowserShortcut::NextTab | BrowserShortcut::PreviousTab => {
@@ -965,6 +997,10 @@ mod tests {
         assert_eq!(browser_shortcut_for_key(84, CONTROL), Some(BrowserShortcut::NewTab));
         assert_eq!(browser_shortcut_for_key(87, CONTROL), Some(BrowserShortcut::CloseTab));
         assert_eq!(browser_shortcut_for_key(82, CONTROL), Some(BrowserShortcut::Reload));
+        assert_eq!(browser_shortcut_for_key(76, CONTROL), Some(BrowserShortcut::FocusAddress));
+        assert_eq!(browser_shortcut_for_key(37, ALT), Some(BrowserShortcut::Back));
+        assert_eq!(browser_shortcut_for_key(39, ALT), Some(BrowserShortcut::Forward));
+        assert_eq!(browser_shortcut_for_key(37, ALT | CONTROL), None);
         assert_eq!(browser_shortcut_for_key(9, CONTROL), Some(BrowserShortcut::NextTab));
         assert_eq!(
             browser_shortcut_for_key(9, CONTROL | SHIFT),
