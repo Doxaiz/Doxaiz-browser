@@ -40,6 +40,10 @@ enum FindAction {
     Close,
 }
 
+fn navigation_availability(can_go_back: i32, can_go_forward: i32) -> (bool, bool) {
+    (can_go_back != 0, can_go_forward != 0)
+}
+
 fn next_zoom_level(current: f64, action: ZoomAction) -> f64 {
     match action {
         ZoomAction::In => (current + 1.0).clamp(-10.0, 10.0),
@@ -63,6 +67,8 @@ struct BrowserTab {
     url: String,
     title: Option<String>,
     is_loading: bool,
+    can_go_back: bool,
+    can_go_forward: bool,
 }
 
 struct BookmarkButtons {
@@ -83,6 +89,8 @@ pub struct TabState {
     bookmarks: Vec<super::bookmarks::Bookmark>,
     bookmark_buttons: Vec<BookmarkButtons>,
     bookmark_toggle_button: Option<LabelButton>,
+    back_button: Option<LabelButton>,
+    forward_button: Option<LabelButton>,
     reload_button: Option<LabelButton>,
     find_panel: Panel,
     find_visible: bool,
@@ -150,17 +158,32 @@ impl TabState {
         index == self.active_index
     }
 
-    pub fn update_loading(&mut self, browser_id: i32, is_loading: bool) {
+    pub fn update_loading(
+        &mut self,
+        browser_id: i32,
+        is_loading: bool,
+        can_go_back: i32,
+        can_go_forward: i32,
+    ) {
+        let (can_go_back, can_go_forward) = navigation_availability(can_go_back, can_go_forward);
         let Some(index) = self.tabs.iter().position(|tab| tab.id == Some(browser_id)) else {
             return;
         };
-        if self.tabs[index].is_loading == is_loading {
+        let loading_changed = self.tabs[index].is_loading != is_loading;
+        let navigation_changed = self.tabs[index].can_go_back != can_go_back
+            || self.tabs[index].can_go_forward != can_go_forward;
+        if !loading_changed && !navigation_changed {
             return;
         }
         self.tabs[index].is_loading = is_loading;
-        self.refresh_tab_labels();
+        self.tabs[index].can_go_back = can_go_back;
+        self.tabs[index].can_go_forward = can_go_forward;
+        if loading_changed {
+            self.refresh_tab_labels();
+        }
         if index == self.active_index {
             self.refresh_reload_button();
+            self.refresh_navigation_buttons();
         }
     }
 
@@ -179,6 +202,7 @@ impl TabState {
             self.active_index = 0;
             self.refresh_bookmark_toggle();
             self.refresh_reload_button();
+            self.refresh_navigation_buttons();
             return;
         }
         if index < self.active_index {
@@ -211,6 +235,7 @@ impl TabState {
         }
         self.refresh_bookmark_toggle();
         self.refresh_reload_button();
+        self.refresh_navigation_buttons();
     }
 
     fn select_tab_key(&mut self, key: u64) {
@@ -251,6 +276,20 @@ impl TabState {
         button.set_text(Some(&label));
         button.set_background_color(if is_saved { COLOR_ACCENT } else { COLOR_BUTTON });
         button.set_enabled_text_colors(COLOR_TEXT);
+    }
+
+    fn refresh_navigation_buttons(&self) {
+        let (can_go_back, can_go_forward) = self
+            .tabs
+            .get(self.active_index)
+            .map(|tab| (tab.can_go_back, tab.can_go_forward))
+            .unwrap_or((false, false));
+        if let Some(button) = self.back_button.as_ref() {
+            button.set_enabled(if can_go_back { 1 } else { 0 });
+        }
+        if let Some(button) = self.forward_button.as_ref() {
+            button.set_enabled(if can_go_forward { 1 } else { 0 });
+        }
     }
 
     fn refresh_reload_button(&self) {
@@ -986,7 +1025,11 @@ fn append_tab(state: &Arc<Mutex<TabState>>, browser_view: BrowserView, url: &str
 
     let browser = browser_view.browser();
     let id = browser.as_ref().map(|browser| browser.identifier());
-    let is_loading = browser.is_some_and(|browser| browser.is_loading() != 0);
+    let is_loading = browser.as_ref().is_some_and(|browser| browser.is_loading() != 0);
+    let can_go_back = browser.as_ref().is_some_and(|browser| browser.can_go_back() != 0);
+    let can_go_forward = browser
+        .as_ref()
+        .is_some_and(|browser| browser.can_go_forward() != 0);
     let mut state = state.lock().expect("Tab state mutex poisoned");
     state.tabs.push(BrowserTab {
         key,
@@ -997,6 +1040,8 @@ fn append_tab(state: &Arc<Mutex<TabState>>, browser_view: BrowserView, url: &str
         url: url.to_owned(),
         title: None,
         is_loading,
+        can_go_back,
+        can_go_forward,
     });
     super::diagnostics::record(
         "tab.created",
@@ -1195,10 +1240,14 @@ fn add_navigation_button(
         return;
     };
     style_button(&button, COLOR_BUTTON, COLOR_TEXT, "Segoe UI, 17px");
-    if matches!(action, NavigationAction::Reload) {
-        if let Ok(mut state) = state.lock() {
-            state.reload_button = Some(button.clone());
+    if let Ok(mut state) = state.lock() {
+        match action {
+            NavigationAction::Back => state.back_button = Some(button.clone()),
+            NavigationAction::Forward => state.forward_button = Some(button.clone()),
+            NavigationAction::Reload => state.reload_button = Some(button.clone()),
+            _ => {}
         }
+        state.refresh_navigation_buttons();
     }
     let mut view = View::from(&button);
     toolbar.add_child_view(Some(&mut view));
@@ -1306,6 +1355,8 @@ pub fn create_root_view(
         bookmarks_bar: bookmarks_bar.clone(),
         bookmark_buttons: Vec::new(),
         bookmark_toggle_button: None,
+        back_button: None,
+        forward_button: None,
         reload_button: None,
         find_panel: find_bar.clone(),
         find_visible: false,
@@ -1510,7 +1561,7 @@ pub fn create_root_view(
 mod tests {
     use super::{
         BrowserShortcut, ZoomAction, address_to_url, browser_shortcut_for_key, display_tab_label,
-        next_zoom_level,
+        navigation_availability, next_zoom_level,
     };
 
     #[test]
@@ -1552,6 +1603,14 @@ mod tests {
         assert_eq!(display_tab_label(Some("  Example site  "), true), "… Example site");
         assert_eq!(display_tab_label(Some("page\nname"), false), "page name");
         assert_eq!(display_tab_label(None, false), "Новая вкладка");
+    }
+
+    #[test]
+    fn navigation_buttons_follow_cef_history_availability() {
+        assert_eq!(navigation_availability(0, 0), (false, false));
+        assert_eq!(navigation_availability(1, 0), (true, false));
+        assert_eq!(navigation_availability(0, 1), (false, true));
+        assert_eq!(navigation_availability(1, 1), (true, true));
     }
 
     #[test]

@@ -114,7 +114,13 @@ impl SimpleHandler {
         }
     }
 
-    fn on_loading_state_change(&mut self, browser: Option<&mut Browser>, is_loading: bool) {
+    fn on_loading_state_change(
+        &mut self,
+        browser: Option<&mut Browser>,
+        is_loading: bool,
+        can_go_back: i32,
+        can_go_forward: i32,
+    ) {
         let Some(browser) = browser else {
             return;
         };
@@ -122,7 +128,7 @@ impl SimpleHandler {
             return;
         };
         if let Ok(mut tab_state) = tab_state.lock() {
-            tab_state.update_loading(browser.identifier(), is_loading);
+            tab_state.update_loading(browser.identifier(), is_loading, can_go_back, can_go_forward);
         }
     }
 
@@ -454,11 +460,11 @@ wrap_load_handler! {
             &self,
             browser: Option<&mut Browser>,
             is_loading: i32,
-            _can_go_back: i32,
-            _can_go_forward: i32,
+            can_go_back: i32,
+            can_go_forward: i32,
         ) {
             let mut inner = self.inner.lock().expect("Failed to lock inner");
-            inner.on_loading_state_change(browser, is_loading != 0);
+            inner.on_loading_state_change(browser, is_loading != 0, can_go_back, can_go_forward);
         }
 
         fn on_load_error(
