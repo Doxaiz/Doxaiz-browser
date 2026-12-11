@@ -1,36 +1,50 @@
-[package]
-name = "doxaiz"
-version = "0.1.0"
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.26"
 edition = "2024"
-publish = false
+license = "EUPL-1.2"
+repository = "https://github.com/magnetite-browser/magnetite"
+rust-version = "1.88"
 
-[lib]
-crate-type = ["cdylib"]
+[workspace.dependencies]
+magnetite-core = { path = "crates/core" }
+magnetite-engine = { path = "crates/engine" }
+magnetite-importer = { path = "crates/importer" }
+magnetite-ui = { path = "crates/ui" }
+# The sync protocol lives with the server in magnetite-sync and is taken from
+# one of its releases (docs/development/release.md).
+magnetite-sync-proto = { git = "https://github.com/magnetite-browser/magnetite-sync", tag = "v0.1.0" }
 
-[[bin]]
-name = "doxaiz"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+ed25519-dalek = "3"
+sha2 = "0.11"
+base64 = "0.23"
+# Safe (no unsafe) LZ4 block decoding for Firefox's mozlz4 files; no frame format.
+lz4_flex = { version = "0.14", default-features = false, features = ["std", "safe-decode", "safe-encode"] }
 
-[[bin]]
-name = "doxaiz_helper"
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
 
-[features]
-default = ["sandbox"]
-sandbox = ["cef/sandbox"]
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+# Command dispatch and settings are long matches and flag structs by nature.
+too_many_lines = "allow"
+struct_excessive_bools = "allow"
+# Small helper fns next to the code that uses them.
+items_after_statements = "allow"
 
-[package.metadata.cef.bundle]
-helper_name = "doxaiz_helper"
-resources_path = "resources"
-
-[dependencies]
-cef = { git = "https://github.com/tauri-apps/cef-rs", rev = "da1a10e485f12e3dd8af978bdfdfe1af0f850057", default-features = false, features = ["build-util"] }
-
-[target.'cfg(target_os = "windows")'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
-
-[target.'cfg(target_os = "macos")'.dependencies]
-objc2 = "0.6.3"
-objc2-foundation = "0.3.2"
-objc2-app-kit = { version = "0.3.2", default-features = false, features = ["NSApplication", "NSEvent", "NSResponder", "NSUserInterfaceValidation", "NSView", "NSWindow"] }
-
-[target.'cfg(target_os = "linux")'.dependencies]
-x11-dl = { version = "2", optional = true }
+[profile.release]
+lto = "thin"
+codegen-units = 1
