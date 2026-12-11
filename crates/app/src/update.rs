@@ -827,8 +827,8 @@ mod tests {
 
     #[test]
     fn the_fork_has_no_upstream_update_key_or_package_feed() {
-        assert!(PUBLIC_KEY.is_empty());
-        assert!(PACKAGE_REPOSITORY.is_empty());
+        assert_eq!(PUBLIC_KEY, "");
+        assert_eq!(PACKAGE_REPOSITORY, "");
     }
 
     #[test]

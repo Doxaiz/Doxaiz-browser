@@ -1464,7 +1464,7 @@ mod tests {
         }
         .sanitised();
         assert!(!settings.sync.enabled);
-        assert!(settings.sync.server_url.is_empty());
+        assert_eq!(settings.sync.server_url, "");
     }
 
     #[test]
@@ -1476,7 +1476,7 @@ mod tests {
         );
         assert!(!settings.check_updates);
         assert!(!settings.sync.enabled);
-        assert!(settings.sync.server_url.is_empty());
+        assert_eq!(settings.sync.server_url, "");
     }
 
     #[test]
