@@ -8,6 +8,22 @@ fn get_data_uri(data: &[u8], mime_type: &str) -> String {
     format!("data:{mime_type};base64,{uri}")
 }
 
+fn escape_html(value: &str) -> String {
+    let mut escaped = String::with_capacity(value.len().min(1024));
+    for character in value.chars().take(1024) {
+        match character {
+            '&' => escaped.push_str("&amp;"),
+            '<' => escaped.push_str("&lt;"),
+            '>' => escaped.push_str("&gt;"),
+            '"' => escaped.push_str("&quot;"),
+            '\'' => escaped.push_str("&#39;"),
+            character if character.is_control() => escaped.push(' '),
+            character => escaped.push(character),
+        }
+    }
+    escaped
+}
+
 #[cfg(target_os = "macos")]
 mod mac;
 #[cfg(target_os = "macos")]
@@ -245,13 +261,20 @@ impl SimpleHandler {
         let frame = frame.expect("Frame is None");
 
         // Display a load error message using a data: URI.
-        let error_text = error_text.map(CefString::to_string).unwrap_or_default();
-        let failed_url = failed_url.map(CefString::to_string).unwrap_or_default();
+        let error_text = error_text
+            .map(CefString::to_string)
+            .map(|text| escape_html(&text))
+            .unwrap_or_default();
+        let failed_origin = failed_url
+            .map(CefString::to_string)
+            .map(|url| super::diagnostics::url_origin(&url))
+            .map(|origin| escape_html(&origin))
+            .unwrap_or_else(|| "unknown:".to_owned());
         let data = format!(
             r#"
             <html>
                 <body bgcolor="white">
-                    <h2>Failed to load URL {failed_url} with error {error_text} ({error_code}).</h2>
+                    <h2>Failed to load {failed_origin} with error {error_text} ({error_code}).</h2>
                 </body>
             </html>
             "#
@@ -441,6 +464,25 @@ wrap_task! {
             let mut inner = self.inner.lock().expect("Failed to lock inner");
             inner.show_main_window();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::escape_html;
+
+    #[test]
+    fn escapes_untrusted_error_text_for_the_generated_error_page() {
+        assert_eq!(
+            escape_html("<script title=\"x\">a & b 'c'</script>"),
+            "&lt;script title=&quot;x&quot;&gt;a &amp; b &#39;c&#39;&lt;/script&gt;"
+        );
+    }
+
+    #[test]
+    fn bounds_error_text_and_removes_control_characters() {
+        assert_eq!(escape_html("a\nb"), "a b");
+        assert_eq!(escape_html(&"x".repeat(1025)).len(), 1024);
     }
 }
 
