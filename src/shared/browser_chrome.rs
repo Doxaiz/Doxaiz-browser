@@ -3,6 +3,18 @@
 use cef::*;
 use std::sync::{Arc, Mutex, Weak};
 
+const COLOR_CHROME_BG: u32 = 0xFFF2F3F5;
+const COLOR_TAB_ACTIVE: u32 = 0xFFFFFFFF;
+const COLOR_TAB_IDLE: u32 = 0xFFE5E7EB;
+const COLOR_TOOLBAR: u32 = 0xFFFFFFFF;
+const COLOR_FIELD: u32 = 0xFFF4F5F7;
+const COLOR_BOOKMARKS: u32 = 0xFFFFFFFF;
+const COLOR_SIDEBAR: u32 = 0xFFF7F8FA;
+const COLOR_BUTTON: u32 = 0xFFF0F1F3;
+const COLOR_ACCENT: u32 = 0xFFFFCC00;
+const COLOR_TEXT: u32 = 0xFF252A31;
+const COLOR_MUTED: u32 = 0xFF6B7280;
+
 #[derive(Clone, Copy)]
 enum NavigationAction {
     Back,
@@ -149,13 +161,18 @@ impl TabState {
                 .filter(|title| !title.trim().is_empty())
                 .map(str::trim)
                 .unwrap_or("Новая вкладка");
-            let label = if index == self.active_index {
-                format!("● {}", title)
-            } else {
-                title.to_owned()
-            };
-            let label = CefString::from(label.as_str());
+            let is_active = index == self.active_index;
+            let label = CefString::from(title);
             tab.button.set_text(Some(&label));
+            let background = if is_active {
+                COLOR_TAB_ACTIVE
+            } else {
+                COLOR_TAB_IDLE
+            };
+            tab.button.set_background_color(background);
+            tab.button.set_enabled_text_colors(COLOR_TEXT);
+            tab.close_button.set_background_color(background);
+            tab.close_button.set_enabled_text_colors(COLOR_MUTED);
         }
     }
 }
@@ -197,6 +214,30 @@ wrap_panel_delegate! {
     }
 
     impl PanelDelegate {}
+}
+
+wrap_panel_delegate! {
+    struct ChromeRowPanelDelegate {
+        height: i32,
+    }
+
+    impl ViewDelegate {
+        fn preferred_size(&self, _view: Option<&mut View>) -> Size {
+            Size {
+                width: 960,
+                height: self.height,
+            }
+        }
+    }
+
+    impl PanelDelegate {}
+}
+
+fn style_button(button: &LabelButton, background: u32, foreground: u32, font: &str) {
+    button.set_background_color(background);
+    button.set_enabled_text_colors(foreground);
+    let font = CefString::from(font);
+    button.set_font_list(Some(&font));
 }
 
 wrap_button_delegate! {
@@ -592,6 +633,7 @@ fn append_tab(state: &Arc<Mutex<TabState>>, browser_view: BrowserView, url: &str
     let Some(button) = label_button_create(Some(&mut delegate), Some(&label)) else {
         return;
     };
+    style_button(&button, COLOR_TAB_IDLE, COLOR_TEXT, "Segoe UI, 13px");
     let mut close_delegate = CloseTabButtonDelegate::new(Arc::downgrade(state), key);
     let close_label = CefString::from("×");
     let Some(close_button) =
@@ -599,6 +641,7 @@ fn append_tab(state: &Arc<Mutex<TabState>>, browser_view: BrowserView, url: &str
     else {
         return;
     };
+    style_button(&close_button, COLOR_TAB_IDLE, COLOR_MUTED, "Segoe UI, 13px");
     browser_view.set_visible(0);
     let mut browser_child = View::from(&browser_view);
     content_panel.add_child_view(Some(&mut browser_child));
@@ -671,6 +714,7 @@ fn add_bookmark_button(
     let Some(button) = label_button_create(Some(&mut delegate), Some(&label)) else {
         return;
     };
+    style_button(&button, COLOR_BUTTON, COLOR_TEXT, "Segoe UI, 13px");
     let mut view = View::from(&button);
     toolbar.add_child_view(Some(&mut view));
 }
@@ -686,6 +730,7 @@ fn add_navigation_button(
     let Some(button) = label_button_create(Some(&mut delegate), Some(&label)) else {
         return;
     };
+    style_button(&button, COLOR_BUTTON, COLOR_TEXT, "Segoe UI, 17px");
     let mut view = View::from(&button);
     toolbar.add_child_view(Some(&mut view));
 }
@@ -697,13 +742,16 @@ pub fn create_root_view(
     runtime_style: RuntimeStyle,
 ) -> Option<(Panel, Arc<Mutex<TabState>>)> {
     let root = panel_create(None)?;
+    root.set_background_color(COLOR_CHROME_BG);
     let root_settings = BoxLayoutSettings {
         horizontal: 0,
         ..Default::default()
     };
     let root_layout = root.set_to_box_layout(Some(&root_settings))?;
 
-    let mut tab_strip = panel_create(None)?;
+    let mut tab_strip_delegate = ChromeRowPanelDelegate::new(42);
+    let mut tab_strip = panel_create(Some(&mut tab_strip_delegate))?;
+    tab_strip.set_background_color(COLOR_CHROME_BG);
     let tab_strip_settings = BoxLayoutSettings {
         horizontal: 1,
         between_child_spacing: 4,
@@ -711,7 +759,9 @@ pub fn create_root_view(
     };
     let tab_strip_layout = tab_strip.set_to_box_layout(Some(&tab_strip_settings))?;
 
-    let mut toolbar = panel_create(None)?;
+    let mut toolbar_delegate = ChromeRowPanelDelegate::new(52);
+    let mut toolbar = panel_create(Some(&mut toolbar_delegate))?;
+    toolbar.set_background_color(COLOR_TOOLBAR);
     let toolbar_settings = BoxLayoutSettings {
         horizontal: 1,
         between_child_spacing: 6,
@@ -719,7 +769,9 @@ pub fn create_root_view(
     };
     let toolbar_layout = toolbar.set_to_box_layout(Some(&toolbar_settings))?;
 
-    let mut bookmarks_bar = panel_create(None)?;
+    let mut bookmarks_delegate = ChromeRowPanelDelegate::new(38);
+    let mut bookmarks_bar = panel_create(Some(&mut bookmarks_delegate))?;
+    bookmarks_bar.set_background_color(COLOR_BOOKMARKS);
     let bookmarks_settings = BoxLayoutSettings {
         horizontal: 1,
         between_child_spacing: 3,
@@ -729,6 +781,7 @@ pub fn create_root_view(
 
     let mut sidebar_delegate = SidebarPanelDelegate::new();
     let mut sidebar_panel = panel_create(Some(&mut sidebar_delegate))?;
+    sidebar_panel.set_background_color(COLOR_SIDEBAR);
     let sidebar_settings = BoxLayoutSettings {
         horizontal: 0,
         between_child_spacing: 5,
@@ -738,9 +791,11 @@ pub fn create_root_view(
     sidebar_panel.set_visible(0);
 
     let content_panel = panel_create(None)?;
+    content_panel.set_background_color(COLOR_TOOLBAR);
     content_panel.set_to_fill_layout()?;
 
     let body_panel = panel_create(None)?;
+    body_panel.set_background_color(COLOR_TOOLBAR);
     let body_settings = BoxLayoutSettings {
         horizontal: 1,
         between_child_spacing: 0,
@@ -804,13 +859,15 @@ pub fn create_root_view(
         Some(&mut sidebar_button_delegate),
         Some(&sidebar_button_label),
     )?;
+    style_button(&sidebar_button, COLOR_BUTTON, COLOR_TEXT, "Segoe UI, 13px");
+
+    add_navigation_button(&mut toolbar, &state, "‹", NavigationAction::Back);
+    add_navigation_button(&mut toolbar, &state, "›", NavigationAction::Forward);
+    add_navigation_button(&mut toolbar, &state, "⟳", NavigationAction::Reload);
+    add_navigation_button(&mut toolbar, &state, "⌂", NavigationAction::Home);
+
     let mut sidebar_button_view = View::from(&sidebar_button);
     toolbar.add_child_view(Some(&mut sidebar_button_view));
-
-    add_navigation_button(&mut toolbar, &state, "←", NavigationAction::Back);
-    add_navigation_button(&mut toolbar, &state, "→", NavigationAction::Forward);
-    add_navigation_button(&mut toolbar, &state, "↻", NavigationAction::Reload);
-    add_navigation_button(&mut toolbar, &state, "⌂", NavigationAction::Home);
 
     add_bookmark_button(
         &mut bookmarks_bar,
@@ -851,7 +908,10 @@ pub fn create_root_view(
 
     let mut address_delegate = AddressBarDelegate::new(Arc::downgrade(&state));
     let address_bar = textfield_create(Some(&mut address_delegate))?;
-    let placeholder = CefString::from("Поиск или адрес сайта");
+    address_bar.set_background_color(COLOR_FIELD);
+    let address_font = CefString::from("Segoe UI, 14px");
+    address_bar.set_font_list(Some(&address_font));
+    let placeholder = CefString::from("Поиск в Яндексе или адрес сайта");
     address_bar.set_placeholder_text(Some(&placeholder));
     let initial_address = CefString::from(initial_address);
     address_bar.set_text(Some(&initial_address));
@@ -867,12 +927,14 @@ pub fn create_root_view(
     let mut go_delegate = GoButtonDelegate::new(Arc::downgrade(&state));
     let go_label = CefString::from("Перейти");
     let go_button = label_button_create(Some(&mut go_delegate), Some(&go_label))?;
+    style_button(&go_button, COLOR_ACCENT, COLOR_TEXT, "Segoe UI, Bold 13px");
     let mut go_view = View::from(&go_button);
     toolbar.add_child_view(Some(&mut go_view));
 
     let mut new_tab_delegate = NewTabButtonDelegate::new(Arc::downgrade(&state));
     let new_tab_label = CefString::from("+");
     let new_tab_button = label_button_create(Some(&mut new_tab_delegate), Some(&new_tab_label))?;
+    style_button(&new_tab_button, COLOR_BUTTON, COLOR_TEXT, "Segoe UI, 18px");
     let mut new_tab_view = View::from(&new_tab_button);
     tab_strip.add_child_view(Some(&mut new_tab_view));
 
