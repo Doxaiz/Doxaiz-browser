@@ -55,7 +55,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Continue'
           $PSNativeCommandUseErrorActionPreference = $false
-          $output = & cargo test --lib --locked --features sandbox 2>&1
+          $output = & cargo test --lib --features sandbox 2>&1
           $testExitCode = $LASTEXITCODE
           $output | ForEach-Object { Write-Output $_ }
           if ($testExitCode -ne 0) {
