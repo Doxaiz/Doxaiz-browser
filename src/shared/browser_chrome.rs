@@ -33,6 +33,13 @@ enum ZoomAction {
     Reset,
 }
 
+#[derive(Clone, Copy)]
+enum FindAction {
+    Previous,
+    Next,
+    Close,
+}
+
 fn next_zoom_level(current: f64, action: ZoomAction) -> f64 {
     match action {
         ZoomAction::In => (current + 1.0).clamp(-10.0, 10.0),
@@ -77,6 +84,9 @@ pub struct TabState {
     bookmark_buttons: Vec<BookmarkButtons>,
     bookmark_toggle_button: Option<LabelButton>,
     reload_button: Option<LabelButton>,
+    find_panel: Panel,
+    find_visible: bool,
+    find_field: Option<Textfield>,
     content_panel: Panel,
     tabs: Vec<BrowserTab>,
     next_tab_key: u64,
@@ -253,6 +263,43 @@ impl TabState {
             .is_some_and(|tab| tab.is_loading);
         let label = CefString::from(if is_loading { "×" } else { "⟳" });
         button.set_text(Some(&label));
+    }
+
+    fn show_find(&mut self) {
+        self.find_visible = true;
+        self.find_panel.set_visible(1);
+        if let Some(field) = self.find_field.as_ref() {
+            field.request_focus();
+            field.select_all(0);
+        }
+    }
+
+    fn close_find(&mut self) {
+        self.find_visible = false;
+        self.find_panel.set_visible(0);
+        if let Some(browser) = self.active_browser().and_then(|browser| browser.host()) {
+            browser.stop_finding(1);
+        }
+    }
+
+    fn find_active(&self, forward: bool, find_next: bool) {
+        let Some(search_field) = self.find_field.as_ref() else {
+            return;
+        };
+        let Some(host) = self.active_browser().and_then(|browser| browser.host()) else {
+            return;
+        };
+        let search_text = CefString::from(&search_field.text());
+        if search_text.to_string().trim().is_empty() {
+            host.stop_finding(1);
+            return;
+        }
+        host.find(
+            Some(&search_text),
+            if forward { 1 } else { 0 },
+            0,
+            if find_next { 1 } else { 0 },
+        );
     }
 }
 
@@ -567,6 +614,78 @@ wrap_textfield_delegate! {
     }
 }
 
+wrap_textfield_delegate! {
+    struct FindBarTextfieldDelegate {
+        state: Weak<Mutex<TabState>>,
+    }
+
+    impl ViewDelegate {}
+
+    impl TextfieldDelegate {
+        fn on_key_event(
+            &self,
+            _textfield: Option<&mut Textfield>,
+            event: Option<&KeyEvent>,
+        ) -> i32 {
+            let Some(event) = event else {
+                return 0;
+            };
+            if event.type_.get_raw() != KeyEventType::KEYUP.get_raw()
+                || event.windows_key_code != 13
+            {
+                return 0;
+            }
+            if let Some(state) = self.state.upgrade() {
+                if let Ok(state) = state.lock() {
+                    state.find_active(true, true);
+                }
+            }
+            1
+        }
+    }
+}
+
+wrap_button_delegate! {
+    struct FindButtonDelegate {
+        state: Weak<Mutex<TabState>>,
+        action: FindAction,
+    }
+
+    impl ViewDelegate {}
+
+    impl ButtonDelegate {
+        fn on_button_pressed(&self, _button: Option<&mut Button>) {
+            let Some(state) = self.state.upgrade() else {
+                return;
+            };
+            let Ok(mut state) = state.lock() else {
+                return;
+            };
+            match self.action {
+                FindAction::Previous => state.find_active(false, true),
+                FindAction::Next => state.find_active(true, true),
+                FindAction::Close => state.close_find(),
+            }
+        }
+    }
+}
+
+fn add_find_button(
+    toolbar: &mut Panel,
+    state: &Arc<Mutex<TabState>>,
+    label: &str,
+    action: FindAction,
+) {
+    let mut delegate = FindButtonDelegate::new(Arc::downgrade(state), action);
+    let label = CefString::from(label);
+    let Some(button) = label_button_create(Some(&mut delegate), Some(&label)) else {
+        return;
+    };
+    style_button(&button, COLOR_BUTTON, COLOR_TEXT, "Segoe UI, 13px");
+    let mut view = View::from(&button);
+    toolbar.add_child_view(Some(&mut view));
+}
+
 fn navigate_address(state: &Arc<Mutex<TabState>>, address: &str) {
     let Some(url) = address_to_url(address) else {
         return;
@@ -595,6 +714,9 @@ enum BrowserShortcut {
     Reload,
     FocusAddress,
     BookmarkPage,
+    FindPage,
+    FindNext,
+    FindPrevious,
     ZoomIn,
     ZoomOut,
     ResetZoom,
@@ -634,6 +756,9 @@ fn browser_shortcut_for_key(key_code: i32, modifiers: u32) -> Option<BrowserShor
 
     match key_code {
         76 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::FocusAddress),
+        70 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::FindPage),
+        71 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::FindNext),
+        71 => Some(BrowserShortcut::FindPrevious),
         68 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::BookmarkPage),
         84 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::NewTab),
         87 if modifiers & SHIFT_DOWN == 0 => Some(BrowserShortcut::CloseTab),
@@ -647,6 +772,18 @@ fn browser_shortcut_for_key(key_code: i32, modifiers: u32) -> Option<BrowserShor
 pub fn handle_keyboard_shortcut(state: &Arc<Mutex<TabState>>, event: &KeyEvent) -> bool {
     if event.type_.get_raw() != KeyEventType::RAWKEYDOWN.get_raw() {
         return false;
+    }
+    if event.windows_key_code == 27 {
+        let find_visible = state
+            .lock()
+            .map(|state| state.find_visible)
+            .unwrap_or(false);
+        if find_visible {
+            if let Ok(mut state) = state.lock() {
+                state.close_find();
+            }
+            return true;
+        }
     }
     let Some(shortcut) = browser_shortcut_for_key(event.windows_key_code, event.modifiers) else {
         return false;
@@ -678,6 +815,16 @@ pub fn handle_keyboard_shortcut(state: &Arc<Mutex<TabState>>, event: &KeyEvent) 
             }
         }
         BrowserShortcut::BookmarkPage => toggle_active_bookmark(state),
+        BrowserShortcut::FindPage => {
+            if let Ok(mut state) = state.lock() {
+                state.show_find();
+            }
+        }
+        BrowserShortcut::FindNext | BrowserShortcut::FindPrevious => {
+            if let Ok(state) = state.lock() {
+                state.find_active(shortcut == BrowserShortcut::FindNext, true);
+            }
+        }
         BrowserShortcut::ZoomIn | BrowserShortcut::ZoomOut | BrowserShortcut::ResetZoom => {
             let browser = state.lock().ok().and_then(|state| state.active_browser());
             if let Some(browser) = browser {
@@ -1101,6 +1248,17 @@ pub fn create_root_view(
     };
     let _bookmarks_layout = bookmarks_bar.set_to_box_layout(Some(&bookmarks_settings))?;
 
+    let mut find_bar_delegate = ChromeRowPanelDelegate::new(38);
+    let mut find_bar = panel_create(Some(&mut find_bar_delegate))?;
+    find_bar.set_background_color(COLOR_TOOLBAR);
+    let find_bar_settings = BoxLayoutSettings {
+        horizontal: 1,
+        between_child_spacing: 4,
+        ..Default::default()
+    };
+    let find_bar_layout = find_bar.set_to_box_layout(Some(&find_bar_settings))?;
+    find_bar.set_visible(0);
+
     let mut sidebar_delegate = SidebarPanelDelegate::new();
     let mut sidebar_panel = panel_create(Some(&mut sidebar_delegate))?;
     sidebar_panel.set_background_color(COLOR_SIDEBAR);
@@ -1149,6 +1307,9 @@ pub fn create_root_view(
         bookmark_buttons: Vec::new(),
         bookmark_toggle_button: None,
         reload_button: None,
+        find_panel: find_bar.clone(),
+        find_visible: false,
+        find_field: None,
         bookmarks,
         content_panel: content_panel.clone(),
         tabs: Vec::new(),
@@ -1157,6 +1318,24 @@ pub fn create_root_view(
         address_bar: None,
         runtime_style,
     }));
+
+    let mut find_field_delegate = FindBarTextfieldDelegate::new(Arc::downgrade(&state));
+    let find_field = textfield_create(Some(&mut find_field_delegate))?;
+    find_field.set_background_color(COLOR_FIELD);
+    let find_font = CefString::from("Segoe UI, 13px");
+    find_field.set_font_list(Some(&find_font));
+    let find_placeholder = CefString::from("Найти на странице");
+    find_field.set_placeholder_text(Some(&find_placeholder));
+    state
+        .lock()
+        .expect("Tab state mutex poisoned")
+        .find_field = Some(find_field.clone());
+    let mut find_field_view = View::from(&find_field);
+    find_bar.add_child_view(Some(&mut find_field_view));
+    find_bar_layout.set_flex_for_view(Some(&mut find_field_view), 1);
+    add_find_button(&mut find_bar, &state, "‹", FindAction::Previous);
+    add_find_button(&mut find_bar, &state, "›", FindAction::Next);
+    add_find_button(&mut find_bar, &state, "×", FindAction::Close);
 
     add_bookmark_button(&mut sidebar_panel, &state, "Яндекс", "https://yandex.ru/");
     add_bookmark_button(
@@ -1317,6 +1496,8 @@ pub fn create_root_view(
     root.add_child_view(Some(&mut toolbar_view));
     let mut bookmarks_view = View::from(&bookmarks_bar);
     root.add_child_view(Some(&mut bookmarks_view));
+    let mut find_bar_view = View::from(&find_bar);
+    root.add_child_view(Some(&mut find_bar_view));
     let mut body_view = View::from(&body_panel);
     root.add_child_view(Some(&mut body_view));
     root_layout.set_flex_for_view(Some(&mut body_view), 1);
@@ -1343,6 +1524,12 @@ mod tests {
         assert_eq!(browser_shortcut_for_key(82, CONTROL), Some(BrowserShortcut::Reload));
         assert_eq!(browser_shortcut_for_key(76, CONTROL), Some(BrowserShortcut::FocusAddress));
         assert_eq!(browser_shortcut_for_key(68, CONTROL), Some(BrowserShortcut::BookmarkPage));
+        assert_eq!(browser_shortcut_for_key(70, CONTROL), Some(BrowserShortcut::FindPage));
+        assert_eq!(browser_shortcut_for_key(71, CONTROL), Some(BrowserShortcut::FindNext));
+        assert_eq!(
+            browser_shortcut_for_key(71, CONTROL | SHIFT),
+            Some(BrowserShortcut::FindPrevious)
+        );
         assert_eq!(browser_shortcut_for_key(187, CONTROL | SHIFT), Some(BrowserShortcut::ZoomIn));
         assert_eq!(browser_shortcut_for_key(189, CONTROL), Some(BrowserShortcut::ZoomOut));
         assert_eq!(browser_shortcut_for_key(48, CONTROL), Some(BrowserShortcut::ResetZoom));
