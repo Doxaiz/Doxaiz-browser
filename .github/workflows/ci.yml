@@ -46,7 +46,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          scripts/test.sh clippy 2>&1 | tee "$RUNNER_TEMP/clippy.log"
+          CARGO_TERM_COLOR=never scripts/test.sh clippy 2>&1 | tee "$RUNNER_TEMP/clippy.log"
           status=${PIPESTATUS[0]}
           if ((status != 0)); then
             while IFS= read -r diagnostic; do
