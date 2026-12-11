@@ -330,13 +330,22 @@ fn packaged_scriptlets() -> Option<PathBuf> {
 
 #[cfg(test)]
 mod tests {
-    use super::{default_data_dir, extension_dirs, is_helper, parse_cli, split_at_marker as split_link};
+    use super::{
+        default_data_dir, extension_dirs, is_helper, parse_cli, split_at_marker as split_link,
+    };
     use std::path::PathBuf;
 
     #[test]
     fn default_profile_directory_is_isolated_from_magnetite() {
-        let expected = if cfg!(all(unix, not(target_os = "macos"))) { "doxaiz" } else { "Doxaiz" };
-        assert_eq!(default_data_dir().file_name().unwrap().to_str(), Some(expected));
+        let expected = if cfg!(all(unix, not(target_os = "macos"))) {
+            "doxaiz"
+        } else {
+            "Doxaiz"
+        };
+        assert_eq!(
+            default_data_dir().file_name().unwrap().to_str(),
+            Some(expected)
+        );
     }
 
     #[test]

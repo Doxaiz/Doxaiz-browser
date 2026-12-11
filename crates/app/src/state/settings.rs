@@ -1470,7 +1470,10 @@ mod tests {
     #[test]
     fn fresh_doxaiz_settings_use_yandex_without_contacting_upstream_services() {
         let settings = Settings::default();
-        assert_eq!(settings.search_template, "https://yandex.ru/search/?text=%s");
+        assert_eq!(
+            settings.search_template,
+            "https://yandex.ru/search/?text=%s"
+        );
         assert!(!settings.check_updates);
         assert!(!settings.sync.enabled);
         assert!(settings.sync.server_url.is_empty());
