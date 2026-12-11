@@ -39,8 +39,13 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      # The real build, CEF included (see scripts/test.sh).
-      - run: scripts/test.sh fmt clippy test
+      # Keep checks separate so a failure identifies its stage in the Actions UI.
+      - name: Rust formatting
+        run: scripts/test.sh fmt
+      - name: Rust lint
+        run: scripts/test.sh clippy
+      - name: Rust tests
+        run: scripts/test.sh test
       # Two devices syncing through the real server, which keeps its data in
       # Postgres (the image magnetite-sync's compose.yml pins).
       - if: runner.os == 'Linux'
