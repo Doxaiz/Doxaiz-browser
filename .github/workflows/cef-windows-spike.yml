@@ -52,7 +52,20 @@ jobs:
 
       - name: Run Doxaiz unit tests on Windows
         shell: pwsh
-        run: cargo test --lib --locked --features sandbox
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $output = & cargo test --lib --locked --features sandbox 2>&1
+          $testExitCode = $LASTEXITCODE
+          $output | ForEach-Object { Write-Output $_ }
+          if ($testExitCode -ne 0) {
+            $output | Select-Object -Last 18 | ForEach-Object {
+              $line = "$_" -replace "`e\[[0-9;]*m", ''
+              $line = $line.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Output "::error::$line"
+            }
+            exit $testExitCode
+          }
 
       - name: Build and bundle Doxaiz with CEF sandbox support
         shell: pwsh
