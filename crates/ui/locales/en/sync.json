@@ -15,10 +15,10 @@
   "code": {
     "label": "Your sync code",
     "hint": "Enter these 24 words on another device to sync it. They are the only key to your synced data: nobody can recover them for you.",
-    "hint_help": "On a phone, “Scan QR Code” in Magnetite reads the QR code instead; a phone without that step takes the words. The QR code holds the words too. The server cannot read your data.",
+    "hint_help": "A compatible companion app can scan the QR code instead of asking you to type the words. The QR code contains the same secret sync code.",
     "write_down": "Write these words down or keep them in your password manager now.",
     "qr_label": "Your sync code as a QR code",
-    "qr_caption": "For “Scan QR Code” in Magnetite on a phone",
+    "qr_caption": "For a compatible companion app",
     "copy": "Copy words",
     "show": "Show sync code"
   },
@@ -31,16 +31,14 @@
   },
   "server": {
     "label": "Server",
-    "own_hint": "Your own magnetite-sync server. github.com/magnetite-browser/magnetite-sync shows how to run one.",
-    "public_hint": "Free to use, run by StackForge on servers in Germany. Starting a chain needs no account.",
-    "own": "Your own server",
+    "own_hint": "Enter the HTTPS address of a sync server you operate or trust. Doxaiz does not provide a public sync service yet.",
     "address": "Address of your server"
   },
   "create": {
     "label": "First device",
     "label_only": "Start a sync chain",
-    "hint": "Magnetite creates a sync code for you to use on your other devices.",
-    "hint_only": "Magnetite gives you 24 words, your sync code. Enter them on your other computers and they show the same sidebar.",
+    "hint": "Doxaiz creates a sync code for your other devices on the server you entered.",
+    "hint_only": "Doxaiz gives you 24 words as a sync code. Enter them on your other devices to share the same sidebar.",
     "invite": "Invite code, if the server needs one",
     "starting": "Starting…",
     "start": "Start syncing"
@@ -56,6 +54,5 @@
     "join": "Join"
   },
   "zero_knowledge": "Zero knowledge: the server only ever sees an anonymous key and encrypted data padded to fixed sizes. No email, no password, no device names, no content.",
-  "kept_own": "How long an unused chain is kept is up to the server's operator.",
-  "kept_public": "Chains nobody uses for 400 days are deleted."
+  "kept_own": "How long an unused chain is kept is up to the server's operator."
 }

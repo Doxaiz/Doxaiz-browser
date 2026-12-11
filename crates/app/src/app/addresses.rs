@@ -67,6 +67,8 @@ pub(super) fn is_loopback(input: &str) -> bool {
 /// The search engines Settings → Search offers (`searchEngines.ts`), by
 /// the host of their search address.
 const ENGINE_NAMES: &[(&str, &str)] = &[
+    ("yandex.ru", "Yandex"),
+    ("yandex.com", "Yandex"),
     ("duckduckgo.com", "DuckDuckGo"),
     ("startpage.com", "Startpage"),
     ("ecosia.org", "Ecosia"),
@@ -135,6 +137,7 @@ mod tests {
 
     #[test]
     fn a_search_engine_is_named_as_settings_offers_it_or_by_its_host() {
+        assert_eq!(search_name("https://yandex.ru/search/?text=%s"), "Yandex");
         assert_eq!(
             search_name("https://search.brave.com/search?q=%s"),
             "Brave Search"

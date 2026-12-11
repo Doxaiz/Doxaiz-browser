@@ -6,7 +6,7 @@ members = ["crates/*"]
 version = "0.0.26"
 edition = "2024"
 license = "EUPL-1.2"
-repository = "https://github.com/magnetite-browser/magnetite"
+repository = "https://github.com/Doxaiz/Doxaiz-browser"
 rust-version = "1.88"
 
 [workspace.dependencies]

@@ -97,7 +97,7 @@
       "items_one": "{count} item",
       "items_other": "{count} items"
     },
-    "token_note": "Magnetite asks {service} directly from this computer. Your token stays on this device and is never synced.",
+    "token_note": "Doxaiz asks {service} directly from this computer. Your token stays on this device and is never synced.",
     "stop": {
       "label": "Stop updating",
       "title": "The folder and its tabs stay as they are"

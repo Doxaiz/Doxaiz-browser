@@ -97,7 +97,7 @@
       "items_one": "{count} Eintrag",
       "items_other": "{count} Einträge"
     },
-    "token_note": "Magnetite fragt {service} direkt von diesem Computer aus ab. Dein Token bleibt auf diesem Gerät und wird nie synchronisiert.",
+    "token_note": "Doxaiz fragt {service} direkt von diesem Computer aus ab. Dein Token bleibt auf diesem Gerät und wird nie synchronisiert.",
     "stop": {
       "label": "Nicht mehr aktualisieren",
       "title": "Der Ordner und seine Tabs bleiben, wie sie sind"

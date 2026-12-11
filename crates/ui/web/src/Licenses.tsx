@@ -6,7 +6,7 @@ import { send } from "./bridge";
 import { t } from "./i18n";
 
 const TEXTS = {
-  magnetite: { label: "Magnetite (EUPL-1.2)", load: () => import("../../../../LICENSE?raw") },
+  magnetite: { label: "Doxaiz (based on Magnetite, EUPL-1.2)", load: () => import("../../../../LICENSE?raw") },
   notices: { label: t("page.licenses.notices"), load: () => import("../../../../THIRD_PARTY_NOTICES.md?raw") },
 } as const;
 type TextId = keyof typeof TEXTS;

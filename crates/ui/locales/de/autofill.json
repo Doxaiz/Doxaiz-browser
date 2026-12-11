@@ -6,7 +6,7 @@
   "passwords": {
     "title": "Passwörter",
     "offer": "Speichern von Passwörtern anbieten",
-    "offer_hint": "Nach einer Anmeldung fragt Magnetite, ob es das Passwort speichern soll, und füllt es beim nächsten Mal aus. Gespeicherte Passwörter bleiben auf diesem Computer, außerhalb des Syncs.",
+    "offer_hint": "Nach einer Anmeldung fragt Doxaiz, ob es das Passwort speichern soll, und füllt es beim nächsten Mal aus. Gespeicherte Passwörter bleiben auf diesem Computer, außerhalb des Syncs.",
     "manage": "Gespeicherte Passwörter …",
     "test_key": "Diese Sitzung nutzt den Testschlüssel von Chromium (--mock-keychain). Was dabei gespeichert wird, ist nicht durch deinen Schlüsselbund geschützt.",
     "breach": "Vor Passwörtern aus Datenlecks warnen",
@@ -16,10 +16,10 @@
   "forms": {
     "title": "Formulare",
     "addresses": "Adressen speichern und automatisch ausfüllen",
-    "addresses_hint": "Namen, Adressen, Telefonnummern und E-Mail-Adressen für Formulare. Magnetite fragt vor dem Speichern nach.",
+    "addresses_hint": "Namen, Adressen, Telefonnummern und E-Mail-Adressen für Formulare. Doxaiz fragt vor dem Speichern nach.",
     "addresses_manage": "Gespeicherte Adressen …",
     "cards": "Zahlungskarten speichern und automatisch ausfüllen",
-    "cards_hint": "Kartendaten für Bezahlformulare, gespeichert auf diesem Computer. Magnetite fragt vor dem Speichern nach.",
+    "cards_hint": "Kartendaten für Bezahlformulare, gespeichert auf diesem Computer. Doxaiz fragt vor dem Speichern nach.",
     "cards_manage": "Gespeicherte Karten …"
   },
   "footer": "Die Listen sind Seiten von Chromium und öffnen sich über dieser Seite. Die Erweiterung eines Passwortmanagers wie Bitwarden funktioniert zusätzlich oder stattdessen."

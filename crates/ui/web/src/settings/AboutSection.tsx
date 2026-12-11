@@ -1,15 +1,13 @@
 // Settings → About: version and updates, project links, licences.
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-// `?url`: the file's address as a string in every bundler (the website's
-// live demo runs a copy of this code and builds it with Astro).
-import appIcon from "../assets/icon.png?url";
 import { BugIcon, CodeIcon, ExternalIcon, GlobeIcon, NotesIcon, PrivacyIcon, type IconComponent } from "../Icons";
 import { onUpdate, send, type SystemPackage, type UpdateInfo } from "../bridge";
 import { language, t } from "../i18n";
+import { ProductMark } from "../ProductMark";
 import { Field, Group, Toggle } from "./fields";
 import type { Info, SettingsPatch } from "./types";
 
-const WEBSITE = "https://magnetitebrowser.org";
+const WEBSITE = "https://github.com/Doxaiz/Doxaiz-browser";
 
 /**
  * Version and updates, project links, licences. The version line can be
@@ -24,7 +22,7 @@ export function About({ info, update }: { info: Info; update: (patch: SettingsPa
   const [copied, setCopied] = useState<"copied" | "failed" | null>(null);
   const copiedShown = useRef<number | undefined>(undefined);
   const copyVersion = () => {
-    const copying = navigator.clipboard?.writeText(`Magnetite ${version} · ${engines}`) ?? Promise.reject(new Error("no clipboard"));
+    const copying = navigator.clipboard?.writeText(`Doxaiz ${version} · ${engines}`) ?? Promise.reject(new Error("no clipboard"));
     copying.then(
       () => setCopied("copied"),
       () => setCopied("failed"),
@@ -44,9 +42,9 @@ export function About({ info, update }: { info: Info; update: (patch: SettingsPa
   return (
     <>
       <div className="set-card flex items-center gap-4">
-        <img src={appIcon} width={64} height={64} alt="" className="shrink-0" />
+        <ProductMark size={64} />
         <div className="min-w-0 flex-1">
-          <div className="text-[18px] font-semibold">Magnetite</div>
+          <div className="text-[18px] font-semibold">Doxaiz Browser</div>
           <div className="set-hint cursor-text select-text">
             {t("about.version", { version })} · {engines}
           </div>

@@ -1,10 +1,10 @@
 {
   "language": {
     "label": "Sprache",
-    "hint": "Die Sprache der Menüs, Seiten und Dialoge von Magnetite. Websites behalten ihre eigene Sprache. Änderungen werden beim nächsten Start wirksam.",
+    "hint": "Die Sprache der Menüs, Seiten und Dialoge von Doxaiz. Websites behalten ihre eigene Sprache. Änderungen werden beim nächsten Start wirksam.",
     "system": "Systemsprache ({language})",
     "restart": "Jetzt neu starten",
-    "after_restart": "Magnetite wechselt nach einem Neustart zu {language}."
+    "after_restart": "Doxaiz wechselt nach einem Neustart zu {language}."
   },
   "page": {
     "search": "Einstellungen durchsuchen",
@@ -34,11 +34,11 @@
     },
     "appearance": {
       "label": "Erscheinungsbild",
-      "intro": "Wie die Seitenleiste und die eigenen Seiten von Magnetite aussehen. Websites behalten ihr eigenes Design; nur der Farbmodus gilt auch für sie."
+      "intro": "Wie die Seitenleiste und die eigenen Seiten von Doxaiz aussehen. Websites behalten ihr eigenes Design; nur der Farbmodus gilt auch für sie."
     },
     "shortcuts": {
       "label": "Tastaturkurzbefehle",
-      "intro": "Die Tasten für die Befehle von Magnetite. Du kannst jedem Befehl andere Tasten zuweisen – oder gar keine."
+      "intro": "Die Tasten für die Befehle von Doxaiz. Du kannst jedem Befehl andere Tasten zuweisen – oder gar keine."
     },
     "tabs": {
       "label": "Tabs und Archiv",
@@ -54,11 +54,11 @@
     },
     "adblock": {
       "label": "Inhaltsblocker",
-      "intro": "Magnetite kann Werbung und Tracker blockieren, bevor sie geladen werden. Dafür nutzt es Filterlisten deiner Wahl. Der Inhaltsblocker ist aus, bis du ihn einschaltest."
+      "intro": "Doxaiz kann Werbung und Tracker blockieren, bevor sie geladen werden. Dafür nutzt es Filterlisten deiner Wahl. Der Inhaltsblocker ist aus, bis du ihn einschaltest."
     },
     "video": {
       "label": "Geschützte Videos",
-      "intro": "Manche Streamingdienste laufen noch nicht in der Chromium-Engine von Magnetite. Ihre Seiten öffnen sich stattdessen in der Web-Engine deines Systems."
+      "intro": "Manche Streamingdienste laufen noch nicht in der Chromium-Engine von Doxaiz. Ihre Seiten öffnen sich stattdessen in der Web-Engine deines Systems."
     },
     "permissions": {
       "label": "Berechtigungen",
@@ -67,17 +67,17 @@
     },
     "autofill": {
       "label": "Passwörter und Autofill",
-      "intro": "Magnetite kann deine Passwörter, Adressen und Zahlungskarten speichern und für dich ausfüllen. Was es speichert, bleibt auf diesem Computer."
+      "intro": "Doxaiz kann deine Passwörter, Adressen und Zahlungskarten speichern und für dich ausfüllen. Was es speichert, bleibt auf diesem Computer."
     },
     "code": {
       "label": "Eigene Skripte und Stile",
       "intro": "Ändere mit eigenem CSS und JavaScript, wie eine Website aussieht oder sich verhält.",
-      "intro_help": "Blende Teile einer Seite aus, ändere ihre Schriften oder Farben oder führe ein kleines Skript darauf aus. Der Code wirkt auf Webseiten, nicht auf die Seiten von Magnetite selbst."
+      "intro_help": "Blende Teile einer Seite aus, ändere ihre Schriften oder Farben oder führe ein kleines Skript darauf aus. Der Code wirkt auf Webseiten, nicht auf die Seiten von Doxaiz selbst."
     },
     "spaces": {
       "label": "Spaces",
       "intro": "Deine Spaces: Name, Reihenfolge, Aussehen und das Profil, mit dem jeder Space angemeldet ist.",
-      "intro_help": "Mit Spaces ordnest du dein Surfen in getrennte Sammlungen von Tabs und Lesezeichen. Jeder Space gehört zu einem Profil; so trennst und verwaltest du auch die Daten, die Magnetite über deine Aktivität aufbewahrt. Für Surfen, das nichts hinterlässt, öffnest du den privaten Space: Nichts davon wird gespeichert oder synchronisiert, sein Verlauf wird nicht aufgezeichnet, und seine Tabs, Anmeldungen, Cookies und Websitedaten werden verworfen, wenn er geschlossen oder Magnetite beendet wird. Websites können trotzdem aufzeichnen, was du dort tust."
+      "intro_help": "Mit Spaces ordnest du dein Surfen in getrennte Sammlungen von Tabs und Lesezeichen. Jeder Space gehört zu einem Profil; so trennst und verwaltest du auch die Daten, die Doxaiz über deine Aktivität aufbewahrt. Für Surfen, das nichts hinterlässt, öffnest du den privaten Space: Nichts davon wird gespeichert oder synchronisiert, sein Verlauf wird nicht aufgezeichnet, und seine Tabs, Anmeldungen, Cookies und Websitedaten werden verworfen, wenn er geschlossen oder Doxaiz beendet wird. Websites können trotzdem aufzeichnen, was du dort tust."
     },
     "profiles": {
       "label": "Profile",
@@ -96,15 +96,15 @@
     },
     "smart": {
       "label": "Smarte Ordner",
-      "intro": "Ordner, die sich von selbst mit deinen Pull-Requests, Issues oder Tickets füllen. Magnetite fragt den Dienst direkt von diesem Computer aus ab. Tokens bleiben hier und werden nie synchronisiert."
+      "intro": "Ordner, die sich von selbst mit deinen Pull-Requests, Issues oder Tickets füllen. Doxaiz fragt den Dienst direkt von diesem Computer aus ab. Tokens bleiben hier und werden nie synchronisiert."
     },
     "sync": {
       "label": "Sync",
-      "intro": "Optionaler Zero-Knowledge-Sync zwischen deinen Geräten – über den kostenlosen Server von Magnetite oder einen eigenen. Ein Konto ist nicht nötig: Ein Sync-Code aus 24 Wörtern ist der einzige Schlüssel."
+      "intro": "Optionaler Ende-zu-Ende-verschlüsselter Sync zwischen deinen Geräten über einen Server, den du selbst betreibst oder dem du vertraust. Doxaiz bietet noch keinen öffentlichen Sync-Dienst an."
     },
     "extensions": {
       "label": "Erweiterungen",
-      "intro": "Chrome-Erweiterungen installierst du direkt hier in Magnetite aus dem Chrome Web Store. Wähle, welche in der Seitenleiste erscheinen; alle findest du in der Menüleiste unter „Erweiterungen“."
+      "intro": "Chrome-Erweiterungen installierst du direkt hier in Doxaiz aus dem Chrome Web Store. Wähle, welche in der Seitenleiste erscheinen; alle findest du in der Menüleiste unter „Erweiterungen“."
     },
     "developer": {
       "label": "Entwicklerwerkzeuge",
@@ -112,15 +112,15 @@
     },
     "data": {
       "label": "Daten und Datenschutz",
-      "intro": "Keine Telemetrie, kein Magnetite-Konto. Hier steht, was Magnetite auf diesem Computer speichert und mit welchen wenigen Servern es sich verbindet."
+      "intro": "Keine Telemetrie, kein Doxaiz-Konto. Hier steht, was Doxaiz auf diesem Computer speichert und mit welchen wenigen Servern es sich verbindet."
     },
     "network": {
       "label": "Netzwerk",
-      "intro": "Wie Magnetite Websites erreicht."
+      "intro": "Wie Doxaiz Websites erreicht."
     },
     "about": {
-      "label": "Über Magnetite",
-      "title": "Über Magnetite",
+      "label": "Über Doxaiz",
+      "title": "Über Doxaiz",
       "intro": "Ein freier Open-Source-Browser, der rund um eine Seitenleiste gebaut ist. Mit Chromium-Engine, entwickelt in Europa."
     }
   },
@@ -179,18 +179,18 @@
       "web": {
         "label": "Bevorzugte Sprachen für Websites",
         "hint": "Sprachcodes in der Reihenfolge, die du bevorzugst, etwa de, en-US, en. Leer: die Sprachen deines Systems.",
-        "hint_help": "Websites mit mehreren Sprachen können sich danach richten. Änderungen werden beim nächsten Start von Magnetite wirksam.",
+        "hint_help": "Websites mit mehreren Sprachen können sich danach richten. Änderungen werden beim nächsten Start von Doxaiz wirksam.",
         "not_codes_one": "Nicht gespeichert: {codes} ist kein Sprachcode.",
         "not_codes_other": "Nicht gespeichert: {codes} sind keine Sprachcodes.",
         "over_max": "Nicht gespeichert: Es sind höchstens {max} Sprachen möglich.",
-        "refused": "Nicht gespeichert: Das hat nicht geklappt. Verlasse das Feld noch einmal, dann versucht Magnetite es erneut."
+        "refused": "Nicht gespeichert: Das hat nicht geklappt. Verlasse das Feld noch einmal, dann versucht Doxaiz es erneut."
       }
     },
     "command_bar": {
       "title": "Befehlsleiste",
       "quick_search": {
         "label": "Schnellsuche von überall ({keys})",
-        "hint": "Öffnet die Befehlsleiste über jeder App. Was du dort auswählst, öffnet sich in einem Mini-Fenster. Magnetite empfängt nur diese Tastenkombination, keine anderen Eingaben."
+        "hint": "Öffnet die Befehlsleiste über jeder App. Was du dort auswählst, öffnet sich in einem Mini-Fenster. Doxaiz empfängt nur diese Tastenkombination, keine anderen Eingaben."
       }
     },
     "first_start": {
@@ -207,7 +207,7 @@
       "title": "Aus anderen Apps",
       "default_browser": {
         "label": "Standardbrowser",
-        "yes": "Magnetite öffnet Links aus anderen Apps.",
+        "yes": "Doxaiz öffnet Links aus anderen Apps.",
         "no": "Links aus anderen Apps öffnen sich in einem anderen Browser.",
         "waiting_mac": "Warten auf macOS …",
         "opening_settings": "Einstellungen werden geöffnet …",
@@ -215,7 +215,7 @@
       },
       "open_in": {
         "label": "Links aus anderen Apps öffnen in",
-        "hint": "Gilt für Links aus Mail, Slack und anderen Apps, wenn Magnetite dein Standardbrowser ist.",
+        "hint": "Gilt für Links aus Mail, Slack und anderen Apps, wenn Doxaiz dein Standardbrowser ist.",
         "mini": "einem Mini-Fenster",
         "tab": "einem neuen Tab im aktuellen Space",
         "peek": "einem Vorschaufenster"
@@ -277,7 +277,7 @@
   "tabs": {
     "tidying": {
       "title": "Aufräumen",
-      "hint": "Was Magnetite mit Tabs macht, die du nicht anrührst. Archivierte Tabs lassen sich wieder öffnen, solange das Archiv sie aufbewahrt.",
+      "hint": "Was Doxaiz mit Tabs macht, die du nicht anrührst. Archivierte Tabs lassen sich wieder öffnen, solange das Archiv sie aufbewahrt.",
       "archive_after": {
         "label": "Heute-Tabs archivieren nach",
         "hint": "Angeheftete Tabs und Favoriten bleiben, wo sie sind."
@@ -297,7 +297,7 @@
       },
       "load_pinned": {
         "label": "Angeheftete Tabs beim Start laden",
-        "hint": "Favoriten und angeheftete Tabs aller Spaces laden beim Start von Magnetite und sind beim ersten Klick bereit. Aus: Jeder lädt erst, wenn du ihn öffnest."
+        "hint": "Favoriten und angeheftete Tabs aller Spaces laden beim Start von Doxaiz und sind beim ersten Klick bereit. Aus: Jeder lädt erst, wenn du ihn öffnest."
       },
       "archived": {
         "label": "Archivierte Tabs",
@@ -386,7 +386,7 @@
       "title": "Entpackte Erweiterungen",
       "keep": {
         "label": "Entpackte Erweiterungen auch ohne Entwicklermodus aktiv lassen",
-        "hint": "Entpackte Erweiterungen bleiben aktiv, auch wenn der Entwicklermodus aus ist – auch eine, die ein anderes Programm in dein Profil gelegt hat. Wird nach einem Neustart von Magnetite wirksam.",
+        "hint": "Entpackte Erweiterungen bleiben aktiv, auch wenn der Entwicklermodus aus ist – auch eine, die ein anderes Programm in dein Profil gelegt hat. Wird nach einem Neustart von Doxaiz wirksam.",
         "hint_help": "Manifest-V2-Erweiterungen lassen sich nur entpackt laden, und Chromium deaktiviert entpackte Erweiterungen, solange der Entwicklermodus aus ist."
       }
     }
@@ -460,7 +460,7 @@
       }
     },
     "talks": {
-      "title": "Womit sich Magnetite verbindet",
+      "title": "Womit sich Doxaiz verbindet",
       "hint": "Sonst verlässt nichts diesen Computer: keine Telemetrie, keine Nutzungsdaten, kein Konto.",
       "sites": {
         "name": "Die Websites, die du öffnest",
@@ -475,7 +475,7 @@
         "what": "alle vier Tage für die Filterlisten, die du ausgewählt hast."
       },
       "github": {
-        "what": "zur Suche nach Updates – beim Start und alle fünf Stunden, sofern du sie nicht unter „Über Magnetite“ ausgeschaltet hast. Entfällt, wenn die Updates über die Pakete deines Systems kommen."
+        "what": "Dieser Entwicklungs-Build sendet keine Update-Anfragen; Doxaiz hat noch keinen Update-Feed und keinen Signaturschlüssel."
       },
       "components": {
         "name": "Der Komponentenserver von Google",
@@ -507,12 +507,12 @@
       "system": {
         "label": "DNS des Systems verwenden",
         "hint": "Jede Adressanfrage geht an den Resolver des Systems, wie bei anderen Apps: Sein Cache, dein VPN, die hosts-Datei und DNS-Profile gelten.",
-        "hint_help": "Normalerweise schlägt Magnetite die Adressen von Websites mit Chromiums eigenem DNS-Client nach und wechselt von selbst zu verschlüsseltem DNS, wo dein DNS-Server das anbietet. Ist diese Option an, merkt sich Magnetite eine Antwort trotzdem bis zu einer Minute, und Encrypted Client Hello ist aus: Dafür braucht es Chromiums eigene Anfragen.",
+        "hint_help": "Normalerweise schlägt Doxaiz die Adressen von Websites mit Chromiums eigenem DNS-Client nach und wechselt von selbst zu verschlüsseltem DNS, wo dein DNS-Server das anbietet. Ist diese Option an, merkt sich Doxaiz eine Antwort trotzdem bis zu einer Minute, und Encrypted Client Hello ist aus: Dafür braucht es Chromiums eigene Anfragen.",
         "refused": "Chromium hat die Änderung nicht übernommen, die Einstellung bleibt deshalb, wie sie war."
       },
       "clear": {
         "label": "DNS-Cache leeren",
-        "hint": "Vergisst die Adressen, die Magnetite nachgeschlagen hat, sodass jede Website bei der nächsten Verbindung neu nachgeschlagen wird.",
+        "hint": "Vergisst die Adressen, die Doxaiz nachgeschlagen hat, sodass jede Website bei der nächsten Verbindung neu nachgeschlagen wird.",
         "hint_help": "Eine Verbindung, die noch offen ist, etwa für einen Download, behält ihre Adresse, bis sie geschlossen wird.",
         "button": "Jetzt leeren",
         "cleared": "Geleert",
@@ -579,7 +579,7 @@
     },
     "color_mode": {
       "label": "Farbmodus",
-      "hint": "Hell oder dunkel, für Magnetite und für Websites, die beides anbieten. System folgt der Einstellung deines Computers.",
+      "hint": "Hell oder dunkel, für Doxaiz und für Websites, die beides anbieten. System folgt der Einstellung deines Computers.",
       "system": "System",
       "light": "Hell",
       "dark": "Dunkel"
@@ -635,7 +635,7 @@
     },
     "page_zoom": {
       "label": "Seitenzoom",
-      "hint": "Die Zoomstufe für Websites, solange du sie nicht selbst änderst. Änderungen werden beim nächsten Start von Magnetite wirksam."
+      "hint": "Die Zoomstufe für Websites, solange du sie nicht selbst änderst. Änderungen werden beim nächsten Start von Doxaiz wirksam."
     },
     "density": {
       "label": "Dichte",
@@ -670,7 +670,7 @@
       "tabs": "Tabs",
       "windows": "Fenster und Spaces",
       "page": "Seite",
-      "magnetite": "Magnetite",
+      "magnetite": "Doxaiz",
       "developer": "Entwickler"
     },
     "actions": {
@@ -717,11 +717,11 @@
     "conflict": {
       "label": "Wenn eine Seite dieselben Tasten nutzt",
       "hint": "Für jeden Kurzbefehl legst du fest, wer seine Tasten zuerst erhält, wenn eine Seite im Fokus ist.",
-      "hint_help": "„Magnetite zuerst“: Die Seite bekommt sie nie zu sehen. „Seite zuerst“: Eine Web-App kann sie selbst nutzen; nur wenn sie das nicht tut, wird der Kurzbefehl ausgeführt."
+      "hint_help": "„Doxaiz zuerst“: Die Seite bekommt sie nie zu sehen. „Seite zuerst“: Eine Web-App kann sie selbst nutzen; nur wenn sie das nicht tut, wird der Kurzbefehl ausgeführt."
     },
     "first": {
       "label": "Wer die Tasten für „{action}“ zuerst erhält",
-      "magnetite": "Magnetite zuerst",
+      "magnetite": "Doxaiz zuerst",
       "page": "Seite zuerst",
       "magnetite_hint": "Eine Seite erhält diese Tasten nie",
       "page_hint": "Eine Seite kann diese Tasten selbst nutzen; tut sie es nicht, wird der Kurzbefehl ausgeführt"

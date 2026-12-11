@@ -15,10 +15,10 @@
   "code": {
     "label": "Dein Sync-Code",
     "hint": "Gib diese 24 Wörter auf einem anderen Gerät ein, um es zu synchronisieren. Sie sind der einzige Schlüssel zu deinen synchronisierten Daten: Niemand kann sie für dich wiederherstellen.",
-    "hint_help": "Auf einem Smartphone liest Magnetite mit „QR-Code scannen“ stattdessen den QR-Code ein; wo dieser Schritt fehlt, gibst du die Wörter ein. Auch der QR-Code enthält die Wörter. Der Server kann deine Daten nicht lesen.",
+    "hint_help": "Eine kompatible Begleit-App kann den QR-Code scannen, statt dass du die Wörter eingibst. Der QR-Code enthält denselben geheimen Sync-Code.",
     "write_down": "Schreib dir diese Wörter jetzt auf oder speichere sie in deinem Passwortmanager.",
     "qr_label": "Dein Sync-Code als QR-Code",
-    "qr_caption": "Für „QR-Code scannen“ in Magnetite auf einem Smartphone",
+    "qr_caption": "Für eine kompatible Begleit-App",
     "copy": "Wörter kopieren",
     "show": "Sync-Code anzeigen"
   },
@@ -31,16 +31,14 @@
   },
   "server": {
     "label": "Server",
-    "own_hint": "Dein eigener magnetite-sync-Server. Wie du einen betreibst, steht auf github.com/magnetite-browser/magnetite-sync.",
-    "public_hint": "Kostenlos nutzbar, betrieben von StackForge auf Servern in Deutschland. Für eine neue Kette brauchst du kein Konto.",
-    "own": "Eigener Server",
+    "own_hint": "Gib die HTTPS-Adresse eines Sync-Servers ein, den du selbst betreibst oder dem du vertraust. Doxaiz bietet noch keinen öffentlichen Sync-Dienst an.",
     "address": "Adresse deines Servers"
   },
   "create": {
     "label": "Erstes Gerät",
     "label_only": "Sync-Kette starten",
-    "hint": "Magnetite erstellt einen Sync-Code für deine anderen Geräte.",
-    "hint_only": "Magnetite gibt dir 24 Wörter als Sync-Code. Gibst du sie auf deinen anderen Computern ein, zeigen diese dieselbe Seitenleiste.",
+    "hint": "Doxaiz erstellt auf dem angegebenen Server einen Sync-Code für deine anderen Geräte.",
+    "hint_only": "Doxaiz gibt dir 24 Wörter als Sync-Code. Gib sie auf deinen anderen Geräten ein, um dieselbe Seitenleiste zu nutzen.",
     "invite": "Einladungscode, falls der Server einen verlangt",
     "starting": "Wird gestartet …",
     "start": "Sync starten"
@@ -56,6 +54,5 @@
     "join": "Beitreten"
   },
   "zero_knowledge": "Zero-Knowledge: Der Server sieht ausschließlich einen anonymen Schlüssel und verschlüsselte Daten, die auf feste Größen aufgefüllt sind. Keine E-Mail-Adresse, kein Passwort, keine Gerätenamen, keine Inhalte.",
-  "kept_own": "Wie lange eine ungenutzte Kette aufbewahrt wird, entscheidet der Betreiber des Servers.",
-  "kept_public": "Ketten, die 400 Tage lang niemand nutzt, werden gelöscht."
+  "kept_own": "Wie lange eine ungenutzte Kette aufbewahrt wird, entscheidet der Betreiber des Servers."
 }

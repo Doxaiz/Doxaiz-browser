@@ -4,7 +4,7 @@
 // (PageDividers.tsx); while no tab is on screen it also shows the logo and
 // how to open a tab, or the space's own picture from Settings → Appearance.
 import { useEffect, useLayoutEffect, useState } from "react";
-import icon from "./assets/icon.png";
+import { ProductMark } from "./ProductMark";
 import { userImageUrl, windowBackground } from "./backgrounds";
 import { Close } from "./Icons";
 import { IS_MAC, applyAppearance, dockedSide, findTab, lookOf, onPageCards, send, subscribe, type PageCards, type SidebarSide, type UiState } from "./bridge";
@@ -54,7 +54,7 @@ export function Empty() {
   }
   return (
     <div className="flex h-full select-none flex-col items-center justify-center gap-3.5" style={frame}>
-      <img src={icon} width={72} height={72} alt="" draggable={false} />
+      <ProductMark size={72} />
       <div className="text-[15px] text-[var(--muted)]">{t("page.empty.hint", { keys: IS_MAC ? "⌘T" : "Ctrl+T" })}</div>
       {close}
     </div>

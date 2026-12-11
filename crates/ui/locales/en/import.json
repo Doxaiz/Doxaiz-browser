@@ -16,14 +16,14 @@
     "failed": "{browser}: {error}"
   },
   "blocked": {
-    "text": "<b>macOS keeps {browser}'s data from other apps.</b> To bring it along, open System Settings → Privacy & Security → Files & Folders and switch on {browser} under Magnetite.",
+    "text": "<b>macOS keeps {browser}'s data from other apps.</b> To bring it along, open System Settings → Privacy & Security → Files & Folders and switch on {browser} under Doxaiz.",
     "reason": "macOS keeps its data from other apps (System Settings → Privacy & Security → Files & Folders).",
     "open_settings": "Open System Settings",
-    "waiting": "Magnetite reads {browser} again when you come back to this window."
+    "waiting": "Doxaiz reads {browser} again when you come back to this window."
   },
   "file": {
     "label": "Import a bookmarks file",
-    "hint": "An HTML file from another browser, or a JSON or CSV file from Magnetite. Its bookmarks go to {space}.",
+    "hint": "An HTML file from another browser, or a JSON or CSV file from Doxaiz. Its bookmarks go to {space}.",
     "hint_help": "Other browsers write the file with “Export Bookmarks” (Safari: File → Export → Bookmarks…). Addresses that {space} has already are skipped.",
     "importing": "Importing…",
     "choose": "Choose file…",

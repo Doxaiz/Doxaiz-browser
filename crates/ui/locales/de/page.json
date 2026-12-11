@@ -47,7 +47,7 @@
     "label": "Website-Einstellungen für {host}",
     "profile": "Profil: {name}",
     "connection": {
-      "magnetite_page": "Magnetite-Seite",
+      "magnetite_page": "Doxaiz-Seite",
       "local_file": "Lokale Datei",
       "encrypted": "Verschlüsselte Verbindung",
       "unavailable": "Nicht verfügbar"
@@ -99,7 +99,7 @@
     "site_shortcuts": {
       "label": "Vorrang für Website-Kurzbefehle",
       "switch": "Tasten von Kurzbefehlen gehen zuerst an diese Website",
-      "hint": "Gilt für ganz {site}: Die Website darf die Tasten von Magnetite-Kurzbefehlen selbst belegen. Ein Kurzbefehl greift dann nur, wenn die Website seine Tasten nicht nutzt. Die Ziffern, mit denen du einen Tab oder Space auswählst, bleiben Magnetite vorbehalten."
+      "hint": "Gilt für ganz {site}: Die Website darf die Tasten von Doxaiz-Kurzbefehlen selbst belegen. Ein Kurzbefehl greift dann nur, wenn die Website seine Tasten nicht nutzt. Die Ziffern, mit denen du einen Tab oder Space auswählst, bleiben Doxaiz vorbehalten."
     },
     "dev_mode": {
       "label": "Entwicklermodus",

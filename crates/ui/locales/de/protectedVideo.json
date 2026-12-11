@@ -1,9 +1,9 @@
 {
-  "unavailable": "Magnetite kann die Web-Engine des Systems bisher nur ab macOS 14 und unter Windows mit aktuellem WebView2 nutzen. Auf diesem Computer zeigt Chromium alle Seiten an, und Videos von Diensten, die einen verifizierten Browser verlangen, werden nicht abgespielt.",
+  "unavailable": "Doxaiz kann die Web-Engine des Systems bisher nur ab macOS 14 und unter Windows mit aktuellem WebView2 nutzen. Auf diesem Computer zeigt Chromium alle Seiten an, und Videos von Diensten, die einen verifizierten Browser verlangen, werden nicht abgespielt.",
   "known": {
     "label": "Streamingdienste in {engine} öffnen",
     "hint": "{services}. Diese Dienste spielen geschützte Videos nur in einem von Google verifizierten Browser ab; bis dahin übernimmt {engine}, {about}, die Wiedergabe.",
-    "hint_help": "Das Chromium von Magnetite ist noch nicht verifiziert, Gespräche dazu laufen."
+    "hint_help": "Das Chromium von Doxaiz ist noch nicht verifiziert, Gespräche dazu laufen."
   },
   "auto": {
     "label": "Bei Fehlern mit geschützten Videos zu {engine} wechseln",

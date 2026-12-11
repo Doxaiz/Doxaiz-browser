@@ -131,7 +131,7 @@ pub fn run() -> i32 {
     let data_dir = cli.data_dir.unwrap_or_else(default_data_dir);
     // Sidebar, tokens and Chromium's profiles: the user's only.
     if let Err(e) = files::private_dir(&data_dir) {
-        eprintln!("magnetite: cannot make {} private: {e}", data_dir.display());
+        eprintln!("doxaiz: cannot make {} private: {e}", data_dir.display());
     }
     let ui_dir = cli.ui_dir.unwrap_or_else(default_ui_dir);
     let ui_url = cli
@@ -268,34 +268,27 @@ fn extension_dirs(args: &[PathBuf], cwd: &std::path::Path) -> Vec<PathBuf> {
 }
 
 fn default_data_dir() -> PathBuf {
+    // Keep Doxaiz profiles separate from Magnetite. Sharing Chromium data
+    // across differently branded forks risks concurrent profile corruption
+    // and accidental use of upstream sync/update settings.
     #[cfg(target_os = "macos")]
     let (base, name) = (
         std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support")),
-        "Magnetite",
+        "Doxaiz",
     );
     #[cfg(windows)]
     let (base, name) = (
         std::env::var_os("LOCALAPPDATA").map(PathBuf::from),
-        "Magnetite",
+        "Doxaiz",
     );
     #[cfg(all(unix, not(target_os = "macos")))]
     let (base, name) = (
         std::env::var_os("XDG_DATA_HOME")
             .map(PathBuf::from)
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share"))),
-        "magnetite",
+        "doxaiz",
     );
-    let base = base.unwrap_or_else(std::env::temp_dir);
-    let dir = base.join(name);
-    // The browser was called Forge until November 2026: take its data along.
-    let old = base.join("forge-browser");
-    if !dir.exists() && old.is_dir() {
-        match std::fs::rename(&old, &dir) {
-            Ok(()) => eprintln!("magnetite: moved {} to {}", old.display(), dir.display()),
-            Err(e) => eprintln!("magnetite: cannot move {}: {e}", old.display()),
-        }
-    }
-    dir
+    base.unwrap_or_else(std::env::temp_dir).join(name)
 }
 
 /// `magnetite-helper` next to the executable, for Chromium's other
@@ -337,8 +330,14 @@ fn packaged_scriptlets() -> Option<PathBuf> {
 
 #[cfg(test)]
 mod tests {
-    use super::{extension_dirs, is_helper, parse_cli, split_at_marker as split_link};
+    use super::{default_data_dir, extension_dirs, is_helper, parse_cli, split_at_marker as split_link};
     use std::path::PathBuf;
+
+    #[test]
+    fn default_profile_directory_is_isolated_from_magnetite() {
+        let expected = if cfg!(all(unix, not(target_os = "macos"))) { "doxaiz" } else { "Doxaiz" };
+        assert_eq!(default_data_dir().file_name().unwrap().to_str(), Some(expected));
+    }
 
     #[test]
     fn extension_folders_are_read_as_chromium_reads_them() {

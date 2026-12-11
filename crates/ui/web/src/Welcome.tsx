@@ -8,7 +8,7 @@
 // was chosen comes in, and the system is asked about the default browser, at
 // the end with "Start browsing". Everything here is in Settings too.
 import { useCallback, useEffect, useRef, useState } from "react";
-import appIcon from "./assets/icon.png?url";
+import { ProductMark } from "./ProductMark";
 import { LAYOUTS, applyAppearance, layoutOf, send, type Appearance, type ImportPreview, type ImportSource, type SpaceChoice } from "./bridge";
 import { Glyph, GLYPH_NAMES, SpaceGlyph } from "./Glyphs";
 import { AdblockIcon, Back, Check, DevicesIcon, DownloadIcon, Forward, PaletteIcon, PrivacyIcon, Search, SiteIcon, WarningIcon, type IconComponent } from "./Icons";
@@ -304,8 +304,8 @@ export function Welcome() {
     <div className="wel">
       <aside className="wel-rail">
         <div className="flex items-center gap-2.5 px-2">
-          <img src={appIcon} alt="" width={28} height={28} />
-          <span className="text-[15px] font-semibold">Magnetite</span>
+          <ProductMark size={28} />
+          <span className="text-[15px] font-semibold">Doxaiz</span>
         </div>
         <ol className="mt-8 flex flex-col gap-1" aria-label={t("welcome.steps.position", { step: at + 1, total: steps.length })}>
           {steps.map((s, i) => {
@@ -332,7 +332,7 @@ export function Welcome() {
             <div className="wel-hero">
               <div className="flex flex-col gap-6">
                 <div>
-                  <img src={appIcon} alt="" width={72} height={72} />
+                  <ProductMark size={72} />
                   <h1 className="mt-6 text-[32px] font-semibold leading-[38px] tracking-[-0.01em]">{t("welcome.start.title")}</h1>
                   <p className="mt-3 max-w-[520px] text-[15.5px] leading-6 text-[var(--secondary)]">
                     {t("welcome.start.intro")}

@@ -9,7 +9,7 @@
     "new_named": "namens „{name}“",
     "new_after_space": "mit dem Namen des Spaces",
     "private": "Privat",
-    "private_hint": "nicht gespeichert oder synchronisiert, beim Beenden von Magnetite weg",
+    "private_hint": "nicht gespeichert oder synchronisiert, beim Beenden von Doxaiz weg",
     "new_after_site": "mit dem Namen der Website"
   },
   "profile_label": "Profil",
@@ -95,12 +95,12 @@
   "profiles": {
     "title": "Profile",
     "hint": "Zum Sortieren ziehen, umbenennen oder zum Anpassen auswählen.",
-    "hint_help": "Die Reihenfolge der Profile in dieser Liste bestimmt, wie sie in Menüs erscheinen. Umbenennen kannst du sie jederzeit, nur das Hauptprofil nicht.\n\nBeim Löschen eines Profils werden alle Websitedaten gelöscht, die Spaces und Favoriten dieses Profils darin hinterlassen haben, ebenso alle darin installierten Erweiterungen. Das Löschen ist endgültig, geschieht beim nächsten Start von Magnetite und lässt sich nicht widerrufen. Löschen lassen sich nur Profile, die nicht in Gebrauch sind; solange Spaces oder Favoriten zugewiesen sind, geht es nicht.\n\nProfile lassen sich durch eine Farbe unterscheiden. Um die Farbe festzulegen oder zu ändern, wähle das Profil aus und bearbeite seine Einstellungen.",
+    "hint_help": "Die Reihenfolge der Profile in dieser Liste bestimmt, wie sie in Menüs erscheinen. Umbenennen kannst du sie jederzeit, nur das Hauptprofil nicht.\n\nBeim Löschen eines Profils werden alle Websitedaten gelöscht, die Spaces und Favoriten dieses Profils darin hinterlassen haben, ebenso alle darin installierten Erweiterungen. Das Löschen ist endgültig, geschieht beim nächsten Start von Doxaiz und lässt sich nicht widerrufen. Löschen lassen sich nur Profile, die nicht in Gebrauch sind; solange Spaces oder Favoriten zugewiesen sind, geht es nicht.\n\nProfile lassen sich durch eine Farbe unterscheiden. Um die Farbe festzulegen oder zu ändern, wähle das Profil aus und bearbeite seine Einstellungen.",
     "used_by_spaces": "Genutzt von Spaces",
     "used_by_favorites": "Genutzt von Favoriten",
     "search_name": "Profil {name}",
     "name_label": "Name des Profils",
-    "delete_title": "Seine Anmeldungen, Cookies und Websitedaten werden beim nächsten Start von Magnetite von diesem Computer entfernt",
+    "delete_title": "Seine Anmeldungen, Cookies und Websitedaten werden beim nächsten Start von Doxaiz von diesem Computer entfernt",
     "delete_confirm": "Erneut klicken",
     "undeleted": "Das Profil wurde nicht gelöscht: {reason}.",
     "new": {
@@ -127,7 +127,7 @@
     "page": {
       "name_colour": "Name und Farbe",
       "name": "Name",
-      "name_main_hint": "Das Profil, mit dem Magnetite startet, behält seinen Namen.",
+      "name_main_hint": "Das Profil, mit dem Doxaiz startet, behält seinen Namen.",
       "colour": "Farbe",
       "colour_hint": "Seine Favoriten in der Seitenleiste sind damit getönt, ebenso sein Name neben einem Space.",
       "colour_hint_help": "Die gewählte Farbe tönt den Hintergrund der Favoriten dieses Profils und den Hintergrund um den Namen des Profils, wo er angezeigt wird.",
@@ -135,7 +135,7 @@
       "used_by": "Wird genutzt von",
       "used_by_help": "Die Spaces und Favoriten, die diesem Profil zugewiesen sind. Um eine Zuweisung zu ändern, wähle den Space oder Favoriten aus, den du neu zuweisen möchtest.",
       "delete": "Dieses Profil löschen",
-      "delete_help": "Beim Löschen dieses Profils werden alle Websitedaten gelöscht, die Spaces und Favoriten dieses Profils darin hinterlassen haben, ebenso alle darin installierten Erweiterungen. Das Löschen ist endgültig, geschieht beim nächsten Start von Magnetite und lässt sich nicht widerrufen.\n\nLöschen lassen sich nur Profile, die nicht in Gebrauch sind. Sind Spaces oder Favoriten zugewiesen, musst du sie erst einem anderen Profil zuweisen oder selbst löschen.",
+      "delete_help": "Beim Löschen dieses Profils werden alle Websitedaten gelöscht, die Spaces und Favoriten dieses Profils darin hinterlassen haben, ebenso alle darin installierten Erweiterungen. Das Löschen ist endgültig, geschieht beim nächsten Start von Doxaiz und lässt sich nicht widerrufen.\n\nLöschen lassen sich nur Profile, die nicht in Gebrauch sind. Sind Spaces oder Favoriten zugewiesen, musst du sie erst einem anderen Profil zuweisen oder selbst löschen.",
       "delete_used": "Nur ein Profil, das von nichts genutzt wird, kann gelöscht werden."
     }
   },
@@ -151,8 +151,8 @@
     "remove_confirm": "Erneut klicken",
     "new": {
       "label": "Neuer Favorit",
-      "hint": "Gib die Adresse der Website oder Seite an, wenn du magst einen Namen, und das Profil für ihre Daten – oder „Privat“ für einen Favoriten, der beim Beenden von Magnetite samt seinen Daten wieder weg ist.",
-      "hint_help": "Ein neuer Favorit kommt ans Ende der Liste, die seinen Platz in der Seitenleiste bestimmt; sortiere die Liste um, um ihn zu ändern. Zunächst heißt er nach der Domain der Website und erscheint in jedem Space; beides lässt sich danach ändern. Das gewählte Profil bestimmt, auf welche Daten – auch gespeicherte Anmeldungen – die Website oder Seite zugreifen kann. Mit „Privat“ als Profil wird sein Verlauf nicht aufgezeichnet, und der Favorit bleibt nur auf diesem Gerät: Beim Beenden von Magnetite ist er samt Anmeldungen, Cookies und Websitedaten wieder weg.",
+      "hint": "Gib die Adresse der Website oder Seite an, wenn du magst einen Namen, und das Profil für ihre Daten – oder „Privat“ für einen Favoriten, der beim Beenden von Doxaiz samt seinen Daten wieder weg ist.",
+      "hint_help": "Ein neuer Favorit kommt ans Ende der Liste, die seinen Platz in der Seitenleiste bestimmt; sortiere die Liste um, um ihn zu ändern. Zunächst heißt er nach der Domain der Website und erscheint in jedem Space; beides lässt sich danach ändern. Das gewählte Profil bestimmt, auf welche Daten – auch gespeicherte Anmeldungen – die Website oder Seite zugreifen kann. Mit „Privat“ als Profil wird sein Verlauf nicht aufgezeichnet, und der Favorit bleibt nur auf diesem Gerät: Beim Beenden von Doxaiz ist er samt Anmeldungen, Cookies und Websitedaten wieder weg.",
       "name": "Name (optional)",
       "name_label": "Name des neuen Favoriten; ohne Namen heißt er wie seine Website",
       "address_label": "Adresse des neuen Favoriten",

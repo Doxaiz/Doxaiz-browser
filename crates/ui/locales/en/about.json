@@ -1,7 +1,7 @@
 {
   "version": "Version {version}",
   "links": {
-    "website": "Website",
+    "website": "Doxaiz project",
     "source": "Source code",
     "release_notes": "Release notes",
     "report": "Report a problem",
@@ -13,22 +13,22 @@
   },
   "licence": {
     "label": "License",
-    "hint": "Magnetite is made available to you under the European Union Public Licence 1.2 (EUPL 1.2) and may be freely used, studied, shared, or changed. Changes you share are shared under this same license. Included with Magnetite is open source software under a variety of other licenses, such as the Chromium Embedded Framework; the licenses for this included software apply independently of the EUPL. This software uses code of FFmpeg licensed under the LGPLv2.1. For a complete list of the open source software included with Magnetite, the licenses applicable, and instructions for obtaining the source code of each independently of Magnetite, see “Open source licenses”. For a list of the open source software included with the Chromium Embedded Framework, see “Chromium licenses”.",
+    "hint": "Doxaiz is an adaptation of Magnetite and is licensed under the European Union Public Licence 1.2 (EUPL-1.2). If you distribute a modified version, provide its corresponding source as required by the EUPL. Third-party components have separate terms; see the included open-source notices and Chromium credits.",
     "eupl": "The EUPL 1.2 license",
     "open_source": "Open source licenses",
     "chromium": "Chromium licenses"
   },
-  "copyright": "© the Magnetite contributors.",
+  "copyright": "Doxaiz is based on Magnetite. Upstream and third-party attributions are included with the source.",
   "updates": {
     "label": "Updates",
     "idle": "Not checked.",
-    "unavailable": "This build does not update itself as it has no release key. Updates may be obtained from www.magnetitebrowser.org.",
-    "system": "Your system or package manager is controlling updates to Magnetite. Magnetite will offer to restart when a new version is installed.",
+    "unavailable": "Updates are not configured for this development build. Do not install Magnetite packages; use only a future Doxaiz release from this project.",
+    "system": "System-managed Doxaiz updates are not configured in this build.",
     "checking": "Checking…",
-    "up_to_date": "Magnetite is up to date. Last checked {when}.",
-    "available": "Magnetite {version} is available.",
-    "system_update": "Magnetite {version} is available, and will be installed by your system or package manager.",
-    "installing": "Installing {version}. Magnetite will restart when ready.",
+    "up_to_date": "Doxaiz is up to date. Last checked {when}.",
+    "available": "Doxaiz {version} is available.",
+    "system_update": "Doxaiz {version} is available, and will be installed by your system or package manager.",
+    "installing": "Installing Doxaiz {version}. Doxaiz will restart when ready.",
     "check_failed": "Last check failed: {error}",
     "install_failed": "Update not installed: {error}",
     "whats_new": "What's new",
@@ -37,11 +37,11 @@
     "how_to": "How to update",
     "check_now": "Check now",
     "auto": "Check for updates automatically",
-    "auto_hint": "Looks for a new release at launch and every five hours while running.",
-    "auto_hint_help": "Magnetite asks the project's GitHub page. Nothing that identifies you is sent beyond the connection itself, and every update must carry a valid signature from the project's release key before it is installed."
+    "auto_hint": "Updates are not configured for this development build.",
+    "auto_hint_help": "This build has no Doxaiz update feed or signing key. It does not contact Magnetite update or package servers. Update delivery will be enabled only after Doxaiz provisions its own verified release channel."
   },
   "system_dialog": {
-    "title": "Magnetite {version} is available",
+    "title": "Doxaiz {version} is available",
     "centre": "{centre} installs it with your system's other updates.",
     "no_centre": "Your system installs it with its other updates.",
     "again": "If it is not listed yet, check again.",
@@ -49,6 +49,6 @@
     "or_terminal": "Or in a terminal:",
     "terminal": "In a terminal:",
     "copy_failed": "Could not copy the command. Select and copy it manually.",
-    "restart": "Magnetite will offer to restart once installed."
+    "restart": "Doxaiz will offer to restart once installed."
   }
 }

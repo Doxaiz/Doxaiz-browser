@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, HashMap};
 use magnetite_core::{Id, UnixSeconds};
 use magnetite_engine::in_domain;
 use serde::{Deserialize, Serialize};
+use url::Url;
 
 /// The longest retention period in days, for the archive and the history:
 /// ten years.
@@ -1000,6 +1001,15 @@ pub struct SyncSettings {
     pub applied: Vec<String>,
 }
 
+/// Whether saved sync settings point to the public service run for Magnetite.
+/// Doxaiz must not inherit that endpoint from a copied profile.
+fn magnetite_sync_server(server: &str) -> bool {
+    Url::parse(server)
+        .ok()
+        .and_then(|url| url.host_str().map(str::to_ascii_lowercase))
+        .is_some_and(|host| host == "sync.magnetitebrowser.org")
+}
+
 impl Settings {
     /// The settings as Magnetite accepts them, whether from the Settings page
     /// or from another device: archiving after at least an hour, retention
@@ -1011,6 +1021,10 @@ impl Settings {
     /// long).
     pub fn sanitised(mut self) -> Self {
         let defaults = Self::default();
+        if magnetite_sync_server(&self.sync.server_url) {
+            self.sync.enabled = false;
+            self.sync.server_url.clear();
+        }
         self.auto_archive_hours = self.auto_archive_hours.max(1);
         self.archive_days = self.archive_days.min(MAX_ARCHIVE_DAYS);
         self.history_days = self.history_days.min(MAX_ARCHIVE_DAYS);
@@ -1158,7 +1172,7 @@ impl Default for Settings {
             history_days: 90,
             unload_minutes: 240,
             defaults: DEFAULTS,
-            search_template: "https://duckduckgo.com/?q=%s".into(),
+            search_template: "https://yandex.ru/search/?text=%s".into(),
             site_searches: builtin_site_searches(),
             new_tab_links: NewTabLinks::Inactive,
             new_tab_place: NewTabPlace::Top,
@@ -1186,7 +1200,8 @@ impl Default for Settings {
             pinned_extensions: Vec::new(),
             profile_pins: HashMap::new(),
             chromium_pins_seen: HashMap::new(),
-            check_updates: true,
+            // No Doxaiz signing key or update feed is configured yet.
+            check_updates: false,
             library_opens: LibraryView::Archive,
             new_tab_opens: NewTabOpens::CommandBar,
             new_tabs_at: TodayEnd::Top,
@@ -1435,6 +1450,30 @@ mod tests {
         let mut odd = Settings::default();
         odd.downloads.folder = "Downloads".into();
         assert_eq!(odd.sanitised().downloads.folder, "");
+    }
+
+    #[test]
+    fn copied_magnetite_sync_settings_are_disabled_in_doxaiz() {
+        let settings = Settings {
+            sync: SyncSettings {
+                enabled: true,
+                server_url: "https://sync.magnetitebrowser.org/".into(),
+                ..SyncSettings::default()
+            },
+            ..Settings::default()
+        }
+        .sanitised();
+        assert!(!settings.sync.enabled);
+        assert!(settings.sync.server_url.is_empty());
+    }
+
+    #[test]
+    fn fresh_doxaiz_settings_use_yandex_without_contacting_upstream_services() {
+        let settings = Settings::default();
+        assert_eq!(settings.search_template, "https://yandex.ru/search/?text=%s");
+        assert!(!settings.check_updates);
+        assert!(!settings.sync.enabled);
+        assert!(settings.sync.server_url.is_empty());
     }
 
     #[test]

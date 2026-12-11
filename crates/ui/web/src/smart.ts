@@ -84,9 +84,9 @@ export function tokenPage(source: SmartSource): string | null {
   if (!/^https?:\/\//i.test(base)) return null;
   switch (source.service) {
     case "github":
-      return host === "github.com" ? "https://github.com/settings/personal-access-tokens/new" : `${base}/settings/tokens/new?description=Magnetite&scopes=repo`;
+      return host === "github.com" ? "https://github.com/settings/personal-access-tokens/new" : `${base}/settings/tokens/new?description=Doxaiz&scopes=repo`;
     case "gitlab":
-      return `${base}/-/user_settings/personal_access_tokens?name=Magnetite&scopes=read_api`;
+      return `${base}/-/user_settings/personal_access_tokens?name=Doxaiz&scopes=read_api`;
     case "jira":
       return isJiraCloud(raw) ? "https://id.atlassian.com/manage-profile/security/api-tokens" : `${base}/secure/ViewProfile.jspa?selectedTab=com.atlassian.pats.pats-plugin:jira-user-personal-access-tokens`;
     case "youtrack":

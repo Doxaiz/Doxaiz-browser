@@ -20,15 +20,15 @@
     "bookmarks_other": "{count} bookmarks"
   },
   "start": {
-    "title": "Welcome to Magnetite",
-    "intro": "A browser built around a sidebar: spaces for the things you do, tabs that tidy themselves up, and nothing about you collected anywhere.",
+    "title": "Welcome to Doxaiz",
+    "intro": "A browser built around a sidebar: spaces for the things you do, tabs that tidy themselves up, and no account or telemetry. Websites and services you choose still receive ordinary network requests.",
     "again": "The questions of the first start, once more. Nothing you have set changes until you choose something.",
     "new": {
       "title": "I am new here",
       "hint": "Bring your tabs along from another browser and answer a few short questions."
     },
     "join": {
-      "title": "I use Magnetite already",
+      "title": "I use Doxaiz already",
       "hint": "Enter the sync code of another device: your spaces and tabs come from there."
     }
   },
@@ -53,7 +53,7 @@
   },
   "import": {
     "title": "Bring your tabs along",
-    "intro": "Choose a browser to see what it has. Magnetite reads its open and pinned tabs, tab groups and bookmarks, never passwords, cookies or history, and nothing leaves this computer. It all comes in when you start browsing.",
+    "intro": "Choose a browser to see what it has. Doxaiz reads its open and pinned tabs, tab groups and bookmarks, never passwords, cookies or history, and nothing leaves this computer. It all comes in when you start browsing.",
     "none_found": "No other browser found on this computer.",
     "browser": {
       "reading": "Reading…",
@@ -87,19 +87,19 @@
       "contents": "{tabs}, {bookmarks}",
       "same_name": "Another space coming in is called \"{name}\": this one stays a space of its own, as \"{final}\"."
     },
-    "passwords": "<b>Passwords and extensions</b> are not read. Magnetite offers to save a password the next time you sign in somewhere, and Chrome extensions, a password manager among them, install from the Chrome Web Store (Settings → Extensions).",
+    "passwords": "<b>Passwords and extensions</b> are not read. Doxaiz offers to save a password the next time you sign in somewhere, and Chrome extensions, a password manager among them, install from the Chrome Web Store (Settings → Extensions).",
     "safari": "<b>Coming from Safari?</b> macOS keeps its tabs from other apps. Export its bookmarks there (File → Export → Bookmarks…) and import the file later under Settings → Bookmarks."
   },
   "privacy": {
     "title": "Search and ads",
-    "intro": "Two choices about what leaves this computer. Magnetite itself sends nothing anywhere.",
+    "intro": "Choose a search engine and whether to block ads. Search queries go to the search engine you select; filter lists are fetched from their publishers if you enable blocking.",
     "search": {
       "label": "Search with",
       "hint": "Used when what you type in the command bar is not a web address. Nothing goes to it until you search; more are in Settings → Search."
     },
     "ads": {
       "label": "Ads and trackers",
-      "hint": "Websites load ads and trackers from known addresses. A filter list names those addresses, and Magnetite stops what is on it before it loads. Each list is downloaded from its publisher, who sees your IP address as any website does; what you browse is never sent.",
+      "hint": "Websites load ads and trackers from known addresses. A filter list names those addresses, and Doxaiz stops what is on it before it loads. Each list is downloaded from its publisher, who sees your IP address as any website does; what you browse is never sent.",
       "list_from": "From {host}.",
       "recommended": {
         "title": "Block with the recommended lists",
@@ -126,7 +126,7 @@
   },
   "look": {
     "title": "How it looks",
-    "intro": "The sidebar and Magnetite's own pages; web pages keep their own design. This page follows what you choose. Each space can have a color and a background of its own later, in Settings → Appearance.",
+    "intro": "The sidebar and Doxaiz's own pages; web pages keep their own design. This page follows what you choose. Each space can have a color and a background of its own later, in Settings → Appearance.",
     "layout": {
       "label": "Back, forward and the address",
       "hint": "At the top of the sidebar, which leaves the whole height of the window to the page, or in a bar across the window, where most browsers have them. With the bar, the sidebar can also sit on the right.",
@@ -152,7 +152,7 @@
   },
   "habits": {
     "title": "Tabs and links",
-    "intro": "Magnetite tidies up behind you: pages you are not looking at stop using memory, and tabs you forgot leave the sidebar. This is how it starts, and most people leave it so.",
+    "intro": "Doxaiz tidies up behind you: pages you are not looking at stop using memory, and tabs you forgot leave the sidebar. This is how it starts, and most people leave it so.",
     "unload": {
       "title": "Unload a page that is off screen for",
       "hint": "An unloaded page uses no memory. Its tab stays, and the page loads again when you open it. Favorites stay loaded."
@@ -163,7 +163,7 @@
     },
     "links": {
       "title": "Open links from other apps in",
-      "hint": "Links from Mail, Slack and other apps, when Magnetite is your default browser. A mini window is a small window of its own; one click moves its page into a space."
+      "hint": "Links from Mail, Slack and other apps, when Doxaiz is your default browser. A mini window is a small window of its own; one click moves its page into a space."
     },
     "something_else": "Something else"
   },
@@ -213,7 +213,7 @@
     },
     "more_keys": "More in Settings → Shortcuts.",
     "default_browser": {
-      "label": "Make Magnetite the default browser",
+      "label": "Make Doxaiz the default browser",
       "hint": "Links from Mail, Slack and other apps then open here. macOS asks you to confirm right after you start browsing."
     },
     "import_failed_one": "{failures} Nothing was imported. Start again to go on without it.",

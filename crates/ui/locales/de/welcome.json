@@ -20,15 +20,15 @@
     "bookmarks_other": "{count} Lesezeichen"
   },
   "start": {
-    "title": "Willkommen bei Magnetite",
-    "intro": "Ein Browser, der um eine Seitenleiste herum gebaut ist: Spaces für alles, was du tust, Tabs, die sich selbst aufräumen – und nirgendwo werden Daten über dich gesammelt.",
+    "title": "Willkommen bei Doxaiz",
+    "intro": "Ein Browser mit Seitenleiste: getrennte Bereiche für deine Aufgaben, Tabs, die sich selbst aufräumen, und ohne Konto oder Telemetrie. Websites und von dir gewählte Dienste erhalten weiterhin normale Netzwerkanfragen.",
     "again": "Hier sind die Fragen vom ersten Start noch einmal. Deine Einstellungen bleiben, wie sie sind, bis du etwas auswählst.",
     "new": {
       "title": "Ich bin neu hier",
       "hint": "Bring deine Tabs aus einem anderen Browser mit und beantworte ein paar kurze Fragen."
     },
     "join": {
-      "title": "Ich nutze Magnetite schon",
+      "title": "Ich nutze Doxaiz schon",
       "hint": "Gib den Sync-Code eines anderen Geräts ein, dann kommen deine Spaces und Tabs von dort."
     }
   },
@@ -53,7 +53,7 @@
   },
   "import": {
     "title": "Bring deine Tabs mit",
-    "intro": "Wähle einen Browser, um zu sehen, was er enthält. Magnetite liest seine offenen und angehefteten Tabs, Tabgruppen und Lesezeichen, aber nie Passwörter, Cookies oder den Verlauf. Nichts davon verlässt diesen Computer. Übernommen wird alles, sobald du loslegst.",
+    "intro": "Wähle einen Browser, um zu sehen, was er enthält. Doxaiz liest seine offenen und angehefteten Tabs, Tabgruppen und Lesezeichen, aber nie Passwörter, Cookies oder den Verlauf. Nichts davon verlässt diesen Computer. Übernommen wird alles, sobald du loslegst.",
     "none_found": "Auf diesem Computer wurde kein anderer Browser gefunden.",
     "browser": {
       "reading": "Wird gelesen …",
@@ -87,19 +87,19 @@
       "contents": "{tabs}, {bookmarks}",
       "same_name": "Ein anderer Space, der mitkommt, heißt ebenfalls „{name}“. Dieser bleibt trotzdem ein eigener Space und heißt „{final}“."
     },
-    "passwords": "<b>Passwörter und Erweiterungen</b> werden nicht gelesen. Wenn du dich das nächste Mal irgendwo anmeldest, bietet Magnetite an, das Passwort zu speichern. Chrome-Erweiterungen, etwa einen Passwortmanager, installierst du aus dem Chrome Web Store (Einstellungen → Erweiterungen).",
+    "passwords": "<b>Passwörter und Erweiterungen</b> werden nicht gelesen. Wenn du dich das nächste Mal irgendwo anmeldest, bietet Doxaiz an, das Passwort zu speichern. Chrome-Erweiterungen, etwa einen Passwortmanager, installierst du aus dem Chrome Web Store (Einstellungen → Erweiterungen).",
     "safari": "<b>Du kommst von Safari?</b> macOS gibt die Tabs von Safari nicht an andere Apps heraus. Exportiere dort deine Lesezeichen (Ablage → Exportieren → Lesezeichen …) und importiere die Datei später unter Einstellungen → Lesezeichen."
   },
   "privacy": {
     "title": "Suche und Werbung",
-    "intro": "Zwei Entscheidungen darüber, was diesen Computer verlässt. Magnetite selbst sendet keinerlei Daten.",
+    "intro": "Wähle eine Suchmaschine und ob Werbung blockiert werden soll. Suchanfragen gehen an die ausgewählte Suchmaschine; bei aktivierter Blockierung werden Filterlisten von ihren Herausgebern geladen.",
     "search": {
       "label": "Suchen mit",
       "hint": "Für Eingaben in der Befehlsleiste, die keine Webadresse sind. Die Suchmaschine erhält erst etwas, wenn du suchst. Weitere findest du unter Einstellungen → Suche."
     },
     "ads": {
       "label": "Werbung und Tracker",
-      "hint": "Websites laden Werbung und Tracker von bekannten Adressen. Eine Filterliste führt diese Adressen auf, und Magnetite blockiert alles, was darauf steht, bevor es geladen wird. Magnetite lädt jede Liste direkt beim Herausgeber. Der sieht dabei wie jede Website deine IP-Adresse, aber nie, welche Seiten du besuchst.",
+      "hint": "Websites laden Werbung und Tracker von bekannten Adressen. Eine Filterliste führt diese Adressen auf, und Doxaiz blockiert alles, was darauf steht, bevor es geladen wird. Doxaiz lädt jede Liste direkt beim Herausgeber. Der sieht dabei wie jede Website deine IP-Adresse, aber nie, welche Seiten du besuchst.",
       "list_from": "Von {host}.",
       "recommended": {
         "title": "Mit den empfohlenen Listen blockieren",
@@ -116,17 +116,17 @@
         "title": "Nicht blockieren",
         "hint": "Es wird nichts heruntergeladen. Du kannst das Blockieren später unter Einstellungen → Inhaltsblocker einschalten."
       },
-      "fetched_first_site_one": "Noch wird nichts heruntergeladen. Magnetite lädt die Liste, sobald du deine erste Website öffnest.",
-      "fetched_first_site_other": "Noch wird nichts heruntergeladen. Magnetite lädt die Listen, sobald du deine erste Website öffnest.",
-      "fetched_on_continue_one": "Noch wird nichts heruntergeladen. Magnetite lädt die Liste, sobald du fortfährst.",
-      "fetched_on_continue_other": "Noch wird nichts heruntergeladen. Magnetite lädt die Listen, sobald du fortfährst.",
+      "fetched_first_site_one": "Noch wird nichts heruntergeladen. Doxaiz lädt die Liste, sobald du deine erste Website öffnest.",
+      "fetched_first_site_other": "Noch wird nichts heruntergeladen. Doxaiz lädt die Listen, sobald du deine erste Website öffnest.",
+      "fetched_on_continue_one": "Noch wird nichts heruntergeladen. Doxaiz lädt die Liste, sobald du fortfährst.",
+      "fetched_on_continue_other": "Noch wird nichts heruntergeladen. Doxaiz lädt die Listen, sobald du fortfährst.",
       "lists_on": "Diese Listen sind eingeschaltet.",
       "failed": "Der Werbeblocker konnte nicht eingerichtet werden: {error}"
     }
   },
   "look": {
-    "title": "So sieht Magnetite aus",
-    "intro": "Das gilt für die Seitenleiste und die Seiten von Magnetite selbst; Webseiten behalten ihr eigenes Design. Diese Seite passt sich deiner Auswahl an. Unter Einstellungen → Erscheinungsbild kannst du später jedem Space eine eigene Farbe und einen eigenen Hintergrund geben.",
+    "title": "So sieht Doxaiz aus",
+    "intro": "Das gilt für die Seitenleiste und die Seiten von Doxaiz selbst; Webseiten behalten ihr eigenes Design. Diese Seite passt sich deiner Auswahl an. Unter Einstellungen → Erscheinungsbild kannst du später jedem Space eine eigene Farbe und einen eigenen Hintergrund geben.",
     "layout": {
       "label": "Zurück, Vorwärts und Adresse",
       "hint": "Oben in der Seitenleiste, sodass der Seite die volle Fensterhöhe bleibt, oder wie in den meisten Browsern in einer Leiste quer über dem Fenster. Mit der oberen Leiste lässt sich die Seitenleiste auch rechts anordnen.",
@@ -152,7 +152,7 @@
   },
   "habits": {
     "title": "Tabs und Links",
-    "intro": "Magnetite räumt für dich auf: Seiten, die du gerade nicht ansiehst, geben ihren Speicher frei, und vergessene Tabs verschwinden aus der Seitenleiste. So ist es voreingestellt, und die meisten lassen es dabei.",
+    "intro": "Doxaiz räumt für dich auf: Seiten, die du gerade nicht ansiehst, geben ihren Speicher frei, und vergessene Tabs verschwinden aus der Seitenleiste. So ist es voreingestellt, und die meisten lassen es dabei.",
     "unload": {
       "title": "Nicht sichtbare Seite entladen nach",
       "hint": "Eine entladene Seite belegt keinen Speicher. Ihr Tab bleibt erhalten, und die Seite wird neu geladen, sobald du sie öffnest. Favoriten bleiben geladen."
@@ -163,7 +163,7 @@
     },
     "links": {
       "title": "Links aus anderen Apps öffnen in",
-      "hint": "Gilt für Links aus Mail, Slack und anderen Apps, wenn Magnetite dein Standardbrowser ist. Ein Mini-Fenster ist ein kleines, eigenes Fenster; mit einem Klick verschiebst du seine Seite in einen Space."
+      "hint": "Gilt für Links aus Mail, Slack und anderen Apps, wenn Doxaiz dein Standardbrowser ist. Ein Mini-Fenster ist ein kleines, eigenes Fenster; mit einem Klick verschiebst du seine Seite in einen Space."
     },
     "something_else": "Etwas anderes"
   },
@@ -213,7 +213,7 @@
     },
     "more_keys": "Mehr unter Einstellungen → Tastaturkurzbefehle.",
     "default_browser": {
-      "label": "Magnetite als Standardbrowser verwenden",
+      "label": "Doxaiz als Standardbrowser verwenden",
       "hint": "Links aus Mail, Slack und anderen Apps öffnen sich dann hier. macOS bittet dich gleich nach dem Loslegen, das zu bestätigen."
     },
     "import_failed_one": "{failures} Es wurde nichts importiert. Klicke noch einmal auf „Loslegen“, um ohne diesen Browser weiterzumachen.",

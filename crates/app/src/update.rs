@@ -44,7 +44,9 @@ use sha2::{Digest, Sha256};
 
 /// The release key's public half (base64 of the raw 32 bytes, printed by
 /// `scripts/release/new-update-key.sh`). Empty: this build has no updates.
-const PUBLIC_KEY: &str = "d51FsDQ59WN1P85cj0UOGVCZuhCEPSJtSyUlV7DcwZg=";
+// Intentionally unset until Doxaiz has its own release key. Never reuse
+// Magnetite's signing key for a derivative application.
+const PUBLIC_KEY: &str = "";
 
 /// Where releases are published (the workspace `repository`); the manifest
 /// is a fixed asset of the latest release.
@@ -53,7 +55,9 @@ const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
 /// Magnetite's dnf and apt repository (`packaging/linux/magnetite.repo`,
 /// `magnetite.sources`). It also serves the manifest of the release its
 /// packages come from (`scripts/release/linux-repo-site.sh`).
-const PACKAGE_REPOSITORY: &str = "https://packages.magnetitebrowser.org";
+// No Doxaiz package repository has been provisioned. Keep this empty rather
+// than contacting Magnetite's package server from a Doxaiz build.
+const PACKAGE_REPOSITORY: &str = "";
 
 /// Seconds between automatic checks while Magnetite runs (Chrome's pace).
 pub const CHECK_EVERY_SECS: i64 = 5 * 3600;
@@ -125,7 +129,7 @@ pub enum Status {
 }
 
 /// Where the feed and key come from. Development builds may point both
-/// elsewhere (`MAGNETITE_UPDATE_FEED`, `MAGNETITE_UPDATE_KEY`) for tests.
+/// elsewhere (`DOXAIZ_UPDATE_FEED`, `DOXAIZ_UPDATE_KEY`) for tests.
 pub struct Source {
     pub feed: String,
     pub key: VerifyingKey,
@@ -145,10 +149,11 @@ impl Source {
     /// once its packages are there too.
     pub fn configured(system: bool) -> Option<Self> {
         let env = |name: &str| std::env::var(name).ok().filter(|_| cfg!(debug_assertions));
-        let key = env("MAGNETITE_UPDATE_KEY").unwrap_or_else(|| PUBLIC_KEY.to_string());
-        let feed = env("MAGNETITE_UPDATE_FEED").or_else(|| {
+        let key = env("DOXAIZ_UPDATE_KEY")
+            .or_else(|| (!PUBLIC_KEY.is_empty()).then(|| PUBLIC_KEY.to_string()))?;
+        let feed = env("DOXAIZ_UPDATE_FEED").or_else(|| {
             if system {
-                Some(PACKAGE_REPOSITORY.to_string())
+                (!PACKAGE_REPOSITORY.is_empty()).then(|| PACKAGE_REPOSITORY.to_string())
             } else {
                 (!REPOSITORY.is_empty()).then(|| format!("{REPOSITORY}/releases/latest/download"))
             }
@@ -819,6 +824,12 @@ mod tests {
     }
 
     const BODY: &str = r#"{"version":"0.2.0","notes_url":"https://example.org/r/v0.2.0","assets":{"macos-aarch64":{"url":"https://example.org/a.zip","sha256":"ab","size":3}}}"#;
+
+    #[test]
+    fn the_fork_has_no_upstream_update_key_or_package_feed() {
+        assert!(PUBLIC_KEY.is_empty());
+        assert!(PACKAGE_REPOSITORY.is_empty());
+    }
 
     #[test]
     fn only_manifests_signed_by_the_release_key_count() {

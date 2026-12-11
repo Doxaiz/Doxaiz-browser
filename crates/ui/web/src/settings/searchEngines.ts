@@ -3,6 +3,7 @@
  * A page's menu names them too: `ENGINE_NAMES` in `crates/app/src/app/addresses.rs`.
  */
 export const SEARCH_ENGINES = [
+  { label: "Yandex", template: "https://yandex.ru/search/?text=%s" },
   { label: "DuckDuckGo", template: "https://duckduckgo.com/?q=%s" },
   { label: "Startpage", template: "https://www.startpage.com/do/search?q=%s" },
   { label: "Ecosia", template: "https://www.ecosia.org/search?q=%s" },

@@ -1,12 +1,12 @@
 {
   "app": {
-    "about": "Über Magnetite",
+    "about": "Über Doxaiz",
     "settings": "Einstellungen …",
     "services": "Dienste",
-    "hide": "Magnetite ausblenden",
+    "hide": "Doxaiz ausblenden",
     "hide_others": "Andere ausblenden",
     "show_all": "Alle einblenden",
-    "quit": "Magnetite beenden"
+    "quit": "Doxaiz beenden"
   },
   "file": {
     "title": "Ablage",

@@ -16,14 +16,14 @@
     "failed": "{browser}: {error}"
   },
   "blocked": {
-    "text": "<b>macOS schützt die Daten von {browser} vor anderen Apps.</b> Um sie mitzunehmen, öffne Systemeinstellungen → Datenschutz & Sicherheit → Dateien & Ordner und schalte {browser} unter Magnetite ein.",
+    "text": "<b>macOS schützt die Daten von {browser} vor anderen Apps.</b> Um sie mitzunehmen, öffne Systemeinstellungen → Datenschutz & Sicherheit → Dateien & Ordner und schalte {browser} unter Doxaiz ein.",
     "reason": "macOS schützt seine Daten vor anderen Apps (Systemeinstellungen → Datenschutz & Sicherheit → Dateien & Ordner).",
     "open_settings": "Systemeinstellungen öffnen",
-    "waiting": "Magnetite liest {browser} erneut, sobald du zu diesem Fenster zurückkehrst."
+    "waiting": "Doxaiz liest {browser} erneut, sobald du zu diesem Fenster zurückkehrst."
   },
   "file": {
     "label": "Lesezeichendatei importieren",
-    "hint": "Eine HTML-Datei aus einem anderen Browser oder eine JSON- oder CSV-Datei aus Magnetite. Ihre Lesezeichen kommen in {space}.",
+    "hint": "Eine HTML-Datei aus einem anderen Browser oder eine JSON- oder CSV-Datei aus Doxaiz. Ihre Lesezeichen kommen in {space}.",
     "hint_help": "Andere Browser erstellen die Datei mit „Lesezeichen exportieren“ (Safari: Ablage → Exportieren → Lesezeichen …). Adressen, die es in {space} schon gibt, werden übersprungen.",
     "importing": "Wird importiert …",
     "choose": "Datei auswählen …",

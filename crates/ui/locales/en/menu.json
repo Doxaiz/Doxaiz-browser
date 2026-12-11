@@ -1,12 +1,12 @@
 {
   "app": {
-    "about": "About Magnetite",
+    "about": "About Doxaiz",
     "settings": "Settings…",
     "services": "Services",
-    "hide": "Hide Magnetite",
+    "hide": "Hide Doxaiz",
     "hide_others": "Hide Others",
     "show_all": "Show All",
-    "quit": "Quit Magnetite"
+    "quit": "Quit Doxaiz"
   },
   "file": {
     "title": "File",

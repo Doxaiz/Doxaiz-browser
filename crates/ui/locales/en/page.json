@@ -47,7 +47,7 @@
     "label": "Site controls for {host}",
     "profile": "Profile: {name}",
     "connection": {
-      "magnetite_page": "Magnetite page",
+      "magnetite_page": "Doxaiz page",
       "local_file": "Local file",
       "encrypted": "Encrypted connection",
       "unavailable": "Unavailable"
@@ -99,7 +99,7 @@
     "site_shortcuts": {
       "label": "Site's shortcuts first",
       "switch": "This site gets the keys of shortcuts first",
-      "hint": "For all of {site}: the site may use the keys of Magnetite's shortcuts itself, and a shortcut runs only if the site leaves its keys alone. The digits that choose a tab or a space stay Magnetite's."
+      "hint": "For all of {site}: the site may use the keys of Doxaiz's shortcuts itself, and a shortcut runs only if the site leaves its keys alone. The digits that choose a tab or a space stay Doxaiz's."
     },
     "dev_mode": {
       "label": "Developer mode",
