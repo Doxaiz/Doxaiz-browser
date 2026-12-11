@@ -55,6 +55,7 @@ struct BrowserTab {
     id: Option<i32>,
     url: String,
     title: Option<String>,
+    is_loading: bool,
 }
 
 struct BookmarkButtons {
@@ -75,6 +76,7 @@ pub struct TabState {
     bookmarks: Vec<super::bookmarks::Bookmark>,
     bookmark_buttons: Vec<BookmarkButtons>,
     bookmark_toggle_button: Option<LabelButton>,
+    reload_button: Option<LabelButton>,
     content_panel: Panel,
     tabs: Vec<BrowserTab>,
     next_tab_key: u64,
@@ -138,6 +140,20 @@ impl TabState {
         index == self.active_index
     }
 
+    pub fn update_loading(&mut self, browser_id: i32, is_loading: bool) {
+        let Some(index) = self.tabs.iter().position(|tab| tab.id == Some(browser_id)) else {
+            return;
+        };
+        if self.tabs[index].is_loading == is_loading {
+            return;
+        }
+        self.tabs[index].is_loading = is_loading;
+        self.refresh_tab_labels();
+        if index == self.active_index {
+            self.refresh_reload_button();
+        }
+    }
+
     pub fn remove_browser(&mut self, browser_id: i32) {
         let Some(index) = self.tabs.iter().position(|tab| tab.id == Some(browser_id)) else {
             return;
@@ -152,6 +168,7 @@ impl TabState {
         if self.tabs.is_empty() {
             self.active_index = 0;
             self.refresh_bookmark_toggle();
+            self.refresh_reload_button();
             return;
         }
         if index < self.active_index {
@@ -183,6 +200,7 @@ impl TabState {
             address_bar.set_text(Some(&display));
         }
         self.refresh_bookmark_toggle();
+        self.refresh_reload_button();
     }
 
     fn select_tab_key(&mut self, key: u64) {
@@ -193,14 +211,11 @@ impl TabState {
 
     fn refresh_tab_labels(&self) {
         for (index, tab) in self.tabs.iter().enumerate() {
-            let title = tab
-                .title
-                .as_deref()
-                .filter(|title| !title.trim().is_empty())
-                .map(str::trim)
-                .unwrap_or("Новая вкладка");
+            let label = CefString::from(display_tab_label(
+                tab.title.as_deref(),
+                tab.is_loading,
+            ));
             let is_active = index == self.active_index;
-            let label = CefString::from(title);
             tab.button.set_text(Some(&label));
             let background = if is_active {
                 COLOR_TAB_ACTIVE
@@ -228,6 +243,41 @@ impl TabState {
         button.set_text(Some(&label));
         button.set_background_color(if is_saved { COLOR_ACCENT } else { COLOR_BUTTON });
         button.set_enabled_text_colors(COLOR_TEXT);
+    }
+
+    fn refresh_reload_button(&self) {
+        let Some(button) = self.reload_button.as_ref() else {
+            return;
+        };
+        let is_loading = self
+            .tabs
+            .get(self.active_index)
+            .is_some_and(|tab| tab.is_loading);
+        let label = CefString::from(if is_loading { "×" } else { "⟳" });
+        button.set_text(Some(&label));
+    }
+}
+
+fn display_tab_label(title: Option<&str>, is_loading: bool) -> String {
+    let title = title
+        .map(str::trim)
+        .filter(|title| !title.is_empty())
+        .unwrap_or("Новая вкладка");
+    let title = title
+        .chars()
+        .map(|character| if character.is_control() { ' ' } else { character })
+        .take(64)
+        .collect::<String>();
+    let title = title.split_whitespace().collect::<Vec<_>>().join(" ");
+    let title = if title.is_empty() {
+        "Новая вкладка".to_owned()
+    } else {
+        title
+    };
+    if is_loading {
+        format!("… {title}")
+    } else {
+        title
     }
 }
 
@@ -336,7 +386,13 @@ wrap_button_delegate! {
             match self.action {
                 NavigationAction::Back => browser.go_back(),
                 NavigationAction::Forward => browser.go_forward(),
-                NavigationAction::Reload => browser.reload(),
+                NavigationAction::Reload => {
+                    if browser.is_loading() != 0 {
+                        browser.stop_load();
+                    } else {
+                        browser.reload();
+                    }
+                }
                 NavigationAction::Home => {
                     let url = super::start_page::data_url();
                     if let Some(frame) = browser.main_frame() {
@@ -783,7 +839,9 @@ fn append_tab(state: &Arc<Mutex<TabState>>, browser_view: BrowserView, url: &str
     let mut close_button_view = View::from(&close_button);
     tab_strip.add_child_view(Some(&mut close_button_view));
 
-    let id = browser_view.browser().map(|browser| browser.identifier());
+    let browser = browser_view.browser();
+    let id = browser.as_ref().map(|browser| browser.identifier());
+    let is_loading = browser.is_some_and(|browser| browser.is_loading() != 0);
     let mut state = state.lock().expect("Tab state mutex poisoned");
     state.tabs.push(BrowserTab {
         key,
@@ -793,6 +851,7 @@ fn append_tab(state: &Arc<Mutex<TabState>>, browser_view: BrowserView, url: &str
         id,
         url: url.to_owned(),
         title: None,
+        is_loading,
     });
     super::diagnostics::record(
         "tab.created",
@@ -991,6 +1050,11 @@ fn add_navigation_button(
         return;
     };
     style_button(&button, COLOR_BUTTON, COLOR_TEXT, "Segoe UI, 17px");
+    if matches!(action, NavigationAction::Reload) {
+        if let Ok(mut state) = state.lock() {
+            state.reload_button = Some(button.clone());
+        }
+    }
     let mut view = View::from(&button);
     toolbar.add_child_view(Some(&mut view));
 }
@@ -1086,6 +1150,7 @@ pub fn create_root_view(
         bookmarks_bar: bookmarks_bar.clone(),
         bookmark_buttons: Vec::new(),
         bookmark_toggle_button: None,
+        reload_button: None,
         bookmarks,
         content_panel: content_panel.clone(),
         tabs: Vec::new(),
@@ -1265,7 +1330,8 @@ pub fn create_root_view(
 #[cfg(test)]
 mod tests {
     use super::{
-        BrowserShortcut, ZoomAction, address_to_url, browser_shortcut_for_key, next_zoom_level,
+        BrowserShortcut, ZoomAction, address_to_url, browser_shortcut_for_key, display_tab_label,
+        next_zoom_level,
     };
 
     #[test]
@@ -1294,6 +1360,13 @@ mod tests {
         assert_eq!(browser_shortcut_for_key(84, CONTROL | ALT), None);
         assert_eq!(browser_shortcut_for_key(84, CONTROL | SHIFT), None);
         assert_eq!(browser_shortcut_for_key(9, 0), None);
+    }
+
+    #[test]
+    fn loading_state_is_reflected_in_a_safe_short_tab_label() {
+        assert_eq!(display_tab_label(Some("  Example site  "), true), "… Example site");
+        assert_eq!(display_tab_label(Some("page\nname"), false), "page name");
+        assert_eq!(display_tab_label(None, false), "Новая вкладка");
     }
 
     #[test]

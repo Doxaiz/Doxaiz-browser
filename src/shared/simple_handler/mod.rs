@@ -114,6 +114,18 @@ impl SimpleHandler {
         }
     }
 
+    fn on_loading_state_change(&mut self, browser: Option<&mut Browser>, is_loading: bool) {
+        let Some(browser) = browser else {
+            return;
+        };
+        let Some(tab_state) = self.tab_state.as_ref().and_then(Weak::upgrade) else {
+            return;
+        };
+        if let Ok(mut tab_state) = tab_state.lock() {
+            tab_state.update_loading(browser.identifier(), is_loading);
+        }
+    }
+
     fn on_title_change(&mut self, browser: Option<&mut Browser>, title: Option<&CefString>) {
         debug_assert_ne!(currently_on(ThreadId::UI), 0);
 
@@ -438,6 +450,17 @@ wrap_load_handler! {
     }
 
     impl LoadHandler {
+        fn on_loading_state_change(
+            &self,
+            browser: Option<&mut Browser>,
+            is_loading: i32,
+            _can_go_back: i32,
+            _can_go_forward: i32,
+        ) {
+            let mut inner = self.inner.lock().expect("Failed to lock inner");
+            inner.on_loading_state_change(browser, is_loading != 0);
+        }
+
         fn on_load_error(
             &self,
             browser: Option<&mut Browser>,
