@@ -113,7 +113,10 @@ mod tests {
     fn internal_and_local_pages_only_from_trusted_sources() {
         assert!(allowed("doxaiz://ui/settings", User));
         assert!(!allowed("magnetite://ui/settings", User));
-        assert!(!allowed("doxaiz://sync?server=https://sync.example.org", User));
+        assert!(!allowed(
+            "doxaiz://sync?server=https://sync.example.org",
+            User
+        ));
         assert!(!allowed("doxaiz://ui/settings", Page));
         assert!(!allowed("doxaiz://ui/settings", Stored));
         assert!(allowed("chrome://extensions/", User));

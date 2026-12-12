@@ -1263,9 +1263,11 @@ mod tests {
     fn join_link_carries_server_and_words() {
         let words = SyncCode::generate().words();
         let link = join_link("https://sync.example.org/a b+c", &words);
-        assert!(link.starts_with(
-            "doxaiz://sync?server=https%3A%2F%2Fsync.example.org%2Fa%20b%2Bc&words="
-        ));
+        assert!(
+            link.starts_with(
+                "doxaiz://sync?server=https%3A%2F%2Fsync.example.org%2Fa%20b%2Bc&words="
+            )
+        );
         assert!(!link.contains('+') && !link.contains(' '));
         // Read back by a parser that, like a phone's, takes `+` as itself.
         let read = link.rsplit_once("&words=").unwrap().1.replace("%20", " ");

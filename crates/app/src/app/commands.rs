@@ -2850,11 +2850,7 @@ impl MagnetiteApp {
                 height,
             } => {
                 *lock(&self.menu_window) = menu;
-                engine.open_sidebar_popup(
-                    "doxaiz://ui/popup?kind=menu",
-                    (x, y),
-                    (width, height),
-                );
+                engine.open_sidebar_popup("doxaiz://ui/popup?kind=menu", (x, y), (width, height));
             }
             UiCommand::GetMenu => return Ok(lock(&self.menu_window).clone()),
             UiCommand::SlimExpand { on } => {
