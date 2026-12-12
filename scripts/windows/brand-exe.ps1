@@ -1,4 +1,4 @@
-# Give a Windows executable Magnetite's icon and file properties.
+# Give a Windows executable Doxaiz's icon and file properties.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File brand-exe.ps1 <exe> <ico> <version>
 #
@@ -10,7 +10,7 @@
 # - Icon: the icon groups the executable already has keep their names (the
 #   program loads its window icon by name); their images are replaced by the
 #   .ico file's.
-# - Properties: the version resource is replaced by one that names Magnetite,
+# - Properties: the version resource is replaced by one that names Doxaiz,
 #   with <version> (as in Cargo.toml, e.g. 0.2.0).
 param(
     [Parameter(Mandatory = $true)][string]$Exe,
@@ -140,12 +140,12 @@ public static class Brand {
                 // This file is ASCII (Windows PowerShell reads it as ANSI): the
                 // a-umlaut and the copyright sign are given by their numbers.
                 Text("CompanyName", "StackForge UG (haftungsbeschr" + (char)0xE4 + "nkt)"),
-                Text("FileDescription", "Magnetite"),
+                Text("FileDescription", "Doxaiz Browser"),
                 Text("FileVersion", version),
                 Text("InternalName", "magnetite"),
-                Text("LegalCopyright", "Copyright " + (char)0xA9 + " 2026 the Magnetite contributors"),
+                Text("LegalCopyright", "Copyright " + (char)0xA9 + " 2026 the Doxaiz contributors"),
                 Text("OriginalFilename", "magnetite.exe"),
-                Text("ProductName", "Magnetite"),
+                Text("ProductName", "Doxaiz Browser"),
                 Text("ProductVersion", version)));
         byte[] languages = Block("VarFileInfo", new byte[0], true,
             Block("Translation", new byte[] { 0x09, 0x04, 0xB0, 0x04 }, false));

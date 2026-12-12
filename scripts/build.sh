@@ -6,7 +6,7 @@
 #   macOS    dist/Magnetite.app        + Magnetite-<version>-macos-<arch>.zip and .dmg
 #   Linux    dist/magnetite-<version>/ + magnetite-<version>-linux-<arch>.tar.gz
 #   Windows  dist/magnetite-<version>/ + magnetite-<version>-windows-<arch>.zip
-#            + Magnetite-<version>-windows-<arch>-setup.exe (with Inno Setup 6)
+#            + Doxaiz-<version>-windows-<arch>-setup.exe (with Inno Setup 6)
 #
 # Needs Rust (rust-toolchain.toml), cmake, Ninja, git, Node 22 and pnpm 10. The
 # first build downloads CEF (350 MB and more; set CEF_PATH to keep it outside
@@ -236,13 +236,15 @@ make_installer() {
   MSYS2_ARG_CONV_EXCL='*' "$iscc" /Qp "/DVersion=$version" "/DArch=$arch" \
     "/DSource=$(cygpath -w "$1")" "/DOutput=$(cygpath -w "$out")" \
     "$(cygpath -w "$ROOT/packaging/windows/magnetite.iss")" >&2
-  echo "$out/Magnetite-$version-windows-$arch-setup.exe"
+  echo "$out/Doxaiz-$version-windows-$arch-setup.exe"
 }
 
 # Linux and Windows: one folder with the binaries, CEF's runtime next to them,
 # ui/ and the licences.
 package_folder() {
-  local stage="$out/magnetite-$version" exe="" f
+  local product=magnetite
+  if [[ $os == windows ]]; then product=Doxaiz; fi
+  local stage="$out/$product-$version" exe="" f
   if [[ $os == windows ]]; then exe=.exe; fi
   rm -rf "$stage"
   mkdir -p "$stage"
@@ -256,7 +258,7 @@ package_folder() {
     # what the file says.
     powershell.exe -NoProfile -ExecutionPolicy Bypass \
       -File "$(cygpath -w "$ROOT/scripts/windows/brand-exe.ps1")" \
-      "$(cygpath -w "$stage/magnetite.exe")" "$(cygpath -w "$ROOT/packaging/windows/magnetite.ico")" \
+      "$(cygpath -w "$stage/magnetite.exe")" "$(cygpath -w "$ROOT/packaging/windows/doxaiz.ico")" \
       "$version" >&2
     cp "$bin/magnetite_windows.dll" "$stage/magnetite.dll"
   else
@@ -277,7 +279,7 @@ package_folder() {
   copy_licences "$stage"
 
   if [[ $os == linux ]]; then
-    cp "$ROOT/packaging/linux/README.md" "$ROOT/packaging/linux/magnetite.desktop" "$ROOT/packaging/linux/magnetite.png" "$stage/"
+    cp "$ROOT/packaging/linux/README.md" "$ROOT/packaging/linux/magnetite.desktop" "$ROOT/packaging/linux/doxaiz.png" "$stage/"
     # CEF ships libcef.so with debug info (2.5 GB, over GitHub's 2 GiB asset
     # limit); stripped it is about 280 MB.
     log "stripping"
@@ -296,7 +298,7 @@ package_folder() {
   else
     # No manifest file: bootstrap.exe carries its own (Windows 10
     # compatibility, common controls v6).
-    cp "$ROOT/packaging/windows/magnetite.ico" "$stage/magnetite.ico"
+    cp "$ROOT/packaging/windows/doxaiz.ico" "$stage/doxaiz.ico"
   fi
   # Starts without CEF (it only prints help), so this checks that the
   # binary loads from the package, not that the browser works.
@@ -304,14 +306,14 @@ package_folder() {
   echo "$stage"
   ((archive)) || return 0
 
-  local name="magnetite-$version-$os-$arch"
+  local name="$product-$version-$os-$arch"
   if [[ $os == linux ]]; then
-    tar -C "$out" --owner=0 --group=0 --numeric-owner -czf "$out/$name.tar.gz" "magnetite-$version"
+    tar -C "$out" --owner=0 --group=0 --numeric-owner -czf "$out/$name.tar.gz" "$product-$version"
     echo "$out/$name.tar.gz"
   else
     rm -f "$out/$name.zip"
     if command -v 7z >/dev/null; then
-      (cd "$out" && 7z a -tzip -bso0 -bsp0 "$name.zip" "magnetite-$version")
+      (cd "$out" && 7z a -tzip -bso0 -bsp0 "$name.zip" "$product-$version")
     else
       powershell.exe -NoProfile -Command \
         "Compress-Archive -Path '$(cygpath -w "$stage")' -DestinationPath '$(cygpath -w "$out/$name.zip")'"

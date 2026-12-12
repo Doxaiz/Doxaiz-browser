@@ -1,10 +1,10 @@
-//! Whether Magnetite is Windows' default browser, and asking for it (what
+//! Whether Doxaiz is Windows' default browser, and asking for it (what
 //! `mac/default_browser.rs` does through Launch Services).
 //!
-//! The installer registers Magnetite as a browser, for the current user or
+//! The installer registers Doxaiz as a browser, for the current user or
 //! for all users as it was asked to install
 //! (`packaging/windows/magnetite.iss`). Windows lets no program make itself
-//! the default: the user chooses in Settings, which is opened at Magnetite's
+//! the default: the user chooses in Settings, which is opened at Doxaiz's
 //! entry.
 
 use std::ffi::c_void;
@@ -41,8 +41,8 @@ const LOCAL_MACHINE: isize = 0x8000_0002_u32.cast_signed() as isize;
 /// Only a string will do.
 const RRF_RT_REG_SZ: u32 = 0x2;
 const SW_SHOWNORMAL: i32 = 1;
-/// The name links are registered under (the installer's `MagnetiteURL`).
-const PROG_ID: &str = "MagnetiteURL";
+/// The name links are registered under (the installer's `DoxaizURL`).
+const PROG_ID: &str = "DoxaizURL";
 
 fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain([0]).collect()
@@ -72,14 +72,14 @@ fn string(root: isize, subkey: &str, value: &str) -> Option<String> {
     Some(String::from_utf16_lossy(&data[..end]))
 }
 
-/// Whom Magnetite is registered as a browser for.
+/// Whom Doxaiz is registered as a browser for.
 #[derive(Clone, Copy)]
 enum Registered {
     User,
     Machine,
 }
 
-/// Where the installer registered Magnetite: `None` when it did not (not
+/// Where the installer registered Doxaiz: `None` when it did not (not
 /// installed: a build run from its folder). An installation for the user
 /// counts before one for all users, as Windows reads it.
 fn registered() -> Option<Registered> {
@@ -94,7 +94,7 @@ fn registered() -> Option<Registered> {
 }
 
 /// Whether links of `scheme` ("http", "https") from other programs open in
-/// Magnetite: `None` when Magnetite is not registered as a browser. The
+/// Doxaiz: `None` when Doxaiz is not registered as a browser. The
 /// choice is always the user's own.
 pub fn handles(scheme: &str) -> Option<bool> {
     registered()?;
@@ -108,12 +108,12 @@ pub fn handles(scheme: &str) -> Option<bool> {
     Some(choice.as_deref() == Some(PROG_ID))
 }
 
-/// Open Windows' Settings where the user makes Magnetite the default browser.
+/// Open Windows' Settings where the user makes Doxaiz the default browser.
 pub fn open_default_apps() {
     // Settings finds the entry by where it is registered.
     let page = match registered() {
-        Some(Registered::Machine) => "ms-settings:defaultapps?registeredAppMachine=Magnetite",
-        _ => "ms-settings:defaultapps?registeredAppUser=Magnetite",
+        Some(Registered::Machine) => "ms-settings:defaultapps?registeredAppMachine=Doxaiz",
+        _ => "ms-settings:defaultapps?registeredAppUser=Doxaiz",
     };
     let (open, page) = (wide("open"), wide(page));
     // SAFETY: NUL-terminated strings; Windows starts its own Settings.
@@ -126,5 +126,17 @@ pub fn open_default_apps() {
             std::ptr::null(),
             SW_SHOWNORMAL,
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn registered_identity_is_isolated_from_magnetite() {
+        let installer = include_str!("../../../../packaging/windows/magnetite.iss");
+        assert!(installer.contains("AppName=Doxaiz"));
+        assert!(installer.contains("Software\\Classes\\DoxaizURL"));
+        assert!(!installer.contains("Software\\Classes\\MagnetiteURL"));
+        assert!(installer.contains("AppId={{C2C9D80F-58FE-4230-BB49-EDA533EFF45A}"));
     }
 }

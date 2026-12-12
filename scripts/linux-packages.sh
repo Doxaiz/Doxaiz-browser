@@ -52,11 +52,11 @@ tree="$work/tree"
 mkdir -p "$tree/opt" "$tree/usr/bin" "$tree/usr/share/applications" \
   "$tree/usr/share/icons/hicolor/512x512/apps"
 cp -a "$stage" "$tree/opt/magnetite"
-rm -f "$tree/opt/magnetite/README.md" "$tree/opt/magnetite/magnetite.desktop" "$tree/opt/magnetite/magnetite.png"
+rm -f "$tree/opt/magnetite/README.md" "$tree/opt/magnetite/magnetite.desktop" "$tree/opt/magnetite/doxaiz.png"
 chmod 4755 "$tree/opt/magnetite/chrome-sandbox"
 ln -s ../../opt/magnetite/magnetite "$tree/usr/bin/magnetite"
 cp "$linux/magnetite.desktop" "$tree/usr/share/applications/"
-cp "$linux/magnetite.png" "$tree/usr/share/icons/hicolor/512x512/apps/"
+cp "$linux/doxaiz.png" "$tree/usr/share/icons/hicolor/512x512/apps/"
 
 log "rpm"
 rpm_tree="$work/rpm-tree"

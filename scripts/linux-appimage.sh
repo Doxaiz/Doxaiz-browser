@@ -65,7 +65,7 @@ cp -a "$stage" "$appdir"
 rm -f "$appdir/README.md" "$appdir/chrome-sandbox"
 cp "$ROOT/packaging/linux/appimage-runtime.md" "$appdir/APPIMAGE_RUNTIME.md"
 ln -s magnetite "$appdir/AppRun"
-ln -s magnetite.png "$appdir/.DirIcon"
+ln -s doxaiz.png "$appdir/.DirIcon"
 
 log "AppImage"
 mksquashfs "$appdir" "$work/image.squashfs" -root-owned -noappend -comp zstd -quiet -no-progress >&2

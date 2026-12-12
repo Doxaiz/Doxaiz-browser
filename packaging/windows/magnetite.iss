@@ -1,4 +1,4 @@
-﻿; Inno Setup script of Magnetite's Windows installer. scripts/build.sh runs it
+﻿; Inno Setup script of Doxaiz's Windows installer. scripts/build.sh runs it
 ; when ISCC.exe (Inno Setup 6) is installed:
 ;   ISCC /DVersion=<version> /DSource=<package folder> /DOutput=<folder> /DArch=<x86_64|aarch64> magnetite.iss
 ;
@@ -6,7 +6,7 @@
 ; Program Files, as other browsers do) or for the current user only (no
 ; rights needed, %LOCALAPPDATA%\Programs), and then for the folder. Silent:
 ; /ALLUSERS or /CURRENTUSER, and /DIR=<folder>. Each user's data
-; (%LOCALAPPDATA%\Magnetite) is a different folder and stays on uninstall.
+; (%LOCALAPPDATA%\Doxaiz) is a different folder and stays on uninstall.
 
 #ifndef Version
   #error Pass /DVersion=<version>
@@ -24,14 +24,14 @@
 [Setup]
 ; Never change the AppId after a release: updates and uninstall find the
 ; installed copy by it.
-AppId={{9D9BD2F8-0E88-47D0-B3A7-41972E6897A8}
-AppName=Magnetite
+AppId={{C2C9D80F-58FE-4230-BB49-EDA533EFF45A}
+AppName=Doxaiz
 AppVersion={#Version}
-AppPublisher=StackForge UG (haftungsbeschränkt)
-AppPublisherURL=https://magnetitebrowser.org
-AppSupportURL=https://github.com/magnetite-browser/magnetite/issues
-DefaultDirName={autopf}\Magnetite
-DefaultGroupName=Magnetite
+AppPublisher=Doxaiz contributors
+AppPublisherURL=https://github.com/Doxaiz/Doxaiz-browser
+AppSupportURL=https://github.com/Doxaiz/Doxaiz-browser/issues
+DefaultDirName={autopf}\Doxaiz
+DefaultGroupName=Doxaiz
 DisableProgramGroupPage=yes
 ; The folder is asked for at a first install; an update goes where the
 ; installed copy is, for the users it was installed for.
@@ -40,11 +40,11 @@ PrivilegesRequired=admin
 PrivilegesRequiredOverridesAllowed=dialog commandline
 UsePreviousPrivileges=yes
 LicenseFile={#Source}\LICENSE
-SetupIconFile={#Source}\magnetite.ico
-UninstallDisplayIcon={app}\magnetite.ico
-UninstallDisplayName=Magnetite
+SetupIconFile={#Source}\doxaiz.ico
+UninstallDisplayIcon={app}\doxaiz.ico
+UninstallDisplayName=Doxaiz
 OutputDir={#Output}
-OutputBaseFilename=Magnetite-{#Version}-windows-{#Arch}-setup
+OutputBaseFilename=Doxaiz-{#Version}-windows-{#Arch}-setup
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -57,7 +57,7 @@ ArchitecturesInstallIn64BitMode=arm64
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 #endif
-; A running Magnetite holds only some of its files open: installing or
+; A running Doxaiz holds only some of its files open: installing or
 ; uninstalling under it leaves a window without its pages and icon. Both
 ; ask to close it first ([Code] below), by the names it holds while it
 ; runs (crates/engine/src/win/running.rs).
@@ -76,53 +76,53 @@ Source: "{#Source}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
 ; magnetite.exe is CEF's bootstrap and carries CEF's icon: the shortcuts name ours.
-Name: "{autoprograms}\Magnetite"; Filename: "{app}\magnetite.exe"; IconFilename: "{app}\magnetite.ico"
-Name: "{autodesktop}\Magnetite"; Filename: "{app}\magnetite.exe"; IconFilename: "{app}\magnetite.ico"; Tasks: desktopicon
+Name: "{autoprograms}\Doxaiz"; Filename: "{app}\magnetite.exe"; IconFilename: "{app}\doxaiz.ico"
+Name: "{autodesktop}\Doxaiz"; Filename: "{app}\magnetite.exe"; IconFilename: "{app}\doxaiz.ico"; Tasks: desktopicon
 
 [Registry]
-; Magnetite as a browser Windows can offer as the default: for all users
+; Doxaiz as a browser Windows can offer as the default: for all users
 ; (HKLM) or this one (HKCU), as it is installed (HKA).
 ; Windows starts it with the link after --single-argument: whatever the link
 ; looks like, it is then one argument and never an option.
-Root: HKA; Subkey: "Software\Classes\MagnetiteURL"; ValueType: string; ValueData: "Magnetite URL"; Flags: uninsdeletekey
-Root: HKA; Subkey: "Software\Classes\MagnetiteURL"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
-Root: HKA; Subkey: "Software\Classes\MagnetiteURL\DefaultIcon"; ValueType: string; ValueData: "{app}\magnetite.exe,0"
+Root: HKA; Subkey: "Software\Classes\DoxaizURL"; ValueType: string; ValueData: "Doxaiz URL"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\DoxaizURL"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\DoxaizURL\DefaultIcon"; ValueType: string; ValueData: "{app}\magnetite.exe,0"
 ; What Windows calls the program in its list of default apps.
-Root: HKA; Subkey: "Software\Classes\MagnetiteURL\Application"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Magnetite"
-Root: HKA; Subkey: "Software\Classes\MagnetiteURL\Application"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: "{app}\magnetite.exe,0"
-Root: HKA; Subkey: "Software\Classes\MagnetiteURL\Application"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "A fast, open-source browser built around a sidebar."
-Root: HKA; Subkey: "Software\Classes\MagnetiteURL\shell\open\command"; ValueType: string; ValueData: """{app}\magnetite.exe"" --single-argument %1"
-Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Magnetite"; ValueType: string; ValueData: "Magnetite"; Flags: uninsdeletekey
-Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Magnetite\DefaultIcon"; ValueType: string; ValueData: "{app}\magnetite.exe,0"
-Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Magnetite\shell\open\command"; ValueType: string; ValueData: """{app}\magnetite.exe"""
-Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Magnetite\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Magnetite"
-Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Magnetite\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "A fast, open-source browser built around a sidebar."
-Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Magnetite\Capabilities"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: "{app}\magnetite.exe,0"
-Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Magnetite\Capabilities\URLAssociations"; ValueType: string; ValueName: "http"; ValueData: "MagnetiteURL"
-Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Magnetite\Capabilities\URLAssociations"; ValueType: string; ValueName: "https"; ValueData: "MagnetiteURL"
-Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Magnetite\Capabilities\StartMenu"; ValueType: string; ValueName: "StartMenuInternet"; ValueData: "Magnetite"
-Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "Magnetite"; ValueData: "Software\Clients\StartMenuInternet\Magnetite\Capabilities"; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\DoxaizURL\Application"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Doxaiz"
+Root: HKA; Subkey: "Software\Classes\DoxaizURL\Application"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: "{app}\magnetite.exe,0"
+Root: HKA; Subkey: "Software\Classes\DoxaizURL\Application"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "A fast, open-source browser built around a sidebar."
+Root: HKA; Subkey: "Software\Classes\DoxaizURL\shell\open\command"; ValueType: string; ValueData: """{app}\magnetite.exe"" --single-argument %1"
+Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Doxaiz"; ValueType: string; ValueData: "Doxaiz"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Doxaiz\DefaultIcon"; ValueType: string; ValueData: "{app}\magnetite.exe,0"
+Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Doxaiz\shell\open\command"; ValueType: string; ValueData: """{app}\magnetite.exe"""
+Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Doxaiz\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Doxaiz"
+Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Doxaiz\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "A fast, open-source browser built around a sidebar."
+Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Doxaiz\Capabilities"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: "{app}\magnetite.exe,0"
+Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Doxaiz\Capabilities\URLAssociations"; ValueType: string; ValueName: "http"; ValueData: "DoxaizURL"
+Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Doxaiz\Capabilities\URLAssociations"; ValueType: string; ValueName: "https"; ValueData: "DoxaizURL"
+Root: HKA; Subkey: "Software\Clients\StartMenuInternet\Doxaiz\Capabilities\StartMenu"; ValueType: string; ValueName: "StartMenuInternet"; ValueData: "Doxaiz"
+Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "Doxaiz"; ValueData: "Software\Clients\StartMenuInternet\Doxaiz\Capabilities"; Flags: uninsdeletevalue
 
 [Run]
-Filename: "{app}\magnetite.exe"; Description: "{cm:LaunchProgram,Magnetite}"; Flags: nowait postinstall skipifsilent
-; An update started by Magnetite: back to where the user was. As the user
-; who runs Magnetite, also when the installer itself runs as an
+Filename: "{app}\magnetite.exe"; Description: "{cm:LaunchProgram,Doxaiz}"; Flags: nowait postinstall skipifsilent
+; An update started by Doxaiz: back to where the user was. As the user
+; who runs Doxaiz, also when the installer itself runs as an
 ; administrator: a browser must never run with those rights.
 Filename: "{app}\magnetite.exe"; Flags: nowait runasoriginaluser; Check: IsUpdate
 
 [Code]
-// Magnetite updates itself by running this installer with
+// Doxaiz updates itself by running this installer with
 //   /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1
 // (crates/app/src/update.rs). The installer then says that it stands ready
 // (after Windows asked for an administrator, where the installed copy is
-// one for all users), Magnetite quits, and the installer goes on.
+// one for all users), Doxaiz quits, and the installer goes on.
 
 const
-  // The names Magnetite holds while it runs.
-  RunningNames = 'MagnetiteRunning,Global\MagnetiteRunning';
-  // The name Magnetite looks for before it quits for an update.
-  ReadyName = 'MagnetiteUpdateReady';
-  // How long an update waits for Magnetite to quit, in milliseconds.
+  // The names Doxaiz holds while it runs.
+  RunningNames = 'DoxaizRunning,Global\DoxaizRunning';
+  // The name Doxaiz looks for before it quits for an update.
+  ReadyName = 'DoxaizUpdateReady';
+  // How long an update waits for Doxaiz to quit, in milliseconds.
   QuitWait = 60000;
 
 function IsUpdate: Boolean;
@@ -152,7 +152,7 @@ begin
     Exit;
   end;
   while CheckForMutexes(RunningNames) do
-    if SuppressibleMsgBox(FmtMessage(SetupMessage(msgSetupAppRunningError), ['Magnetite']),
+    if SuppressibleMsgBox(FmtMessage(SetupMessage(msgSetupAppRunningError), ['Doxaiz']),
          mbError, MB_OKCANCEL, IDCANCEL) <> IDOK then
     begin
       Result := False;
@@ -164,7 +164,7 @@ function InitializeUninstall: Boolean;
 begin
   Result := True;
   while CheckForMutexes(RunningNames) do
-    if SuppressibleMsgBox(FmtMessage(SetupMessage(msgUninstallAppRunningError), ['Magnetite']),
+    if SuppressibleMsgBox(FmtMessage(SetupMessage(msgUninstallAppRunningError), ['Doxaiz']),
          mbError, MB_OKCANCEL, IDCANCEL) <> IDOK then
     begin
       Result := False;

@@ -62,7 +62,7 @@ sudo mv magnetite-* /opt/magnetite         # or any folder you like
 sudo ln -s /opt/magnetite/magnetite /usr/local/bin/magnetite
 cp /opt/magnetite/magnetite.desktop ~/.local/share/applications/
 mkdir -p ~/.local/share/icons/hicolor/512x512/apps
-cp /opt/magnetite/magnetite.png ~/.local/share/icons/hicolor/512x512/apps/
+cp /opt/magnetite/doxaiz.png ~/.local/share/icons/hicolor/512x512/apps/
 ```
 
 ## Licences

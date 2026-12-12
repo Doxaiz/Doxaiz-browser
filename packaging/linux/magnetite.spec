@@ -39,6 +39,6 @@ cp -a %{stage}/. %{buildroot}/
 /opt/magnetite
 /usr/bin/magnetite
 /usr/share/applications/magnetite.desktop
-/usr/share/icons/hicolor/512x512/apps/magnetite.png
+/usr/share/icons/hicolor/512x512/apps/doxaiz.png
 /etc/pki/rpm-gpg/RPM-GPG-KEY-magnetite
 %config(noreplace) /etc/yum.repos.d/magnetite.repo

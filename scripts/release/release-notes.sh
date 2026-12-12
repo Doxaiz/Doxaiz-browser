@@ -6,7 +6,7 @@
 #   scripts/release/release-notes.sh <version> <folder> >> notes.md
 #
 # <folder> holds the release's packages (Magnetite-<version>-macos-<arch>.dmg,
-# magnetite-<version>-linux-<arch>.rpm, Magnetite-<version>-windows-<arch>-setup.exe ...). A system without a package gets
+# magnetite-<version>-linux-<arch>.rpm, Doxaiz-<version>-windows-<arch>-setup.exe ...). A system without a package gets
 # no row. What changed in the release is not written here: the release
 # workflow puts GitHub's list of pull requests above this section, and a
 # maintainer rewrites that part before publishing (docs/development/release.md).
@@ -44,11 +44,11 @@ linux="$(
 windows=""
 for arch in x86_64 aarch64; do
   links=""
-  if [[ -f $dir/Magnetite-$version-windows-$arch-setup.exe ]]; then
-    links="[installer]($base/Magnetite-$version-windows-$arch-setup.exe)"
+  if [[ -f $dir/Doxaiz-$version-windows-$arch-setup.exe ]]; then
+    links="[installer]($base/Doxaiz-$version-windows-$arch-setup.exe)"
   fi
-  if [[ -f $dir/magnetite-$version-windows-$arch.zip ]]; then
-    links="$links${links:+, }[zip]($base/magnetite-$version-windows-$arch.zip)"
+  if [[ -f $dir/Doxaiz-$version-windows-$arch.zip ]]; then
+    links="$links${links:+, }[zip]($base/Doxaiz-$version-windows-$arch.zip)"
   fi
   if [[ -n $links ]]; then
     windows="$windows${windows:+$'\n'}| Windows 10 or newer, $arch | $links |"
@@ -73,7 +73,7 @@ if [[ -n $linux ]]; then
   echo "**Linux:** the rpm (Fedora, RHEL) and the deb (Debian, Ubuntu) update with your system's updates. The AppImage and the tarball are for other systems. The AppImage is one file: make it executable and start it (it needs user namespaces for Chromium's sandbox); it updates itself when it is in a folder you may write to. Homebrew installs the AppImage with an entry in your app launcher: \`brew install --cask ${repo%%/*}/magnetite/magnetite\`. The tarball: unpack it and follow its \`README.md\` for the sandbox setup."
 fi
 if [[ -n $windows ]]; then
-  echo "**Windows:** run the installer; an installed Magnetite updates itself. It is not signed yet, so Windows warns before it starts: choose \"More info\", then \"Run anyway\". The zip is for a copy without installing: unpack it and start \`magnetite.exe\`."
+  echo "**Windows:** install Doxaiz for this user or all users. Automatic updates are not configured in this build. The installer is not signed yet, so Windows may show a security warning. The zip is a portable copy: unpack it and start \`magnetite.exe\`."
 fi
 echo
 echo "\`SHA256SUMS\` lists the checksums of all packages."

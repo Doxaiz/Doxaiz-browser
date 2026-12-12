@@ -296,12 +296,11 @@ there follows the same policy (`deny.toml`): no GPL or LGPL code.
   icons derived from Feather. Covered by the generated texts.
 - **Fonts**: none shipped. The UI uses system fonts (`-apple-system`,
   `system-ui`).
-- **App icon and logo** (`crates/app/resources/mac/magnetite.icns`,
-  `packaging/icons/`): made for Magnetite. As part of the repository the
-  files fall under the EUPL, so anyone may copy and change them. The EUPL
-  grants no right to use the name or the logo as a mark (Art. 5, "Legal
-  Protection"): a changed version needs its own name and logo. The README
-  says so under "Name and logo".
+- **App icon and logo** (`crates/app/resources/mac/doxaiz.icns`,
+  `packaging/icons/doxaiz.svg`): original Doxaiz artwork created for this fork.
+  It replaces the inherited Magnetite iron-ring icon; no Magnetite logo or
+  wordmark is used. The source and rendered assets are part of this EUPL-1.2
+  repository; the EUPL grants no trademark rights in the Doxaiz name or mark.
 - **`InfoPlist.strings`**, `devtools_menu.js`, `media_hook.js`: our own code.
 
 ## Ad blocker's scriptlets
