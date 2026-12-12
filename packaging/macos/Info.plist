@@ -12,7 +12,7 @@
 	<key>CFBundleExecutable</key>
 	<string>magnetite</string>
 	<key>CFBundleIconFile</key>
-	<string>magnetite.icns</string>
+	<string>doxaiz.icns</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleInfoDictionaryVersion</key>
