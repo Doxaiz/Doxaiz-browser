@@ -10,7 +10,7 @@ import { record } from "./recorder";
 import { Back, Close, Forward, Maximize, Minus, Reload, SidebarIcon, SplitIcon } from "./Icons";
 import { PinnedExtensions, SLOT } from "./PinnedExtensions";
 import { windowBackground } from "./backgrounds";
-import { IS_LINUX, IS_MAC, accentCss, applyAppearance, dockedSide, findTab, hostOf, keyLabel, lookOf, onRecord, send, subscribe, type SidebarNode, type TabItem, type UiState } from "./bridge";
+import { IS_LINUX, IS_MAC, accentCss, applyAppearance, dockedSide, findTab, hostOf, keyLabel, lookOf, onRecord, send, splitIds, subscribe, type SidebarNode, type TabItem, type UiState } from "./bridge";
 import { rich, t } from "./i18n";
 import { keysHint } from "./settings/shortcutKeys";
 import { dragging, dropTab, endDrag, indexAfterTaking, movedIds, startDrag } from "./dnd";
@@ -55,6 +55,9 @@ export function TopBar() {
   const flattenTabs = (nodes: SidebarNode[]): TabItem[] => nodes.flatMap((node) => node.kind === "tab" ? [node] : flattenTabs(node.children));
   const pinnedTabs = space ? flattenTabs(space.pinned) : [];
   const todayTabs = space?.today ?? [];
+  // Split rows have group-aware drag handling in the sidebar; don't reorder one
+  // of their cells as though it were an independent tab from this strip.
+  const splitTabIds = new Set(state.splits.flatMap((split) => splitIds(split)));
   const tabs = [...pinnedTabs, ...todayTabs];
   // Extensions that would squeeze the address wait behind the button at the
   // end of the icons. Lengths on the page grow with the text size: the one
@@ -81,19 +84,19 @@ export function TopBar() {
               data-section-start={index === pinnedTabs.length && pinnedTabs.length > 0 && todayTabs.length > 0 || undefined}
               data-drop-before={dropTarget?.id === tab.id && dropTarget.side === "left" || undefined}
               data-drop-after={dropTarget?.id === tab.id && dropTarget.side === "right" || undefined}
-              draggable={index >= pinnedTabs.length}
-              onDragStart={(e) => index >= pinnedTabs.length && startDrag(e, { kind: "tab", id: tab.id })}
+              draggable={index >= pinnedTabs.length && !splitTabIds.has(tab.id)}
+              onDragStart={(e) => index >= pinnedTabs.length && !splitTabIds.has(tab.id) && startDrag(e, { kind: "tab", id: tab.id })}
               onDragEnd={() => { endDrag(); setDropTarget(null); }}
               onDragOver={(e) => {
                 const d = dragging();
-                if (index < pinnedTabs.length || d?.kind !== "tab" || d.id === tab.id) return;
+                if (index < pinnedTabs.length || splitTabIds.has(tab.id) || d?.kind !== "tab" || d.id === tab.id) return;
                 e.preventDefault();
                 const rect = e.currentTarget.getBoundingClientRect();
                 setDropTarget({ id: tab.id, side: e.clientX < rect.left + rect.width / 2 ? "left" : "right" });
               }}
               onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setDropTarget(null)}
               onDrop={(e) => {
-                if (index < pinnedTabs.length) return;
+                if (index < pinnedTabs.length || splitTabIds.has(tab.id)) return;
                 e.preventDefault();
                 const d = dragging();
                 if (d?.kind === "tab" && d.id !== tab.id) {
