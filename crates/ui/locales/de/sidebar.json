@@ -1,7 +1,9 @@
 {
   "tabs_on_top": {
     "label": "Tabs oben",
-    "close": "Tab „{title}“ schließen"
+    "close": "Tab „{title}“ schließen",
+    "scroll_left": "Tabs nach links scrollen",
+    "scroll_right": "Tabs nach rechts scrollen"
   },
   "header": {
     "keep_open": "Seitenleiste offen lassen",

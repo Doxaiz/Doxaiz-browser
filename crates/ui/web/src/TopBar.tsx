@@ -3,7 +3,7 @@
 // first row; navigation, address and extensions occupy the second. Window
 // buttons sit beside the tabs outside macOS. Empty space drags the window; a
 // double-click there maximizes it.
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AddressRow } from "./AddressRow";
 import { Favicon } from "./Favicon";
 import { record } from "./recorder";
@@ -33,11 +33,40 @@ export function TopBar() {
   // The window's width in points: how many pinned extensions fit depends on it.
   const [width, setWidth] = useState(window.innerWidth);
   const [dropTarget, setDropTarget] = useState<{ id: string; side: "left" | "right" } | null>(null);
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const [tabScroll, setTabScroll] = useState({ left: false, right: false });
+  const updateTabScroll = useCallback(() => {
+    const list = tabListRef.current;
+    if (!list) return;
+    const next = { left: list.scrollLeft > 1, right: list.scrollLeft + list.clientWidth < list.scrollWidth - 1 };
+    setTabScroll((current) => current.left === next.left && current.right === next.right ? current : next);
+  }, []);
   useEffect(() => {
     const measure = () => setWidth(window.innerWidth);
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, []);
+  useLayoutEffect(() => {
+    const list = tabListRef.current;
+    if (!list) return;
+    const observer = new ResizeObserver(updateTabScroll);
+    observer.observe(list);
+    for (const tab of Array.from(list.children)) observer.observe(tab);
+    updateTabScroll();
+    return () => observer.disconnect();
+  }, [updateTabScroll, width]);
+  useLayoutEffect(() => updateTabScroll());
+  useLayoutEffect(() => {
+    const list = tabListRef.current;
+    const active = list?.querySelector<HTMLElement>(".topbar-tab[data-active]");
+    if (!list || !active) return;
+    const listRect = list.getBoundingClientRect();
+    const tabRect = active.getBoundingClientRect();
+    const left = tabRect.left - listRect.left + list.scrollLeft;
+    const right = left + tabRect.width;
+    const target = left < list.scrollLeft ? left : right > list.scrollLeft + list.clientWidth ? right - list.clientWidth : null;
+    if (target !== null) list.scrollTo({ left: target, behavior: "smooth" });
+  }, [state?.active_tab, width, tabScroll.left, tabScroll.right]);
   const appearance = state?.settings.appearance;
   useLayoutEffect(() => {
     if (appearance) applyAppearance(appearance);
@@ -64,6 +93,10 @@ export function TopBar() {
   // this render's state asks for, which `applyAppearance` sets after it.
   const zoom = state.settings.appearance.text_scale / 100;
   const room = Math.max(0, Math.floor((width / zoom - RESERVED - ADDRESS_MIN) / SLOT));
+  const scrollTabs = (direction: -1 | 1) => {
+    const list = tabListRef.current;
+    if (list) list.scrollBy({ left: direction * Math.max(144, list.clientWidth * 0.72), behavior: "smooth" });
+  };
   return (
     <div
       className="topbar titlebar-drag"
@@ -74,7 +107,12 @@ export function TopBar() {
     >
       {/* Yandex-style order: tabs above the navigation and address row. */}
       <div className="topbar-tabs titlebar-drag" style={{ paddingLeft: IS_MAC ? 86 : 8, paddingRight: IS_MAC ? 0 : 8 }} role="toolbar" aria-label={t("sidebar.tabs_on_top.label")}>
-        <div className="topbar-tab-list">
+        {tabScroll.left && (
+          <button className="topbar-tab-scroll no-drag" aria-label={t("sidebar.tabs_on_top.scroll_left")} title={t("sidebar.tabs_on_top.scroll_left")} onClick={() => scrollTabs(-1)}>
+            <Back width={14} height={14} />
+          </button>
+        )}
+        <div ref={tabListRef} className="topbar-tab-list" onScroll={updateTabScroll}>
           {tabs.map((tab, index) => (
             <div
               key={tab.id}
@@ -118,6 +156,11 @@ export function TopBar() {
             </div>
           ))}
         </div>
+        {tabScroll.right && (
+          <button className="topbar-tab-scroll no-drag" aria-label={t("sidebar.tabs_on_top.scroll_right")} title={t("sidebar.tabs_on_top.scroll_right")} onClick={() => scrollTabs(1)}>
+            <Forward width={14} height={14} />
+          </button>
+        )}
         <button className="topbar-tab-new no-drag" title={t("common.new_tab")} aria-label={t("common.new_tab")} onClick={() => send({ cmd: "open_palette", mode: "new" })}>+</button>
         {!IS_MAC && (
           <div className="topbar-window-buttons no-drag">

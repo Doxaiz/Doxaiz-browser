@@ -321,6 +321,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .topbar-tabs { display: flex; align-items: center; gap: 6px; height: 42px; min-height: 42px; padding-top: 3px; overflow: hidden; border-bottom: 1px solid var(--line); background: linear-gradient(105deg, color-mix(in srgb, var(--space) 9%, var(--bg)), var(--bg) 72%); }
 .topbar-tab-list { display: flex; align-items: center; gap: 3px; min-width: 0; flex: 1; height: 100%; overflow-x: auto; scrollbar-width: none; }
 .topbar-tab-list::-webkit-scrollbar { display: none; }
+.topbar-tab-scroll { display: grid; place-items: center; flex: 0 0 24px; width: 24px; height: 24px; border-radius: 7px; color: var(--muted); }
+.topbar-tab-scroll:hover { color: var(--fg); background: rgb(var(--ink) / 0.09); }
 .topbar-tab { position: relative; display: flex; flex: 1 1 150px; align-items: center; min-width: 88px; max-width: 220px; height: 34px; border: 1px solid transparent; border-bottom: 0; border-radius: 10px 10px 5px 5px; color: var(--secondary); background: transparent; transition: background-color 120ms, color 120ms; }
 /* A quiet separator distinguishes persistent pinned pages from this session's
    tabs without adding a second row of group controls. */
