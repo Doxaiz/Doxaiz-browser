@@ -8,9 +8,10 @@
 
 A release is a `v*` tag. The upstream workflow description below is retained
 as reference only; it is not configured for this Doxaiz checkout. For private
-Windows review builds, `.github/workflows/internal-test-release.yml` can stage
-a collaborator-only draft after CI passes for the exact commit. It never
-publishes the draft; manual Windows 10 x64 and public-release gates still apply.
+Windows review builds, manually dispatch `.github/workflows/ci.yml` on the
+active Arena branch with `confirm_private_draft=true`. After the same run's
+CI jobs pass, it stages a collaborator-only draft and never publishes it;
+manual Windows 10 x64 and public-release gates still apply.
 
 ## Versions
 
