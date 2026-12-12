@@ -173,7 +173,6 @@ jobs:
             --title "$title" \
             --notes-file "$notes" \
             --draft
-          release="repos/$GITHUB_REPOSITORY/releases/tags/$tag"
-          draft="$(gh api "$release" --jq .draft)"
-          assets="$(gh api "$release" --jq '.assets | length')"
-          [[ $draft == true && $assets == 3 ]] || { echo "Draft release or asset verification failed." >&2; exit 1; }
+          verified="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,assets \
+            --jq 'if .isDraft and (.assets | length) == 3 then "true" else "false" end')"
+          [[ $verified == true ]] || { echo "Draft release or asset verification failed." >&2; exit 1; }
