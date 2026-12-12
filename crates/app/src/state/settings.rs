@@ -471,6 +471,7 @@ pub struct Appearance {
     /// The docked sidebar shows only icons (`docked_width`). Counts only
     /// with the top bar (`slim`), which holds what needs the width: the
     /// window's buttons, navigation and the address.
+    #[serde(default = "slim_sidebar_off_for_old_settings")]
     pub slim_sidebar: bool,
     /// How big the slim sidebar's icons are; it is as wide as they need.
     pub slim_icons: SlimIcons,
@@ -528,6 +529,11 @@ impl Default for SpaceLook {
 
 /// Settings written before the top bar existed keep their previous layout.
 fn top_bar_off_for_old_settings() -> bool {
+    false
+}
+
+/// Old settings had no slim-sidebar preference and keep the expanded layout.
+fn slim_sidebar_off_for_old_settings() -> bool {
     false
 }
 
