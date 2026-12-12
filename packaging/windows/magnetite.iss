@@ -65,8 +65,9 @@ CloseApplications=yes
 RestartApplications=no
 
 [Languages]
+; Russian is the primary UI language; Windows selects English on English systems.
+Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
-Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked

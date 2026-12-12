@@ -1226,7 +1226,7 @@ impl Default for Settings {
             downloads: magnetite_engine::DownloadPrefs::default(),
             page_zoom: 100,
             languages: magnetite_engine::LanguagePrefs::default(),
-            language: None,
+            language: Some("ru".into()),
             device_order: magnetite_engine::DeviceOrder::default(),
             smart_allowed: None,
             adblock: AdblockSettings::default(),
@@ -1486,6 +1486,7 @@ mod tests {
             settings.search_template,
             "https://yandex.ru/search/?text=%s"
         );
+        assert_eq!(settings.language.as_deref(), Some("ru"));
         assert!(!settings.check_updates);
         assert!(!settings.sync.enabled);
         assert_eq!(settings.sync.server_url, "");

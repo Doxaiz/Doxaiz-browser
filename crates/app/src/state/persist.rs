@@ -365,7 +365,11 @@ impl AppState {
         struct SavedSettings {
             language: Option<String>,
         }
-        let text = std::fs::read(data_dir.join("state.json")).ok()?;
+        let text = match std::fs::read(data_dir.join("state.json")) {
+            Ok(text) => text,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Some("ru".into()),
+            Err(_) => return None,
+        };
         serde_json::from_slice::<Saved>(&text)
             .ok()?
             .settings
@@ -581,6 +585,28 @@ mod tests {
     use crate::state::testing::{state, tab};
     use crate::state::windows::SavedWindow;
     use magnetite_engine::WindowPlacement;
+
+    #[test]
+    fn a_new_install_starts_in_russian_but_keeps_saved_language_choices() {
+        let dir = crate::files::test_dir("saved-language");
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(AppState::saved_language(&dir).as_deref(), Some("ru"));
+
+        std::fs::write(
+            dir.join("state.json"),
+            r#"{"settings":{"language":"en"}}"#,
+        )
+        .unwrap();
+        assert_eq!(AppState::saved_language(&dir).as_deref(), Some("en"));
+
+        std::fs::write(
+            dir.join("state.json"),
+            r#"{"settings":{"language":null}}"#,
+        )
+        .unwrap();
+        assert_eq!(AppState::saved_language(&dir), None);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn saved_internal_page_urls_migrate_to_the_doxaiz_scheme() {
