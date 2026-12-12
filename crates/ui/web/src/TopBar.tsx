@@ -112,7 +112,17 @@ export function TopBar() {
             <Back width={14} height={14} />
           </button>
         )}
-        <div ref={tabListRef} className="topbar-tab-list" onScroll={updateTabScroll}>
+        <div
+          ref={tabListRef}
+          className="topbar-tab-list"
+          onScroll={updateTabScroll}
+          onWheel={(e) => {
+            const list = tabListRef.current;
+            if (!list || list.scrollWidth <= list.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+            e.preventDefault();
+            list.scrollBy({ left: e.deltaY, behavior: "auto" });
+          }}
+        >
           {tabs.map((tab, index) => (
             <div
               key={tab.id}
