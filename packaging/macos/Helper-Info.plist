@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Info.plist of each "magnetite Helper (…).app" in Contents/Frameworks.
+<!-- Info.plist of each "Doxaiz Helper (…).app" in Contents/Frameworks.
      scripts/build.sh fills in @NAME@, @BUNDLE_ID@ and @VERSION@. CEF finds the
      helpers by these names, so they keep the lowercase executable name. -->
 <plist version="1.0">

@@ -1,7 +1,7 @@
 # Architecture overview
 
 ```
-┌──────────────────────────── Magnetite.app ────────────────────────────┐
+┌──────────────────────────── Doxaiz.app ────────────────────────────┐
 │ frame window (CEF Views, Alloy style, frameless)                          │
 │ ┌──────────────┐ ┌──────────────────────────────────────────────────────┐ │
 │ │ sidebar view │ │ content panel (empty; only defines the rectangle)    │ │
@@ -67,7 +67,7 @@ profile (cookies, cache, extensions, history) lives in `<data-dir>/cef`.
 
 ```
 scripts/bundle.sh                       # builds UI + binaries + .app
-target/bundle/Magnetite.app/Contents/MacOS/magnetite \
+target/bundle/Doxaiz.app/Contents/MacOS/magnetite \
   --mock-keychain --data-dir /tmp/magnetite-dev [--ui-url http://localhost:5173]
 ```
 

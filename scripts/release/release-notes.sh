@@ -5,7 +5,7 @@
 #
 #   scripts/release/release-notes.sh <version> <folder> >> notes.md
 #
-# <folder> holds the release's packages (Magnetite-<version>-macos-<arch>.dmg,
+# <folder> holds the release's packages (Doxaiz-<version>-macos-<arch>.dmg,
 # magnetite-<version>-linux-<arch>.rpm, Doxaiz-<version>-windows-<arch>-setup.exe ...). A system without a package gets
 # no row. What changed in the release is not written here: the release
 # workflow puts GitHub's list of pull requests above this section, and a
@@ -33,8 +33,8 @@ row() {
 }
 
 mac="$(
-  row "macOS 13 or newer, Apple silicon" "Magnetite-$version-macos-aarch64" dmg "disk image" zip zip
-  row "macOS 13 or newer, Intel" "Magnetite-$version-macos-x86_64" dmg "disk image" zip zip
+  row "macOS 13 or newer, Apple silicon" "Doxaiz-$version-macos-aarch64" dmg "disk image" zip zip
+  row "macOS 13 or newer, Intel" "Doxaiz-$version-macos-x86_64" dmg "disk image" zip zip
 )"
 linux="$(
   row "Linux x86_64" "magnetite-$version-linux-x86_64" rpm rpm deb deb AppImage AppImage tar.gz tarball
@@ -67,10 +67,10 @@ if [[ -n $linux ]]; then printf '%s\n' "$linux"; fi
 if [[ -n $windows ]]; then printf '%s\n' "$windows"; fi
 echo
 if [[ -n $mac ]]; then
-  echo "**macOS:** open the disk image and drag Magnetite to Applications, or unpack the zip and move \`Magnetite.app\` there. Signed and notarized by Apple. With Homebrew: \`brew install --cask ${repo%%/*}/magnetite/magnetite\`."
+  echo "**macOS:** open the disk image and drag Doxaiz to Applications, or unpack the zip and move \`Doxaiz.app\` there. Signed and notarized when Apple release credentials are configured."
 fi
 if [[ -n $linux ]]; then
-  echo "**Linux:** the rpm (Fedora, RHEL) and the deb (Debian, Ubuntu) update with your system's updates. The AppImage and the tarball are for other systems. The AppImage is one file: make it executable and start it (it needs user namespaces for Chromium's sandbox); it updates itself when it is in a folder you may write to. Homebrew installs the AppImage with an entry in your app launcher: \`brew install --cask ${repo%%/*}/magnetite/magnetite\`. The tarball: unpack it and follow its \`README.md\` for the sandbox setup."
+  echo "**Linux:** the rpm (Fedora, RHEL) and the deb (Debian, Ubuntu) update with your system's updates. The AppImage and the tarball are for other systems. The AppImage is one file: make it executable and start it (it needs user namespaces for Chromium's sandbox); its built-in updater is inactive until Doxaiz has a signed update channel. Homebrew installs the AppImage with an entry in your app launcher: \`brew install --cask ${repo%%/*}/doxaiz/doxaiz\`. The tarball: unpack it and follow its \`README.md\` for the sandbox setup."
 fi
 if [[ -n $windows ]]; then
   echo "**Windows:** install Doxaiz for this user or all users. Automatic updates are not configured in this build. The installer is not signed yet, so Windows may show a security warning. The zip is a portable copy: unpack it and start \`magnetite.exe\`."

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Browser process (Magnetite.app), signed with the hardened runtime.
+<!-- Browser process (Doxaiz.app), signed with the hardened runtime.
      Pages can ask for the camera, microphone and location; under the hardened
      runtime macOS denies them without these. -->
 <plist version="1.0">

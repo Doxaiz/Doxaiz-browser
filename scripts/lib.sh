@@ -4,11 +4,11 @@
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# macOS bundle id of Magnetite.app (project domain magnetitebrowser.org); the
+# macOS bundle identifier used for Doxaiz preferences, keychain and helpers; the
 # helpers get "<id>.helper…". Never change it after a release: keychain
 # access, macOS preferences and Homebrew's zap list depend on it.
 # shellcheck disable=SC2034 # read by the scripts that source this file
-BUNDLE_ID="org.magnetitebrowser.magnetite"
+BUNDLE_ID="org.doxaiz.browser"
 
 log() { printf '==> %s\n' "$*" >&2; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
@@ -105,7 +105,7 @@ retry() {
   done
 }
 
-# Make the macOS disk image $2 of the app $1 (Magnetite.app): the app and a
+# Make the macOS disk image $2 of the app $1 (Doxaiz.app): the app and a
 # link to /Applications to drag it onto, shown as packaging/macos/dmg.DS_Store
 # says (tools/dmg-layout.py). A Developer ID in MACOS_SIGN_IDENTITY signs the
 # image: Gatekeeper checks the image itself, apart from the app in it.
@@ -115,12 +115,12 @@ make_dmg() {
   rm -rf "$stage" "$dmg"
   mkdir -p "$stage"
   # ditto keeps symbolic links and signatures intact.
-  ditto "$app" "$stage/Magnetite.app"
+  ditto "$app" "$stage/Doxaiz.app"
   ln -s /Applications "$stage/Applications"
   cp "$ROOT/packaging/macos/dmg.DS_Store" "$stage/.DS_Store"
   # LZMA (macOS 10.15 and newer): a quarter smaller than the zip. hdiutil
   # fails now and then with "Resource busy" on CI runners.
-  retry 3 hdiutil create -quiet -volname Magnetite -srcfolder "$stage" -fs HFS+ -format ULMO -ov "$dmg"
+  retry 3 hdiutil create -quiet -volname Doxaiz -srcfolder "$stage" -fs HFS+ -format ULMO -ov "$dmg"
   rm -rf "$stage"
   if [[ $identity != - ]]; then codesign --force --sign "$identity" --timestamp "$dmg"; fi
 }

@@ -28,7 +28,7 @@ Follow `docs/development/building.md` for your system, then:
 
 ```sh
 scripts/build.sh              # build and package into dist/
-scripts/bundle.sh             # macOS: dev app in target/bundle/Magnetite.app
+scripts/bundle.sh             # macOS: dev app in target/bundle/Doxaiz.app
 ```
 
 ## Checks

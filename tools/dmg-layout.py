@@ -4,7 +4,7 @@
     python3 -m venv /tmp/dmg-venv && /tmp/dmg-venv/bin/pip install ds_store
     /tmp/dmg-venv/bin/python tools/dmg-layout.py
 
-The disk image (`make_dmg` in scripts/lib.sh) holds Magnetite.app and a link
+The disk image (`make_dmg` in scripts/lib.sh) holds Doxaiz.app and a link
 to /Applications. Finder reads the window's size, the icon size and where the
 two icons sit from a `.DS_Store` file in the image. That file is made here,
 once, and kept in the repository, so a release needs neither Finder nor this
@@ -21,7 +21,7 @@ OUT = Path(__file__).resolve().parent.parent / "packaging" / "macos" / "dmg.DS_S
 WINDOW = "{{200, 120}, {640, 400}}"
 ICON_SIZE = 128.0
 # Centres of the two icons: the app on the left, Applications on the right.
-ICONS = {"Magnetite.app": (170, 180), "Applications": (470, 180)}
+ICONS = {"Doxaiz.app": (170, 180), "Applications": (470, 180)}
 
 # A bare window: no sidebar, toolbar or bars around the two icons.
 window = {

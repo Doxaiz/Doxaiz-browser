@@ -1,6 +1,6 @@
 // The InfoPlist.strings of one translation for the macOS app
 // (scripts/build.sh puts it into <language>.lproj): the texts macOS shows
-// for Magnetite, such as the reasons in its permission prompts, from
+// for Doxaiz, such as the reasons in its permission prompts, from
 // crates/ui/locales/<language>/macos.json. English is packaging/macos/Info.plist
 // itself; a text a translation leaves out stays English.
 //
@@ -27,6 +27,6 @@ try {
   if (e.code !== "ENOENT") throw e;
 }
 const quoted = (s) => `"${s.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
-const lines = ['CFBundleName = "Magnetite";', 'CFBundleDisplayName = "Magnetite";'];
+const lines = ['CFBundleName = "Doxaiz";', 'CFBundleDisplayName = "Doxaiz";'];
 for (const [name, key] of Object.entries(KEYS)) if (texts[name]) lines.push(`${key} = ${quoted(texts[name])};`);
 process.stdout.write(lines.join("\n") + "\n");

@@ -1025,13 +1025,13 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// What `unpack` meets in an installed Magnetite: every unpacked file
+    /// What `unpack` meets in an installed Doxaiz: every unpacked file
     /// marked as downloaded, links and read-only files included.
     #[cfg(target_os = "macos")]
     #[test]
     fn an_unpacked_update_carries_no_quarantine_mark() {
         let dir = crate::files::test_dir("update-quarantine");
-        let app = dir.join("src/Magnetite.app");
+        let app = dir.join("src/Doxaiz.app");
         std::fs::create_dir_all(&app).unwrap();
         std::fs::write(app.join("magnetite"), b"binary").unwrap();
         std::os::unix::fs::symlink("magnetite", app.join("link")).unwrap();
@@ -1049,13 +1049,13 @@ mod tests {
         .unwrap();
         // ditto hands the zip's mark on to every file it unpacks, which
         // leaves them as a ditto started by the app does.
-        let mark = "0081;00000000;Magnetite;";
+        let mark = "0081;00000000;Doxaiz;";
         run("/usr/bin/xattr", &["-w", QUARANTINE, mark], &[&zip]).unwrap();
 
         let unpacked = dir.join("new");
         unpack(&zip, &unpacked).unwrap();
 
-        let unpacked_app = unpacked.join("Magnetite.app");
+        let unpacked_app = unpacked.join("Doxaiz.app");
         let binary = unpacked_app.join("magnetite");
         assert_eq!(std::fs::read(&binary).unwrap(), b"binary");
         for path in [

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Notarize a Developer ID signed Magnetite.app and staple the ticket, then
+# Notarize a Developer ID signed Doxaiz.app and staple the ticket, then
 # rebuild its zip and its disk image with the stapled app, and notarize and
 # staple the disk image as well: Gatekeeper checks the image and the app in
 # it apart, also without a network. The checksums change, so run this before
 # make-manifest.sh.
 #
-#   scripts/release/notarize-macos.sh <Magnetite.app> <zip> <dmg>
+#   scripts/release/notarize-macos.sh <Doxaiz.app> <zip> <dmg>
 #
 # MACOS_SIGN_IDENTITY must name the Developer ID the app was signed with: the
 # disk image is signed with it.

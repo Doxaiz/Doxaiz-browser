@@ -361,7 +361,7 @@ Source files for packaging:
 | `CREDITS.html` | `$CEF_PATH/CREDITS.html` of the CEF distribution for **that platform and architecture** (`download-cef` moves it there) |
 | `COPYRIGHT-library.html` | `$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html` of the toolchain that built the binary (part of the `rustc` component, also in the `rust` Docker image) |
 
-**macOS app** (`Magnetite.app`, DMG or zip):
+**macOS app** (`Doxaiz.app`, DMG or zip):
 
 - [ ] `Contents/Resources/LICENSE`
 - [ ] `Contents/Resources/THIRD_PARTY_NOTICES.md`

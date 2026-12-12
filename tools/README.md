@@ -41,7 +41,7 @@ and a throw-away `--data-dir`.
   `wait`, `click x,y`, `rclick`, `dblclick`, `key cmd+t`, `type text`,
   `shot file.png`, `list` steps (window-relative DIP coordinates), then quits
   it. Example:
-  `magnetite-drive target/bundle/Magnetite.app/Contents/MacOS/magnetite "wait 5; key cmd+t; type example.com; key enter; wait 3; shot /tmp/a.png" --mock-keychain --data-dir /tmp/magnetite-test`
+  `magnetite-drive target/bundle/Doxaiz.app/Contents/MacOS/magnetite "wait 5; key cmd+t; type example.com; key enter; wait 3; shot /tmp/a.png" --mock-keychain --data-dir /tmp/magnetite-test`
 - `launchmeasure <binary> <shot.png> <settle_s> [args]`: time to first window,
   process count and RSS, one screenshot. `LM_REGION=1` captures the screen
   region of the largest window (includes child windows), `LM_LIST=1` prints

@@ -1,6 +1,6 @@
 # Building and testing
 
-How to build Magnetite from source, run it, and run the checks CI runs.
+How to build Doxaiz from source, run it, and run the checks CI runs.
 
 One script builds the sidebar UI and the Rust binaries and packages them for
 the system you are on, into `dist/`:
@@ -44,8 +44,8 @@ Xcode command line tools, then:
 
 ```sh
 brew install cmake ninja
-scripts/bundle.sh             # dev build -> target/bundle/Magnetite.app
-open target/bundle/Magnetite.app --args --mock-keychain
+scripts/bundle.sh             # dev build -> target/bundle/Doxaiz.app
+open target/bundle/Doxaiz.app --args --mock-keychain
 ```
 
 `scripts/bundle.sh [--release]` is `scripts/build.sh` without the zip and

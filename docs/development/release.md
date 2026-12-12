@@ -143,14 +143,14 @@ app) with the hardened runtime and a timestamp
 
 | File | Signs | Allows |
 |---|---|---|
-| `app.entitlements` | `Magnetite.app` | camera, microphone, location (pages ask through Chromium); with a provisioning profile also what passkeys need ("Passkeys" below) |
-| `helper-renderer.entitlements` | `magnetite Helper (Renderer)` | JIT for V8 |
-| `helper-gpu.entitlements` | `magnetite Helper (GPU)` | JIT for SwiftShader (software WebGL) |
-| `helper.entitlements` | `magnetite Helper` | libraries signed by others: the Widevine module for protected video, which Chromium loads in this helper |
+| `app.entitlements` | `Doxaiz.app` | camera, microphone, location (pages ask through Chromium); with a provisioning profile also what passkeys need ("Passkeys" below) |
+| `helper-renderer.entitlements` | `Doxaiz Helper (Renderer)` | JIT for V8 |
+| `helper-gpu.entitlements` | `Doxaiz Helper (GPU)` | JIT for SwiftShader (software WebGL) |
+| `helper.entitlements` | `Doxaiz Helper` | libraries signed by others: the Widevine module for protected video, which Chromium loads in this helper |
 
-`magnetite Helper (Plugin)` and `magnetite Helper (Alerts)` get the hardened
+`Doxaiz Helper (Plugin)` and `Doxaiz Helper (Alerts)` get the hardened
 runtime without exceptions (Chromium 156 no longer starts anything in the
-plugin helper; CEF's bundle layout still lists it). The bundle id is `org.magnetitebrowser.magnetite`
+plugin helper; CEF's bundle layout still lists it). The bundle id is `org.doxaiz.browser`
 (`BUNDLE_ID` in `scripts/lib.sh`); the helpers add `.helper`, `.helper.gpu`
 and so on. Never change it after a release: the keychain entry for cookie
 encryption, macOS preferences and Homebrew's zap list depend on it.
@@ -164,7 +164,7 @@ extension and from security keys only.
 | What | Why | Where |
 |---|---|---|
 | A CEF built with `webauthn-keychain-group.patch` | Chromium's Touch ID authenticator keeps its credentials in a keychain access group and runs only in an app entitled to it. Chromium names the group after its own team and bundle identifier; with the patch it is the running app's application identifier with `.webauthn` | `magnetite-cef`, listed in `magnetite-patches.txt` |
-| Entitlements on `Magnetite.app`: the application identifier, the team, the keychain access group `<team>.org.magnetitebrowser.magnetite.webauthn` | what the authenticator checks | added by `scripts/build.sh` (`profile_entitlements`) when a profile is given |
+| Entitlements on `Doxaiz.app`: the application identifier, the team, the keychain access group `<team>.org.doxaiz.browser.webauthn` | what the authenticator checks | added by `scripts/build.sh` (`profile_entitlements`) when a profile is given |
 | A Developer ID provisioning profile in the app (`Contents/embedded.provisionprofile`) | macOS does not start an app that claims these entitlements without a profile that allows them | `MACOS_PROVISIONING_PROFILE`, in CI from `APPLE_PROVISIONING_PROFILE_BASE64` |
 
 Passkeys in iCloud Keychain need one more entitlement,
@@ -177,12 +177,12 @@ only when the profile has it, so Touch ID can ship before Apple answers.
 To set it up, in the Apple developer account:
 
 1. Certificates, Identifiers & Profiles > Identifiers: register an App ID
-   for `org.magnetitebrowser.magnetite` (explicit, macOS), if there is none.
+   for `org.doxaiz.browser` (explicit, macOS), if there is none.
 2. Ask Apple for the web browser public key credential entitlement for that
    App ID, and switch the capability on once it is granted.
 3. Profiles: create a "Developer ID" provisioning profile for the App ID
    and the Developer ID Application certificate, download it, and store
-   `base64 -i Magnetite.provisionprofile | pbcopy` as
+   `base64 -i Doxaiz.provisionprofile | pbcopy` as
    `APPLE_PROVISIONING_PROFILE_BASE64`. A profile expires (with its
    certificate at the latest): the app keeps starting, a new release needs a
    new profile. Make a new one after step 2 changed the App ID.
@@ -224,24 +224,24 @@ checked with a signed build yet:
 
 ## Homebrew
 
-Magnetite is installed through Homebrew from a tap of our own,
-`magnetite-browser/homebrew-magnetite`, on macOS and Linux with the same
+Doxaiz will be installed through Homebrew from its own tap,
+`Doxaiz/homebrew-doxaiz`, on macOS and Linux with the same
 command:
 
 ```sh
-brew install --cask magnetite-browser/magnetite/magnetite
+brew install --cask Doxaiz/doxaiz/doxaiz
 ```
 
-On macOS the cask installs `Magnetite.app` from the zip. On Linux
+On macOS the cask installs `Doxaiz.app` from the zip. On Linux
 (Homebrew 7.0.15 or later) it installs the AppImage as
-`~/Applications/Magnetite.AppImage` and writes a launcher entry from the
+`~/Applications/Doxaiz.AppImage` and writes a launcher entry from the
 image's `magnetite.desktop` and icon to `~/.local/share/applications`. The
-AppImage's name carries no version, so Magnetite's own update replaces
-that file in place (`update::appimage` in `crates/app/src/update.rs`).
+AppImage's name carries no version, so the updater can replace that file in
+place once Doxaiz has a configured update channel.
 
 ### Once
 
-1. Make the repository `homebrew-magnetite` public. It holds a README, the
+1. Make the repository `homebrew-doxaiz` public. It holds a README, the
    licence, the folder `Casks/` and the workflow "Update cask".
 2. In its settings under Actions → General, allow workflows to write
    ("Read and write permissions"): the workflow commits the cask. If `main`
@@ -249,32 +249,31 @@ that file in place (`update::appimage` in `crates/app/src/update.rs`).
 
 ### For every release
 
-The release workflow renders `magnetite.rb` from
-`packaging/homebrew/magnetite.rb.template` with the checksums of the two
+The release workflow renders `doxaiz.rb` from
+`packaging/homebrew/doxaiz.rb.template` with the checksums of the two
 macOS zips and the two Linux AppImages and adds it to the draft. After **publishing** the release:
 
-1. In `homebrew-magnetite`: Actions → Update cask → Run workflow. Leave the
+1. In `homebrew-doxaiz`: Actions → Update cask → Run workflow. Leave the
    version empty for the latest release.
-2. The workflow downloads the release's `magnetite.rb` and `SHA256SUMS`,
+2. The workflow downloads the release's `doxaiz.rb` and `SHA256SUMS`,
    checks that the cask names this version and these checksums, then runs
    `brew style` and `brew audit` and installs the cask on a Mac and on
    Linux (x86_64). On the Mac it asks Gatekeeper (`spctl`) whether it
    would open the app; on Linux it checks the AppImage and the launcher
-   entry. It uninstalls it on both and commits `Casks/magnetite.rb`.
+   entry. It uninstalls it on both and commits `Casks/doxaiz.rb`.
 
 It refuses drafts and pre-releases, and a release that is not notarized
 fails at the Gatekeeper step: Homebrew quarantines what it downloads, and
-its `--no-quarantine` way around that is deprecated. The cask says
-`auto_updates true`: the app updates itself, so `brew upgrade` leaves it
-alone.
+its `--no-quarantine` way around that is deprecated. The cask declares
+`auto_updates false` until Doxaiz has its own signed update channel.
 
-To do it by hand instead: download `magnetite.rb` from the release to
-`Casks/magnetite.rb` in a checkout of the tap, run `brew style` on it,
-commit ("magnetite 0.2.0") and push.
+To do it by hand instead: download `doxaiz.rb` from the release to
+`Casks/doxaiz.rb` in a checkout of the tap, run `brew style` on it,
+commit ("doxaiz 0.2.0") and push.
 
 ### Homebrew's own list
 
-`brew install --cask magnetite` without the tap's name needs the cask in
+`brew install --cask doxaiz` without the tap's name needs the cask in
 Homebrew's repository `Homebrew/homebrew-cask`. Homebrew decides that, by
 its rules (<https://docs.brew.sh/Acceptable-Casks>,
 <https://docs.brew.sh/Package-Acceptance-Policy>). When this was written
@@ -287,25 +286,25 @@ they asked for:
 - An app Gatekeeper accepts: signed and notarized.
 - A version Homebrew can look up by itself (`livecheck`; the cask has it).
 
-A proposal from a user of Magnetite who is not one of us falls under the
+A proposal from a user of Doxaiz who is not one of us falls under the
 lower numbers. To propose it:
 
 1. Read both pages again and look through the closed pull requests of
    `Homebrew/homebrew-cask` for an earlier refusal.
 2. Fork `Homebrew/homebrew-cask`, tap the fork and make a branch
    (<https://docs.brew.sh/How-To-Open-a-Homebrew-Pull-Request>).
-3. Copy the tap's `Casks/magnetite.rb` to `Casks/m/magnetite.rb` there and
+3. Copy the tap's `Casks/doxaiz.rb` to `Casks/m/doxaiz.rb` there and
    remove the comment lines at its top.
 4. Check it as Homebrew will:
 
    ```sh
-   HOMEBREW_NO_INSTALL_FROM_API=1 brew install --cask magnetite
-   brew uninstall --cask magnetite
-   brew audit --new --cask magnetite
-   brew style --fix --cask magnetite
+   HOMEBREW_NO_INSTALL_FROM_API=1 brew install --cask doxaiz
+   brew uninstall --cask doxaiz
+   brew audit --new --cask doxaiz
+   brew style --fix --cask doxaiz
    ```
 
-5. Commit as `magnetite 0.2.0 (new cask)`, open the pull request, fill in
+5. Commit as `doxaiz 0.2.0 (new cask)`, open the pull request, fill in
    its template, and say that the proposal comes from the project itself
    and whether an AI tool helped.
 
@@ -320,7 +319,7 @@ tap stays for those who installed from it.
 
    ```sh
    git switch main && git pull
-   git tag -s v0.2.0 -m "Magnetite 0.2.0"    # -s signs the tag; -a if you have no key
+   git tag -s v0.2.0 -m "Doxaiz 0.2.0"    # -s signs the tag; -a if you have no key
    git push origin v0.2.0
    ```
 
@@ -331,7 +330,7 @@ tap stays for those who installed from it.
 - The draft has four packages (zip and tarball), the two macOS disk images,
   an rpm, a deb with its signature (`.deb.asc`) and an AppImage for each
   Linux CPU,
-  `latest.json`, `latest.json.sig`, `magnetite.rb`, `SHA256SUMS` and
+  `latest.json`, `latest.json.sig`, `doxaiz.rb`, `SHA256SUMS` and
   `linux-repository.tar`.
 - The signature checks out with the app's key:
 
@@ -343,7 +342,7 @@ tap stays for those who installed from it.
 - Every URL in `latest.json` points at this release, and every package is
   listed.
 - macOS (Apple silicon and Intel): download the zip in a browser so it gets
-  quarantined, unzip, open. `spctl -a -vv Magnetite.app` says "Notarized
+  quarantined, unzip, open. `spctl -a -vv Doxaiz.app` says "Notarized
   Developer ID". `Contents/Resources` holds `LICENSE`,
   `THIRD_PARTY_NOTICES.md` and `CREDITS.html`.
 - The disk image, downloaded the same way, opens with the app on the left

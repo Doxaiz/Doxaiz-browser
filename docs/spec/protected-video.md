@@ -157,7 +157,7 @@ What a system page does not have, because it hooks into Chromium:
 ## Data
 
 On macOS the engine keeps a profile's data in its own place,
-`~/Library/WebKit/org.magnetitebrowser.magnetite/WebsiteDataStore/<id>`,
+`~/Library/WebKit/org.doxaiz.browser/WebsiteDataStore/<id>`,
 not in Magnetite's data folder. On Windows it is in the data folder:
 `<data-dir>/system-engine`, one WebView2 folder with a WebView2 profile per
 Magnetite profile (`EBWebView/WV2Profile_<name>`). Which store belongs to

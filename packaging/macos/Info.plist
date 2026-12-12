@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Magnetite.app/Contents/Info.plist. scripts/build.sh fills in @BUNDLE_ID@ and @VERSION@. -->
+<!-- Doxaiz.app/Contents/Info.plist. scripts/build.sh fills in @BUNDLE_ID@ and @VERSION@. -->
 <plist version="1.0">
 <dict>
 	<key>CFBundleName</key>
-	<string>Magnetite</string>
+	<string>Doxaiz</string>
 	<key>CFBundleDisplayName</key>
-	<string>Magnetite</string>
+	<string>Doxaiz</string>
 	<key>CFBundleIdentifier</key>
 	<string>@BUNDLE_ID@</string>
 	<key>CFBundleExecutable</key>
@@ -20,7 +20,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>© the Magnetite contributors</string>
+	<string>© the Doxaiz contributors</string>
 	<key>CFBundleShortVersionString</key>
 	<string>@VERSION@</string>
 	<key>CFBundleVersion</key>
@@ -50,8 +50,8 @@
 	<!-- Asked when an import reads another browser's data folder: without a
 	     reason, macOS 27 refuses such reads without asking (docs/spec/import.md). -->
 	<key>NSAppDataUsageDescription</key>
-	<string>Magnetite reads another browser's tabs and bookmarks when you import them. Nothing leaves this computer.</string>
-	<!-- Lets macOS offer Magnetite as the default browser (links from other apps). -->
+	<string>Doxaiz reads another browser's tabs and bookmarks when you import them. Nothing leaves this computer.</string>
+	<!-- Lets macOS offer Doxaiz as the default browser (links from other apps). -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

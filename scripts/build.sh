@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Build Magnetite and package it for this computer's OS into dist/.
+# Build Doxaiz and package it for this computer's OS into dist/.
 #
 #   scripts/build.sh [--release] [--skip-ui] [--no-archive] [--out DIR]
 #
-#   macOS    dist/Magnetite.app        + Magnetite-<version>-macos-<arch>.zip and .dmg
+#   macOS    dist/Doxaiz.app        + Doxaiz-<version>-macos-<arch>.zip and .dmg
 #   Linux    dist/magnetite-<version>/ + magnetite-<version>-linux-<arch>.tar.gz
 #   Windows  dist/magnetite-<version>/ + magnetite-<version>-windows-<arch>.zip
 #            + Doxaiz-<version>-windows-<arch>-setup.exe (with Inno Setup 6)
@@ -144,7 +144,7 @@ sign_macos() {
     # Not cp: a read-only profile would be a read-only file in the bundle
     # (see the chmod in package_macos).
     install -m 644 "$MACOS_PROVISIONING_PROFILE" "$app/Contents/embedded.provisionprofile"
-    app_ent="$(mktemp -t magnetite-entitlements)"
+    app_ent="$(mktemp -t doxaiz-entitlements)"
     passkey_entitlements "$MACOS_PROVISIONING_PROFILE" "$app_ent"
   fi
   codesign "${flags[@]}" --entitlements "$app_ent" "$app"
@@ -152,11 +152,11 @@ sign_macos() {
 }
 
 package_macos() {
-  local app="$out/Magnetite.app" fw="$cef/Chromium Embedded Framework.framework"
+  local app="$out/Doxaiz.app" fw="$cef/Chromium Embedded Framework.framework"
   [[ -d $fw ]] || die "no CEF framework in $cef"
   rm -rf "$app"
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$app/Contents/Frameworks"
-  fill "$ROOT/packaging/macos/Info.plist" Magnetite "$BUNDLE_ID" >"$app/Contents/Info.plist"
+  fill "$ROOT/packaging/macos/Info.plist" Doxaiz "$BUNDLE_ID" >"$app/Contents/Info.plist"
   cp "$bin/magnetite" "$app/Contents/MacOS/magnetite"
   local entry
   for entry in "$ROOT"/crates/app/resources/mac/*; do
@@ -167,7 +167,7 @@ package_macos() {
   cp -R "$ui_dist" "$app/Contents/Resources/ui"
   cp -R "$scriptlets" "$app/Contents/Resources/scriptlets"
   copy_licences "$app/Contents/Resources"
-  # A folder for each translation of Magnetite's texts (English is
+  # A folder for each translation of Doxaiz's texts (English is
   # English.lproj): with it macOS shows its own parts of the app, such as
   # open and save panels and permission prompts, in that language too.
   local locale
@@ -184,7 +184,7 @@ package_macos() {
   # CEF starts its subprocesses from these helper apps, found by name.
   local variant name suffix helper
   for variant in "" " (GPU)" " (Renderer)" " (Plugin)" " (Alerts)"; do
-    name="magnetite Helper$variant"
+    name="Doxaiz Helper$variant"
     suffix="$(printf '%s' "$variant" | tr -d ' ()' | tr '[:upper:]' '[:lower:]')"
     helper="$app/Contents/Frameworks/$name.app"
     mkdir -p "$helper/Contents/MacOS"
@@ -203,13 +203,13 @@ package_macos() {
   "$app/Contents/MacOS/magnetite" --help >/dev/null
   echo "$app"
   if ((archive)); then
-    local zip="$out/Magnetite-$version-macos-$arch.zip"
+    local zip="$out/Doxaiz-$version-macos-$arch.zip"
     rm -f "$zip"
     # ditto keeps symbolic links and signatures intact; plain zip does not.
     ditto -c -k --keepParent "$app" "$zip"
     echo "$zip"
     # The download for people: the zip is what the updater and Homebrew take.
-    local dmg="$out/Magnetite-$version-macos-$arch.dmg"
+    local dmg="$out/Doxaiz-$version-macos-$arch.dmg"
     make_dmg "$app" "$dmg"
     echo "$dmg"
   fi
