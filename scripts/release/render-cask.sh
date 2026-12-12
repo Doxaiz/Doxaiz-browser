@@ -5,7 +5,7 @@
 #   scripts/release/render-cask.sh <version> <folder> > doxaiz.rb
 #
 # <folder> holds Doxaiz-<version>-macos-{aarch64,x86_64}.zip and
-# magnetite-<version>-linux-{aarch64,x86_64}.AppImage. The output goes to
+# Doxaiz-<version>-linux-{aarch64,x86_64}.AppImage. The output goes to
 # Casks/doxaiz.rb in the tap (docs/development/release.md).
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
@@ -14,8 +14,8 @@ version="${1:?usage: render-cask.sh <version> <folder>}"
 dir="${2:?usage: render-cask.sh <version> <folder>}"
 macos_arm="$dir/Doxaiz-$version-macos-aarch64.zip"
 macos_intel="$dir/Doxaiz-$version-macos-x86_64.zip"
-linux_arm="$dir/magnetite-$version-linux-aarch64.AppImage"
-linux_intel="$dir/magnetite-$version-linux-x86_64.AppImage"
+linux_arm="$dir/Doxaiz-$version-linux-aarch64.AppImage"
+linux_intel="$dir/Doxaiz-$version-linux-x86_64.AppImage"
 for package in "$macos_arm" "$macos_intel" "$linux_arm" "$linux_intel"; do
   [[ -f $package ]] || die "need $package"
 done

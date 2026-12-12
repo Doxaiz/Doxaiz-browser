@@ -1,9 +1,13 @@
 # Releases
 
-A release is a `v*` tag. `.github/workflows/release.yml` builds the packages
-for every system, writes and signs the update manifest and the index of the
-Linux package repository, renders the Homebrew cask and creates a **draft** GitHub release. A maintainer checks the draft and
-publishes it by hand. Publishing is what makes installed apps update.
+> **Doxaiz release hold:** this is inherited upstream release documentation,
+> not an approved Doxaiz release procedure. The workflows it describes are
+> not present in this checkout. Do not publish binaries until the branding,
+> legal/licence, codec-risk and Windows 10 x64 installer checks in
+> `docs/upstream/adoption-decision.md` are complete.
+
+A release is a `v*` tag. The upstream workflow description below is retained
+as reference only; it is not configured for this Doxaiz checkout.
 
 ## Versions
 
@@ -80,50 +84,18 @@ Files in the release: `latest.json` (the manifest, format in
 `scripts/release/make-manifest.sh`) and `latest.json.sig` (base64 of the raw
 64-byte Ed25519 signature over the exact bytes of `latest.json`, one line).
 
-## The Linux package repository
+## Linux RPM/DEB repository (suspended)
 
-The rpm and deb packages update from Magnetite's dnf and apt repository at
-`https://packages.magnetitebrowser.org` (why and how:
-`docs/adr/0011-linux-packages.md`). The release workflow builds the
-repository's index, signs it and adds it to the draft as
-`linux-repository.tar`. Publishing a release (not a pre-release) runs the
-"Linux repository" workflow, which checks that index against the release's
-packages and puts both on GitHub Pages, with the release's `latest.json`
-and `latest.json.sig` at the root ("Check now" of a packaged Magnetite
-reads them there; the run checks their signature and version first). That
-run needs no approval: the key was used in the release run, which had one.
+The procedures below describe the inherited Magnetite package repository
+and are historical reference only. RPM/DEB packaging is paused for Doxaiz:
+the inherited package names, install paths, command, repository URL and key
+can collide with or update an existing Magnetite installation. The local
+packager fails closed; do not provision the Magnetite domain/key or publish
+these packages. See `docs/adr/0011-linux-packages.md` for the conditions to
+reconsider this work. Current Linux artifact names are Doxaiz; AppImage
+self-update is inactive until a Doxaiz update key and feed are configured.
 
-Once:
-
-1. **Key.** On a trusted computer, in a throwaway `GNUPGHOME`. RSA rather
-   than Ed25519, so older rpm releases (RHEL 8) can check it. It does not
-   expire: a new key reaches installed systems only through a package.
-
-   ```sh
-   export GNUPGHOME="$(mktemp -d)"
-   gpg --batch --passphrase '' --quick-gen-key "Magnetite packages <support@magnetitebrowser.org>" rsa4096 sign never
-   gpg --armor --export >packaging/linux/repo-key.asc       # commit this
-   gpg --armor --export-secret-keys | gh secret set MAGNETITE_REPO_KEY --env release
-   ```
-
-   Keep an offline copy of the private key (a password manager), then
-   delete `$GNUPGHOME`. Releases fail until `repo-key.asc` is committed and
-   the secret is set: packages are never published unsigned.
-2. **GitHub Pages.** Settings > Pages > Source "GitHub Actions"; custom
-   domain `packages.magnetitebrowser.org`, "Enforce HTTPS". Under
-   Settings > Environments > `github-pages`, add the tag rule `v*`: the
-   workflow deploys from release tags.
-3. **DNS.** A `CNAME` record from `packages.magnetitebrowser.org` to
-   `magnetite-browser.github.io`.
-4. **Immutable releases.** Settings > General > Releases > "Enable release
-   immutability": a published release's files can then no longer be
-   replaced. The repository workflow also checks each package's signature
-   before it lists the package, so a replaced file would stop it.
-
-To publish a release's packages again (a failed run, a new host), run
-"Linux repository" by hand with "Use workflow from" set to its tag (0.0.9 or
-later: older releases carry no index). Moving
-the repository to Stackforge's servers is planned in ADR-0011.
+Do not follow the legacy key or domain setup steps: Doxaiz does not own or control the Magnetite package repository.
 
 ## macOS signing and notarization
 
@@ -235,7 +207,7 @@ brew install --cask Doxaiz/doxaiz/doxaiz
 On macOS the cask installs `Doxaiz.app` from the zip. On Linux
 (Homebrew 7.0.15 or later) it installs the AppImage as
 `~/Applications/Doxaiz.AppImage` and writes a launcher entry from the
-image's `magnetite.desktop` and icon to `~/.local/share/applications`. The
+image's `doxaiz.desktop` and icon to `~/.local/share/applications`. The
 AppImage's name carries no version, so the updater can replace that file in
 place once Doxaiz has a configured update channel.
 
@@ -327,11 +299,10 @@ tap stays for those who installed from it.
 
 ## Before publishing the draft
 
-- The draft has four packages (zip and tarball), the two macOS disk images,
-  an rpm, a deb with its signature (`.deb.asc`) and an AppImage for each
-  Linux CPU,
-  `latest.json`, `latest.json.sig`, `doxaiz.rb`, `SHA256SUMS` and
-  `linux-repository.tar`.
+- This inherited checklist is not currently executable as a Doxaiz release
+  process. If a reviewed release workflow is added later, verify the Doxaiz-
+  named archives/AppImages and signatures it actually produces; RPM/DEB and
+  `linux-repository.tar` are out of scope while ADR-0011 is suspended.
 - The signature checks out with the app's key:
 
   ```sh
@@ -349,16 +320,10 @@ tap stays for those who installed from it.
   and Applications on the right; the app starts after dragging it over.
   `spctl -a -vv -t open --context context:primary-signature <dmg>` says
   "Notarized Developer ID".
-- Linux: unpack, set up the sandbox as its `README.md` says, start it, open a
-  page. Install the rpm (Fedora) and the deb (Ubuntu) and start
-  `magnetite`; `rpm -K` on the rpm says "signatures OK" once the key is
-  imported. Make the AppImage executable, start it, open a page. After
-  publishing, the previous version's AppImage offers "Restart to update",
-  and its file is then this version.
-- After publishing: the "Linux repository" run is green, and a computer with
-  the previous package gets this version from `sudo dnf upgrade` or
-  `sudo apt update && sudo apt upgrade`. The running Magnetite then offers
-  "Restart to update".
+- Linux: the tarball and AppImage may be smoke-tested only as private
+  development artifacts after their prerequisites are met. RPM/DEB packages
+  and the Linux repository are suspended; do not build or publish them.
+  AppImage self-update is not configured and must not be claimed as working.
 - Windows: run the installer (`Magnetite-<version>-windows-x86_64-setup.exe`),
   start Magnetite from the Start menu, open a page. Neither the installer
   nor `magnetite.exe` is signed yet, so SmartScreen warns about the

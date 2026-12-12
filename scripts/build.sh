@@ -4,8 +4,8 @@
 #   scripts/build.sh [--release] [--skip-ui] [--no-archive] [--out DIR]
 #
 #   macOS    dist/Doxaiz.app        + Doxaiz-<version>-macos-<arch>.zip and .dmg
-#   Linux    dist/magnetite-<version>/ + magnetite-<version>-linux-<arch>.tar.gz
-#   Windows  dist/magnetite-<version>/ + magnetite-<version>-windows-<arch>.zip
+#   Linux    dist/Doxaiz-<version>/ + Doxaiz-<version>-linux-<arch>.tar.gz
+#   Windows  dist/Doxaiz-<version>/ + Doxaiz-<version>-windows-<arch>.zip
 #            + Doxaiz-<version>-windows-<arch>-setup.exe (with Inno Setup 6)
 #
 # Needs Rust (rust-toolchain.toml), cmake, Ninja, git, Node 22 and pnpm 10. The
@@ -242,8 +242,9 @@ make_installer() {
 # Linux and Windows: one folder with the binaries, CEF's runtime next to them,
 # ui/ and the licences.
 package_folder() {
-  local product=magnetite
-  if [[ $os == windows ]]; then product=Doxaiz; fi
+  # The staged folder/archive is product-facing; the executable inside may
+  # retain upstream's technical name where CEF still requires it.
+  local product=Doxaiz
   local stage="$out/$product-$version" exe="" f
   if [[ $os == windows ]]; then exe=.exe; fi
   rm -rf "$stage"
@@ -263,6 +264,11 @@ package_folder() {
     cp "$bin/magnetite_windows.dll" "$stage/magnetite.dll"
   else
     cp "$bin/magnetite" "$bin/magnetite-helper" "$stage/"
+    if [[ $os == linux ]]; then
+      # Keep CEF/upstream's executable name available, but give users and the
+      # desktop entry a Doxaiz command that cannot shadow Magnetite's command.
+      ln -s magnetite "$stage/doxaiz"
+    fi
   fi
   # CEF's runtime files. Its headers, wrapper sources, CMake files, import
   # libraries and archive.json are build inputs only. magnetite-patches.txt
@@ -279,7 +285,7 @@ package_folder() {
   copy_licences "$stage"
 
   if [[ $os == linux ]]; then
-    cp "$ROOT/packaging/linux/README.md" "$ROOT/packaging/linux/magnetite.desktop" "$ROOT/packaging/linux/doxaiz.png" "$stage/"
+    cp "$ROOT/packaging/linux/README.md" "$ROOT/packaging/linux/doxaiz.desktop" "$ROOT/packaging/linux/doxaiz.png" "$stage/"
     # CEF ships libcef.so with debug info (2.5 GB, over GitHub's 2 GiB asset
     # limit); stripped it is about 280 MB.
     log "stripping"

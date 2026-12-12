@@ -1,6 +1,24 @@
 # ADR-0011: Linux packages update from Magnetite's own package repository
 
-- Status: accepted (2026-11-13)
+- Status: suspended for Doxaiz (2026-12-09; the original Magnetite decision below is retained as historical design context)
+
+## Doxaiz safety decision
+
+Do not build or publish RPM/DEB packages from the inherited packaging files.
+They still use Magnetite's package name, install paths, executable command,
+repository URL, signing key and repository configuration. A Doxaiz package
+built from them could replace or update an existing Magnetite installation,
+which is not an acceptable migration. `scripts/linux-packages.sh` therefore
+fails closed.
+
+Reconsider RPM/DEB packaging only after Doxaiz has separate package and
+install identities, a reviewed migration strategy, its own repository host
+and signing key, and tests proving installation/upgrade/uninstall do not
+replace or remove a Magnetite installation or its profile. The only planned
+Linux artifact formats for local/private testing are the Doxaiz-named archive
+and AppImage. This is not approval for public distribution; the project-wide
+release gates still apply. The AppImage updater remains unavailable without
+Doxaiz's signed update channel.
 
 ## Context
 

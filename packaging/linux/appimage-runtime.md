@@ -1,8 +1,9 @@
 # The AppImage runtime
 
-This AppImage starts with AppImage's runtime, a small program that mounts
-the rest of the file and starts Magnetite from it. It is not part of
-Magnetite and is distributed unchanged, as built by the AppImage project:
+This Doxaiz AppImage starts with AppImage's runtime, a small program that
+mounts the rest of the file and starts the browser. The runtime is not part
+of Doxaiz or its Magnetite-derived browser code; it is distributed unchanged,
+as built by the AppImage project:
 
 - Binary: <https://github.com/AppImage/type2-runtime/releases/tag/20251108>
 - Source and build scripts, including the libraries below and the patch to

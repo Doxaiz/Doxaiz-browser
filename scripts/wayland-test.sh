@@ -5,7 +5,7 @@
 #
 #   scripts/wayland-test.sh <stage folder> [--steps FILE] [--out DIR] [-- <magnetite options>]
 #
-# <stage folder> is dist/magnetite-<version>/ of a development build made in
+# <stage folder> is dist/Doxaiz-<version>/ of a development build made in
 # the container (scripts/linux-container.sh build --no-archive): the smoke
 # test needs the DevTools port, which release builds ignore.
 #
@@ -17,9 +17,9 @@
 #                  at the end) and windows.txt (how many windows are
 #                  xdg_shell, how many xwayland)
 #
-# Magnetite runs through XWayland unless told otherwise; `--
+# Doxaiz runs through XWayland unless told otherwise; `--
 # --ozone-platform=wayland` runs it as a Wayland client (ADR-0012).
-# The exit code is the smoke test's or the steps', and 1 if Magnetite died.
+# The exit code is the smoke test's or the steps', and 1 if Doxaiz died.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 

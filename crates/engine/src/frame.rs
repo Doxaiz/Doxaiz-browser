@@ -1554,7 +1554,7 @@ wrap_window_delegate! {
 
 /// Name our windows `doxaiz` for the desktop: the Wayland app ID and the
 /// X11 window class, so docks and task bars match them to
-/// `magnetite.desktop` (its `StartupWMClass`) and show the Doxaiz icon. Without
+/// `doxaiz.desktop` (its `StartupWMClass`) and show the Doxaiz icon. Without
 /// them CEF leaves Chromium's defaults. For `linux_window_properties`.
 pub(crate) fn set_linux_window_properties(
     properties: Option<&mut LinuxWindowProperties>,

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Package a staged Linux build (the dist/magnetite-<version>/ folder of
+# Package a staged Linux build (the dist/Doxaiz-<version>/ folder of
 # scripts/build.sh) as an AppImage for this computer's CPU:
 #
 #   scripts/linux-appimage.sh <stage folder> [--out DIR]
 #
-#   dist/magnetite-<version>-linux-<arch>.AppImage
+#   dist/Doxaiz-<version>-linux-<arch>.AppImage
 #
 # One file to download, make executable and start. It holds what the tarball
 # holds and no system libraries (docs/legal/license-compatibility.md), so it
@@ -45,7 +45,7 @@ mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 
 arch="$(host_arch)"
-name="magnetite-$(workspace_version)-linux-$arch"
+name="Doxaiz-$(workspace_version)-linux-$arch"
 sha_var="RUNTIME_SHA256_$arch"
 
 work="$(mktemp -d)"
@@ -64,7 +64,7 @@ cp -a "$stage" "$appdir"
 # only setuid root, which a mounted image never is.
 rm -f "$appdir/README.md" "$appdir/chrome-sandbox"
 cp "$ROOT/packaging/linux/appimage-runtime.md" "$appdir/APPIMAGE_RUNTIME.md"
-ln -s magnetite "$appdir/AppRun"
+ln -s doxaiz "$appdir/AppRun"
 ln -s doxaiz.png "$appdir/.DirIcon"
 
 log "AppImage"

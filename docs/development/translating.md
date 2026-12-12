@@ -37,7 +37,7 @@ is `"keep_active"` in the group `"tab_menu"` of `sidebar.json`.
    the language does not use. The UI's typecheck and build run the same
    check.
 5. Linux: add `GenericName[<tag>]` and `Comment[<tag>]` to
-   `packaging/linux/magnetite.desktop`.
+   `packaging/linux/doxaiz.desktop`.
 
 That is all. Magnetite finds the folder: Settings → General → Language lists
 it, named in itself; "Same as the system" picks it for systems in that

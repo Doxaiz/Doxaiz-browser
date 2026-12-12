@@ -84,14 +84,19 @@ sudo dnf install cmake ninja-build patchelf nss atk at-spi2-atk cups-libs \
 scripts/build.sh
 ```
 
-`scripts/linux-packages.sh dist/magnetite-<version>` turns the build into
-the rpm and deb packages a release ships (needs `rpm-build` and `dpkg` on
-Fedora, `rpm` on Debian/Ubuntu, and `packaging/linux/repo-key.asc`).
-`scripts/linux-appimage.sh dist/magnetite-<version>` makes the AppImage
-(needs `squashfs-tools`).
+The Linux build stages to `dist/Doxaiz-<version>/` and archives it as
+`Doxaiz-<version>-linux-<arch>.tar.gz`. The internal browser executable is
+still `magnetite`; a `doxaiz` launcher symlink and `doxaiz.desktop` provide
+Doxaiz's separate user-facing command/menu identity.
+
+`scripts/linux-packages.sh` intentionally fails closed: RPM/DEB packaging is
+suspended until package IDs, install paths, repository and signing are
+separated from Magnetite (ADR-0011). `scripts/linux-appimage.sh dist/Doxaiz-<version>`
+makes the AppImage (needs `squashfs-tools`); its self-updater is not
+configured for Doxaiz.
 
 Chromium's sandbox needs unprivileged user namespaces or a setuid
-`chrome-sandbox`; see `packaging/linux/README.md`, which ships in the package.
+`chrome-sandbox`; see `packaging/linux/README.md`, which ships in the archive.
 Never run with `--no-sandbox`.
 
 From macOS (or anywhere with Podman or Docker), build and test for Linux in a
@@ -110,7 +115,7 @@ a headless Wayland session:
 
 ```sh
 scripts/linux-container.sh build --no-archive
-scripts/wayland-test.sh dist/magnetite-<version>      # the smoke test
+scripts/wayland-test.sh dist/Doxaiz-<version>        # the smoke test
 scripts/wayland-test.sh --help                        # steps files, results
 ```
 
@@ -123,17 +128,17 @@ the script in Git Bash started from the "x64 Native Tools Command Prompt"
 `PATH`:
 
 ```sh
-scripts/build.sh              # dist/magnetite-<version>/, a zip and the installer
+scripts/build.sh              # dist/Doxaiz-<version>/, a zip and the installer
 ```
 
-Start `dist/magnetite-<version>/magnetite.exe`. That file is CEF's
+Start `dist/Doxaiz-<version>/magnetite.exe`. That file is CEF's
 `bootstrap.exe` under our name: it loads Magnetite from `magnetite.dll`
 (`crates/windows`) and makes the sandbox information Chromium needs on
 Windows. `cargo build` alone also makes a plain `target/debug/magnetite.exe`;
 it starts, but without that information its GPU process fails and pages are
 drawn without the graphics card.
 
-The installer (`Magnetite-<version>-windows-<arch>-setup.exe`) is made when
+The installer (`Doxaiz-<version>-windows-<arch>-setup.exe`) is made when
 [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed
 (`winget install JRSoftware.InnoSetup`), from `packaging/windows/magnetite.iss`.
 It asks whether to install for all users (the default: administrator rights,

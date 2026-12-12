@@ -25,14 +25,14 @@ cask "doxaiz" do
     ]
   end
   on_linux do
-    url "https://github.com/@REPO@/releases/download/v#{version}/magnetite-#{version}-linux-#{arch}.AppImage"
+    url "https://github.com/@REPO@/releases/download/v#{version}/Doxaiz-#{version}-linux-#{arch}.AppImage"
 
     # Goes to ~/Applications with a launcher entry from the image's
-    # magnetite.desktop. No version in the target name; the updater can
+    # doxaiz.desktop. No version in the target name; the updater can
     # replace the AppImage in place once Doxaiz has an update channel.
-    app_image "magnetite-#{version}-linux-#{arch}.AppImage", target: "Doxaiz.AppImage"
+    app_image "Doxaiz-#{version}-linux-#{arch}.AppImage", target: "Doxaiz.AppImage"
 
-    zap trash: "~/.local/share/magnetite"
+    zap trash: "~/.local/share/doxaiz"
   end
 
   name "Doxaiz"
