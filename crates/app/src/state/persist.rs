@@ -585,8 +585,14 @@ mod tests {
     #[test]
     fn saved_internal_page_urls_migrate_to_the_doxaiz_scheme() {
         for (saved, expected) in [
-            (r#"{"url":"forge://ui/welcome"}"#, r#"{"url":"doxaiz://ui/welcome"}"#),
-            (r#"{"url":"magnetite://ui/settings"}"#, r#"{"url":"doxaiz://ui/settings"}"#),
+            (
+                r#"{"url":"forge://ui/welcome"}"#,
+                r#"{"url":"doxaiz://ui/welcome"}"#,
+            ),
+            (
+                r#"{"url":"magnetite://ui/settings"}"#,
+                r#"{"url":"doxaiz://ui/settings"}"#,
+            ),
         ] {
             assert_eq!(internal_scheme_compat(saved), expected);
         }
