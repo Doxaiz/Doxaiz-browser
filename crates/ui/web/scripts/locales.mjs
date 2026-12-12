@@ -116,6 +116,10 @@ for (const tag of readdirSync(LOCALES, { withFileTypes: true }).filter((d) => d.
     }
   }
   report.push(`${tag}: ${total - missing.length} of ${total} texts translated`);
+  // Doxaiz ships Russian as its default UI language. Keep it genuinely
+  // complete: an upstream English string added without Russian must stop the
+  // build instead of quietly surfacing in English for Russian users.
+  if (tag === "ru" && missing.length) errors.push(`ru: ${missing.length} English texts have no Russian translation`);
   if (listMissing) for (const key of missing) report.push(`  ${key}`);
 }
 

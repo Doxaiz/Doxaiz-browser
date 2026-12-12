@@ -58,6 +58,9 @@ pub(super) struct Persisted {
     /// had. Missing before light colours existed: dark.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pages_dark: Option<bool>,
+    /// One-time migration to the requested horizontal tabs across the top.
+    #[serde(default)]
+    ui_layout_revision: u8,
 }
 
 /// Reads saved splits in the current shape (a list) and the earlier one
@@ -190,6 +193,10 @@ impl AppState {
             match (persisted, replacement) {
                 (Some(p), Some(sidebar)) => {
                     let space = sidebar.spaces[0].id.clone();
+                    let mut settings = p.settings.sanitised().with_current_defaults();
+                    if p.ui_layout_revision == 0 {
+                        settings.appearance.top_bar = true;
+                    }
                     (
                         sidebar,
                         space,
@@ -197,20 +204,26 @@ impl AppState {
                         p.archive,
                         HashMap::new(),
                         Vec::new(),
-                        p.settings.sanitised().with_current_defaults(),
+                        settings,
                         p.downloads,
                     )
                 }
-                (Some(p), None) => (
-                    p.sidebar,
-                    p.active_space,
-                    p.active_tab,
-                    p.archive,
-                    p.favicons,
-                    p.splits,
-                    p.settings.sanitised().with_current_defaults(),
-                    p.downloads,
-                ),
+                (Some(p), None) => {
+                    let mut settings = p.settings.sanitised().with_current_defaults();
+                    if p.ui_layout_revision == 0 {
+                        settings.appearance.top_bar = true;
+                    }
+                    (
+                        p.sidebar,
+                        p.active_space,
+                        p.active_tab,
+                        p.archive,
+                        p.favicons,
+                        p.splits,
+                        settings,
+                        p.downloads,
+                    )
+                },
                 // Nothing saved: a plain sidebar. Nothing is read from
                 // another browser unless the user asks for it (the welcome
                 // page, Settings, `--import-arc`).
@@ -452,6 +465,7 @@ impl AppState {
             synced_archive: self.synced_archive.clone(),
             windows,
             pages_dark: Some(self.pages_dark),
+            ui_layout_revision: 1,
         }
     }
 }
@@ -939,6 +953,24 @@ mod tests {
         // The first window, open but not current, and the one still waiting.
         assert_eq!(loaded.reopen, vec![open, waiting]);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn old_profiles_migrate_to_top_tabs_without_changing_language() {
+        let mut s = state();
+        s.settings.language = Some("en".into());
+        s.settings.appearance.top_bar = false;
+        let dir = s.data_dir().to_path_buf();
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut json: serde_json::Value =
+            serde_json::from_slice(&s.saved_form().bytes().unwrap()).unwrap();
+        json.as_object_mut().unwrap().remove("ui_layout_revision");
+        std::fs::write(dir.join("state.json"), serde_json::to_vec(&json).unwrap()).unwrap();
+
+        let loaded = AppState::load_or_default(&dir, ArcImport::Never);
+        assert!(loaded.settings.appearance.top_bar);
+        assert_eq!(loaded.settings.language.as_deref(), Some("en"));
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]

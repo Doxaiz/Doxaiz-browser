@@ -1,10 +1,11 @@
 // The top bar (doxaiz://ui/topbar): with Settings → Appearance → Top bar
-// on, it spans the window above the sidebar and the pages and takes over the
-// sidebar's top rows: the sidebar button, back, forward and reload, the
-// address, pinned extensions and, outside macOS, the window buttons.
-// Empty space drags the window; a double-click there maximizes it.
+// on, it spans the window above the sidebar and the pages. Tabs occupy the
+// first row; navigation, address and extensions occupy the second. Window
+// buttons sit beside the tabs outside macOS. Empty space drags the window; a
+// double-click there maximizes it.
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { AddressRow } from "./AddressRow";
+import { Favicon } from "./Favicon";
 import { record } from "./recorder";
 import { Back, Close, Forward, Maximize, Minus, Reload, SidebarIcon, SplitIcon } from "./Icons";
 import { PinnedExtensions, SLOT } from "./PinnedExtensions";
@@ -16,10 +17,9 @@ import { useSidebarShortcuts } from "./useSidebarShortcuts";
 
 /** The least the address keeps beside pinned extensions, in points. */
 const ADDRESS_MIN = 240;
-/** What the bar holds besides the address and the extensions: the room for
- * the traffic lights (or the left padding), four buttons, the two gaps, the
- * right padding and, outside macOS, the three window buttons. */
-const RESERVED = (IS_MAC ? 86 : 8) + 4 * SLOT + 2 * 8 + 8 + (IS_MAC ? 0 : 8 + 3 * SLOT);
+/** What the navigation row holds besides the address and extensions: the
+ * sidebar and navigation buttons, their gaps and the row's side padding. */
+const RESERVED = 8 + 4 * SLOT + 2 * 8 + 8;
 
 export function TopBar() {
   const [state, setState] = useState<UiState | null>(null);
@@ -65,51 +65,53 @@ export function TopBar() {
       // Chromium does not tell which part of the window a press went to (`page_keyboard.rs`).
       onPointerDownCapture={() => IS_LINUX && send({ cmd: "bar_pressed" })}
     >
-      <div className="topbar-controls">
-      <div className={`flex shrink-0 items-center gap-0.5 ${IS_MAC ? "pl-[86px]" : "pl-2"}`}>
-        <button className="ib no-drag" onClick={() => send({ cmd: "toggle_sidebar" })} title={`${state.sidebar_visible ? t("page.top_bar.hide_sidebar") : t("page.top_bar.show_sidebar")}${keysHint(state.keys, "toggle_sidebar")}`}><SidebarIcon /></button>
-        <button className="ib no-drag" disabled={!frontRt?.can_go_back} onClick={() => send({ cmd: "go_back" })} onAuxClick={(e) => e.button === 1 && send({ cmd: "open_history_tab", step: -1 })} title={t("page.top_bar.back", { keys: keyLabel("⌘[", "Alt+←") })}><Back /></button>
-        <button className="ib no-drag" disabled={!frontRt?.can_go_forward} onClick={() => send({ cmd: "go_forward" })} onAuxClick={(e) => e.button === 1 && send({ cmd: "open_history_tab", step: 1 })} title={t("page.top_bar.forward", { keys: keyLabel("⌘]", "Alt+→") })}><Forward /></button>
-        <button className="ib no-drag" disabled={!activeItem && !state.peek} onClick={() => send({ cmd: "reload" })} onAuxClick={(e) => e.button === 1 && send({ cmd: "open_history_tab", step: 0 })} title={t("page.top_bar.reload", { keys: keyLabel("⌘R") })}><Reload /></button>
-      </div>
-
-      {/* The address, or the peek's controls in the same place so nothing moves. */}
-      <div className="topbar-address">
-        {state.peek ? (
-          <div className="urlbar no-drag" data-peek>
-            <span className="min-w-0 flex-1 truncate">{rich("page.top_bar.peek", { muted: (s) => <span className="text-[var(--muted)]">{s}</span>, title: state.peek.title || hostOf(state.peek.url) })}</span>
-            <button className="h-6 shrink-0 rounded-md bg-ink/10 px-2 text-[12px] font-medium hover:bg-ink/15" title={t("page.top_bar.keep_title", { keys: keyLabel("⌘O") })} onClick={() => send({ cmd: "peek_to_tab" })}>{t("page.top_bar.keep")}</button>
-            <button className="ib sm shrink-0" title={t("page.top_bar.open_split")} aria-label={t("page.top_bar.open_split")} onClick={() => send({ cmd: "peek_to_split" })}><SplitIcon width={14} height={14} /></button>
-            <button className="ib sm shrink-0" title={t("page.top_bar.close_peek")} onClick={() => send({ cmd: "close_peek" })}><Close width={14} height={14} /></button>
-          </div>
-        ) : (
-          <AddressRow state={state} item={activeItem} rt={activeRt} onEdit={() => send({ cmd: "open_palette", mode: activeItem ? "navigate" : "new" })} openMenu={openMenu} popups />
-        )}
-      </div>
-
-      <div className="flex shrink-0 items-center gap-0.5 pr-2">
-        <PinnedExtensions state={state} openMenu={openMenu} room={room} />
-        {!IS_MAC && (
-          <div className="ml-2 flex items-center gap-0.5">
-            <button className="ib no-drag" onClick={() => send({ cmd: "window_minimize" })} title={t("page.top_bar.minimize")} aria-label={t("page.top_bar.minimize")}><Minus /></button>
-            <button className="ib no-drag" onClick={() => send({ cmd: "window_maximize" })} title={t("page.top_bar.maximize")} aria-label={t("page.top_bar.maximize")}><Maximize /></button>
-            <button className="ib no-drag window-close" onClick={() => send({ cmd: "window_close" })} title={t("common.close")} aria-label={t("common.close")}><Close /></button>
-          </div>
-        )}
-      </div>
-      </div>
-      <div className="topbar-tabs no-drag" role="toolbar" aria-label={t("sidebar.tabs_on_top.label")}>
+      {/* Yandex-style order: tabs above the navigation and address row. */}
+      <div className="topbar-tabs titlebar-drag" style={{ paddingLeft: IS_MAC ? 86 : 8, paddingRight: IS_MAC ? 0 : 8 }} role="toolbar" aria-label={t("sidebar.tabs_on_top.label")}>
         <div className="topbar-tab-list">
           {tabs.map((tab) => (
-            <div key={tab.id} className="topbar-tab" data-active={state.active_tab === tab.id || undefined}>
+            <div key={tab.id} className="topbar-tab no-drag" data-active={state.active_tab === tab.id || undefined}>
               <button className="topbar-tab-title" aria-pressed={state.active_tab === tab.id} title={tab.title || hostOf(tab.url)} onClick={() => send({ cmd: "activate_tab", id: tab.id })} onAuxClick={(e) => e.button === 1 && send({ cmd: "close_tab", id: tab.id })}>
+                <Favicon url={tab.url} src={state.runtime[tab.id]?.favicon} loading={state.runtime[tab.id]?.loading} />
                 <span className="topbar-tab-label">{tab.title || hostOf(tab.url)}</span>
               </button>
               <button className="topbar-tab-close" aria-label={t("sidebar.tabs_on_top.close", { title: tab.title || hostOf(tab.url) })} title={t("sidebar.tabs_on_top.close", { title: tab.title || hostOf(tab.url) })} onClick={() => send({ cmd: "close_tab", id: tab.id })}>×</button>
             </div>
           ))}
         </div>
-        <button className="topbar-tab-new" title={t("common.new_tab")} aria-label={t("common.new_tab")} onClick={() => send({ cmd: "open_palette", mode: "new" })}>+</button>
+        <button className="topbar-tab-new no-drag" title={t("common.new_tab")} aria-label={t("common.new_tab")} onClick={() => send({ cmd: "open_palette", mode: "new" })}>+</button>
+        {!IS_MAC && (
+          <div className="topbar-window-buttons no-drag">
+            <button className="ib no-drag" onClick={() => send({ cmd: "window_minimize" })} title={t("page.top_bar.minimize")} aria-label={t("page.top_bar.minimize")}><Minus /></button>
+            <button className="ib no-drag" onClick={() => send({ cmd: "window_maximize" })} title={t("page.top_bar.maximize")} aria-label={t("page.top_bar.maximize")}><Maximize /></button>
+            <button className="ib no-drag window-close" onClick={() => send({ cmd: "window_close" })} title={t("common.close")} aria-label={t("common.close")}><Close /></button>
+          </div>
+        )}
+      </div>
+      <div className="topbar-controls">
+        <div className="flex shrink-0 items-center gap-0.5 pl-2">
+          <button className="ib no-drag" onClick={() => send({ cmd: "toggle_sidebar" })} title={`${state.sidebar_visible ? t("page.top_bar.hide_sidebar") : t("page.top_bar.show_sidebar")}${keysHint(state.keys, "toggle_sidebar")}`}><SidebarIcon /></button>
+          <button className="ib no-drag" disabled={!frontRt?.can_go_back} onClick={() => send({ cmd: "go_back" })} onAuxClick={(e) => e.button === 1 && send({ cmd: "open_history_tab", step: -1 })} title={t("page.top_bar.back", { keys: keyLabel("⌘[", "Alt+←") })}><Back /></button>
+          <button className="ib no-drag" disabled={!frontRt?.can_go_forward} onClick={() => send({ cmd: "go_forward" })} onAuxClick={(e) => e.button === 1 && send({ cmd: "open_history_tab", step: 1 })} title={t("page.top_bar.forward", { keys: keyLabel("⌘]", "Alt+→") })}><Forward /></button>
+          <button className="ib no-drag" disabled={!activeItem && !state.peek} onClick={() => send({ cmd: "reload" })} onAuxClick={(e) => e.button === 1 && send({ cmd: "open_history_tab", step: 0 })} title={t("page.top_bar.reload", { keys: keyLabel("⌘R") })}><Reload /></button>
+        </div>
+
+        {/* The address, or the peek's controls in the same place so nothing moves. */}
+        <div className="topbar-address">
+          {state.peek ? (
+            <div className="urlbar no-drag" data-peek>
+              <span className="min-w-0 flex-1 truncate">{rich("page.top_bar.peek", { muted: (s) => <span className="text-[var(--muted)]">{s}</span>, title: state.peek.title || hostOf(state.peek.url) })}</span>
+              <button className="h-6 shrink-0 rounded-md bg-ink/10 px-2 text-[12px] font-medium hover:bg-ink/15" title={t("page.top_bar.keep_title", { keys: keyLabel("⌘O") })} onClick={() => send({ cmd: "peek_to_tab" })}>{t("page.top_bar.keep")}</button>
+              <button className="ib sm shrink-0" title={t("page.top_bar.open_split")} aria-label={t("page.top_bar.open_split")} onClick={() => send({ cmd: "peek_to_split" })}><SplitIcon width={14} height={14} /></button>
+              <button className="ib sm shrink-0" title={t("page.top_bar.close_peek")} onClick={() => send({ cmd: "close_peek" })}><Close width={14} height={14} /></button>
+            </div>
+          ) : (
+            <AddressRow state={state} item={activeItem} rt={activeRt} onEdit={() => send({ cmd: "open_palette", mode: activeItem ? "navigate" : "new" })} openMenu={openMenu} popups />
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-0.5 pr-2">
+          <PinnedExtensions state={state} openMenu={openMenu} room={room} />
+        </div>
       </div>
     </div>
   );
