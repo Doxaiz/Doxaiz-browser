@@ -223,7 +223,7 @@ impl AppState {
                         settings,
                         p.downloads,
                     )
-                },
+                }
                 // Nothing saved: a plain sidebar. Nothing is read from
                 // another browser unless the user asks for it (the welcome
                 // page, Settings, `--import-arc`).
