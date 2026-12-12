@@ -9,7 +9,7 @@ import { record } from "./recorder";
 import { Back, Close, Forward, Maximize, Minus, Reload, SidebarIcon, SplitIcon } from "./Icons";
 import { PinnedExtensions, SLOT } from "./PinnedExtensions";
 import { windowBackground } from "./backgrounds";
-import { IS_LINUX, IS_MAC, accentCss, applyAppearance, dockedSide, findTab, hostOf, keyLabel, lookOf, onRecord, send, subscribe, type UiState } from "./bridge";
+import { IS_LINUX, IS_MAC, accentCss, applyAppearance, dockedSide, findTab, hostOf, keyLabel, lookOf, onRecord, send, subscribe, type SidebarNode, type TabItem, type UiState } from "./bridge";
 import { rich, t } from "./i18n";
 import { keysHint } from "./settings/shortcutKeys";
 import { useSidebarShortcuts } from "./useSidebarShortcuts";
@@ -50,6 +50,8 @@ export function TopBar() {
   const activeItem = state.active_tab ? findTab(state, state.active_tab) : null;
   // Focus rings take the active space's colour, as in the sidebar.
   const space = state.sidebar.spaces.find((s) => s.id === state.active_space);
+  const flattenTabs = (nodes: SidebarNode[]): TabItem[] => nodes.flatMap((node) => node.kind === "tab" ? [node] : flattenTabs(node.children));
+  const tabs = space ? [...flattenTabs(space.pinned), ...space.today.map((tab) => ({ ...tab, kind: "tab" as const }))] : [];
   // Extensions that would squeeze the address wait behind the button at the
   // end of the icons. Lengths on the page grow with the text size: the one
   // this render's state asks for, which `applyAppearance` sets after it.
@@ -63,6 +65,7 @@ export function TopBar() {
       // Chromium does not tell which part of the window a press went to (`page_keyboard.rs`).
       onPointerDownCapture={() => IS_LINUX && send({ cmd: "bar_pressed" })}
     >
+      <div className="topbar-controls">
       <div className={`flex shrink-0 items-center gap-0.5 ${IS_MAC ? "pl-[86px]" : "pl-2"}`}>
         <button className="ib no-drag" onClick={() => send({ cmd: "toggle_sidebar" })} title={`${state.sidebar_visible ? t("page.top_bar.hide_sidebar") : t("page.top_bar.show_sidebar")}${keysHint(state.keys, "toggle_sidebar")}`}><SidebarIcon /></button>
         <button className="ib no-drag" disabled={!frontRt?.can_go_back} onClick={() => send({ cmd: "go_back" })} onAuxClick={(e) => e.button === 1 && send({ cmd: "open_history_tab", step: -1 })} title={t("page.top_bar.back", { keys: keyLabel("⌘[", "Alt+←") })}><Back /></button>
@@ -93,6 +96,20 @@ export function TopBar() {
             <button className="ib no-drag window-close" onClick={() => send({ cmd: "window_close" })} title={t("common.close")} aria-label={t("common.close")}><Close /></button>
           </div>
         )}
+      </div>
+      </div>
+      <div className="topbar-tabs no-drag" role="toolbar" aria-label={t("sidebar.tabs_on_top.label")}>
+        <div className="topbar-tab-list">
+          {tabs.map((tab) => (
+            <div key={tab.id} className="topbar-tab" data-active={state.active_tab === tab.id || undefined}>
+              <button className="topbar-tab-title" aria-pressed={state.active_tab === tab.id} title={tab.title || hostOf(tab.url)} onClick={() => send({ cmd: "activate_tab", id: tab.id })} onAuxClick={(e) => e.button === 1 && send({ cmd: "close_tab", id: tab.id })}>
+                <span className="topbar-tab-label">{tab.title || hostOf(tab.url)}</span>
+              </button>
+              <button className="topbar-tab-close" aria-label={t("sidebar.tabs_on_top.close", { title: tab.title || hostOf(tab.url) })} title={t("sidebar.tabs_on_top.close", { title: tab.title || hostOf(tab.url) })} onClick={() => send({ cmd: "close_tab", id: tab.id })}>×</button>
+            </div>
+          ))}
+        </div>
+        <button className="topbar-tab-new" title={t("common.new_tab")} aria-label={t("common.new_tab")} onClick={() => send({ cmd: "open_palette", mode: "new" })}>+</button>
       </div>
     </div>
   );

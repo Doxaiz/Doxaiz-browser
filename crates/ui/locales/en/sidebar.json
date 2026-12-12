@@ -1,4 +1,8 @@
 {
+  "tabs_on_top": {
+    "label": "Tabs across the top",
+    "close": "Close tab “{title}”"
+  },
   "header": {
     "keep_open": "Keep the sidebar open",
     "hide": "Hide sidebar",

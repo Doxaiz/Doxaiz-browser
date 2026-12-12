@@ -1,0 +1,14 @@
+{
+  "names": {
+    "first_space": "Личное",
+    "private": "Приватное",
+    "new_space": "Новое пространство",
+    "new_folder": "Новая папка",
+    "new_profile": "Новый профиль",
+    "favorites": "Избранное"
+  },
+  "pages": {
+    "welcome": "Приветствие",
+    "downloads": "Загрузки"
+  }
+}

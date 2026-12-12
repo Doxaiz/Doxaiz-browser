@@ -3,11 +3,12 @@
 /* `bg-ink/10` and the like: the overlay colour of `--ink` (below). */
 @theme { --color-ink: rgb(var(--ink)); }
 
-/* Warm graphite base, brass default accent; warm paper in light mode.
-   Space accents only colour small markers and badges, never whole
-   surfaces. `--bg` must match the window's base colours (`chrome_rgb` in
-   crates/app/src/state.rs). Light or dark comes from `prefers-color-scheme`,
-   which follows Settings → Appearance → Color mode (`color_mode.rs`). */
+/* Neutral paper in light mode, graphite in dark mode. New profiles default
+   to light; the top tabs use a restrained red accent inspired by familiar
+   Russian browser interfaces, without using their marks or artwork. Space
+   accents remain small markers and badges. `--bg` matches the window base
+   (`chrome_rgb` in crates/app/src/state.rs); mode follows Settings →
+   Appearance → Color mode (`color_mode.rs`). */
 :root {
   color-scheme: dark;
   --bg: #1b1b1e;
@@ -316,10 +317,21 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .chip-dot[data-state="capture"] { background: #f05d5d; }
 /* The top bar (TopBar.tsx): one row the window's width; the address takes
    the middle. */
-.topbar { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 0 0 0; }
+.topbar { --doxaiz-red: #fc3f1d; display: flex; flex-direction: column; align-items: stretch; height: 100%; padding: 0; gap: 0; }
+.topbar-controls { display: flex; align-items: center; gap: 8px; height: 42px; min-height: 42px; }
 .topbar-address { flex: 1; min-width: 0; max-width: 1100px; margin: 0 auto; }
-.topbar-address .addr, .topbar-address .urlbar { height: 32px; }
+.topbar-address .addr, .topbar-address .urlbar { height: 32px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); }
 .topbar .window-close:hover:not(:disabled) { background: rgba(232, 17, 35, 0.9); color: #fff; }
+.topbar-tabs { display: flex; align-items: center; gap: 5px; height: 32px; min-height: 32px; padding: 0 8px 4px; overflow: hidden; border-top: 1px solid var(--line); background: rgb(var(--ink) / 0.025); }
+.topbar-tab-list { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: none; }
+.topbar-tab-list::-webkit-scrollbar { display: none; }
+.topbar-tab { display: flex; align-items: center; min-width: 88px; max-width: 190px; height: 25px; border-radius: 8px 8px 6px 6px; color: var(--muted); background: rgb(var(--ink) / 0.055); }
+.topbar-tab[data-active] { color: var(--fg); background: var(--bg); box-shadow: inset 0 2px 0 var(--doxaiz-red), 0 1px 2px rgb(0 0 0 / calc(0.08 * var(--shade))); }
+.topbar-tab-title { min-width: 0; flex: 1; height: 100%; padding: 0 7px 0 9px; text-align: left; font-size: 12px; }
+.topbar-tab-label { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.topbar-tab-close, .topbar-tab-new { display: grid; place-items: center; flex: 0 0 21px; width: 21px; height: 21px; margin-right: 2px; border-radius: 5px; color: var(--muted); font-size: 15px; line-height: 1; }
+.topbar-tab-close:hover, .topbar-tab-new:hover { color: var(--fg); background: rgb(var(--ink) / 0.12); }
+.topbar-tab-new { flex-basis: 25px; width: 25px; height: 25px; margin: 0; font-size: 19px; color: var(--doxaiz-red); }
 
 /* A top bar pop-up fills its window (TopBarPopup.tsx). */
 html[data-window] body { background: var(--surface); }

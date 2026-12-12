@@ -457,8 +457,9 @@ pub struct Appearance {
     pub density: Density,
     /// Width of the docked sidebar in points, 220 to 360.
     pub sidebar_width: u32,
-    /// Navigation, the address and the window buttons in a bar across the
-    /// top of the window, not at the top of the sidebar.
+    /// Navigation, the address, horizontal tabs and the window buttons in a
+    /// bar across the top of the window, not at the top of the sidebar.
+    #[serde(default = "top_bar_off_for_old_settings")]
     pub top_bar: bool,
     /// The side of the window the sidebar is docked on. The right counts
     /// only with the top bar (`docked_side`): without it the window's
@@ -525,23 +526,28 @@ impl Default for SpaceLook {
     }
 }
 
+/// Settings written before the top bar existed keep their previous layout.
+fn top_bar_off_for_old_settings() -> bool {
+    false
+}
+
 impl Default for Appearance {
     fn default() -> Self {
         Self {
             text_scale: 100,
             density: Density::Comfortable,
             sidebar_width: 264,
-            top_bar: false,
+            top_bar: true,
             sidebar_side: magnetite_engine::SidebarSide::Left,
             extension_bar: false,
-            slim_sidebar: false,
+            slim_sidebar: true,
             slim_icons: SlimIcons::Medium,
             space_switcher: SpaceSwitcher::Icons,
             page_frame: magnetite_engine::PageFrame::Always,
             notifications_corner: magnetite_engine::NotificationsCorner::TopRight,
             hover_delay: 0,
             hover_distance: 0,
-            color_mode: magnetite_engine::ColorMode::System,
+            color_mode: magnetite_engine::ColorMode::Light,
             looks: BTreeMap::new(),
         }
     }
@@ -1631,10 +1637,15 @@ mod tests {
         assert_eq!(bottom.new_tabs_at, TodayEnd::Bottom);
     }
 
-    /// Appearance saved before the top bar existed keeps its values and
-    /// leaves the top bar off; a top bar turned on stays on once saved.
+    /// Appearance saved before the top bar existed keeps the old layout;
+    /// new installations get the horizontal tab bar by default.
     #[test]
     fn appearance_saved_before_the_top_bar_loads_with_it_off() {
+        let fresh = Appearance::default();
+        assert!(fresh.top_bar);
+        assert!(fresh.slim_sidebar);
+        assert_eq!(fresh.color_mode, magnetite_engine::ColorMode::Light);
+
         let older: Appearance =
             serde_json::from_str(r#"{"text_scale":110,"density":"compact","sidebar_width":300}"#)
                 .unwrap();
@@ -1644,6 +1655,8 @@ mod tests {
                 text_scale: 110,
                 density: Density::Compact,
                 sidebar_width: 300,
+                top_bar: false,
+                slim_sidebar: false,
                 ..Appearance::default()
             }
         );

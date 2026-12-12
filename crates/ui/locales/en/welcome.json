@@ -129,10 +129,10 @@
     "intro": "The sidebar and Doxaiz's own pages; web pages keep their own design. This page follows what you choose. Each space can have a color and a background of its own later, in Settings → Appearance.",
     "layout": {
       "label": "Back, forward and the address",
-      "hint": "At the top of the sidebar, which leaves the whole height of the window to the page, or in a bar across the window, where most browsers have them. With the bar, the sidebar can also sit on the right.",
+      "hint": "Keep tabs in a sidebar, or show a horizontal tab strip across the top of the window. The sidebar can also sit on the right.",
       "sidebar": "In the sidebar",
-      "top_bar": "In a bar on top",
-      "top_bar_right": "On top, sidebar right"
+      "top_bar": "Tabs on top",
+      "top_bar_right": "Tabs on top, sidebar right"
     },
     "text_size": {
       "label": "Text size",

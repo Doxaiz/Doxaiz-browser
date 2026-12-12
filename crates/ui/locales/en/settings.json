@@ -586,10 +586,10 @@
     },
     "layout": {
       "label": "Layout",
-      "hint": "Where back, forward, the address and the extensions sit: at the top of the sidebar, or in a bar across the window. With the bar, the sidebar can also sit on the right.",
+      "hint": "Choose the layout. The top bar includes a horizontal tab strip across the window; the sidebar can also sit on the right.",
       "sidebar": "Sidebar",
-      "top_bar": "Top bar",
-      "top_bar_right": "Top bar, sidebar right"
+      "top_bar": "Tabs on top",
+      "top_bar_right": "Tabs on top, sidebar right"
     },
     "slim_icons": {
       "label": "Icon size",

@@ -1,0 +1,24 @@
+{
+  "top_bar": {
+    "hide_sidebar": "Скрыть боковую панель",
+    "show_sidebar": "Показать боковую панель",
+    "back": "Назад ({keys})",
+    "forward": "Вперёд ({keys})",
+    "reload": "Обновить ({keys})",
+    "peek": "<muted>Предпросмотр · </muted>{title}",
+    "keep": "Оставить",
+    "keep_title": "Оставить как вкладку ({keys})",
+    "open_split": "Открыть в разделённом окне",
+    "close_peek": "Закрыть (Esc)",
+    "minimize": "Свернуть",
+    "maximize": "Развернуть"
+  },
+  "address": {
+    "empty": "Поиск или введите адрес",
+    "site_controls": "Настройки сайта",
+    "site_controls_with": "Настройки сайта: {states}",
+    "label": "Адрес: {url}. Изменить{keys}",
+    "copy_link_label": "Копировать ссылку{keys}. Щёлкните правой кнопкой для других вариантов.",
+    "copy_original_short": "Копировать исходную ссылку"
+  }
+}

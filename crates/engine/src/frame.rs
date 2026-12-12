@@ -225,7 +225,7 @@ impl Engine {
     /// How far the window-drag strip reaches into the top of the pages.
     const GRAB_OVERLAP: i32 = 6;
     /// Height of the top bar (`doxaiz://ui/topbar`).
-    pub const TOP_BAR_HEIGHT: i32 = 42;
+    pub const TOP_BAR_HEIGHT: i32 = 74;
     /// Height of the developer bar (`doxaiz://ui/devbar`).
     pub const DEV_BAR_HEIGHT: i32 = 36;
 
