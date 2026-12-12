@@ -13,6 +13,7 @@ import { windowBackground } from "./backgrounds";
 import { IS_LINUX, IS_MAC, accentCss, applyAppearance, dockedSide, findTab, hostOf, keyLabel, lookOf, onRecord, send, subscribe, type SidebarNode, type TabItem, type UiState } from "./bridge";
 import { rich, t } from "./i18n";
 import { keysHint } from "./settings/shortcutKeys";
+import { dragging, dropTab, endDrag, indexAfterTaking, movedIds, startDrag } from "./dnd";
 import { useSidebarShortcuts } from "./useSidebarShortcuts";
 
 /** The least the address keeps beside pinned extensions, in points. */
@@ -31,6 +32,7 @@ export function TopBar() {
   useEffect(() => onRecord(() => void record()), []);
   // The window's width in points: how many pinned extensions fit depends on it.
   const [width, setWidth] = useState(window.innerWidth);
+  const [dropTarget, setDropTarget] = useState<{ id: string; side: "left" | "right" } | null>(null);
   useEffect(() => {
     const measure = () => setWidth(window.innerWidth);
     window.addEventListener("resize", measure);
@@ -71,7 +73,40 @@ export function TopBar() {
       <div className="topbar-tabs titlebar-drag" style={{ paddingLeft: IS_MAC ? 86 : 8, paddingRight: IS_MAC ? 0 : 8 }} role="toolbar" aria-label={t("sidebar.tabs_on_top.label")}>
         <div className="topbar-tab-list">
           {tabs.map((tab, index) => (
-            <div key={tab.id} className="topbar-tab no-drag" data-active={state.active_tab === tab.id || undefined} data-pinned={index < pinnedTabs.length || undefined} data-section-start={index === pinnedTabs.length && pinnedTabs.length > 0 && todayTabs.length > 0 || undefined}>
+            <div
+              key={tab.id}
+              className="topbar-tab no-drag"
+              data-active={state.active_tab === tab.id || undefined}
+              data-pinned={index < pinnedTabs.length || undefined}
+              data-section-start={index === pinnedTabs.length && pinnedTabs.length > 0 && todayTabs.length > 0 || undefined}
+              data-drop-before={dropTarget?.id === tab.id && dropTarget.side === "left" || undefined}
+              data-drop-after={dropTarget?.id === tab.id && dropTarget.side === "right" || undefined}
+              draggable={index >= pinnedTabs.length}
+              onDragStart={(e) => index >= pinnedTabs.length && startDrag(e, { kind: "tab", id: tab.id })}
+              onDragEnd={() => { endDrag(); setDropTarget(null); }}
+              onDragOver={(e) => {
+                const d = dragging();
+                if (index < pinnedTabs.length || d?.kind !== "tab" || d.id === tab.id) return;
+                e.preventDefault();
+                const rect = e.currentTarget.getBoundingClientRect();
+                setDropTarget({ id: tab.id, side: e.clientX < rect.left + rect.width / 2 ? "left" : "right" });
+              }}
+              onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setDropTarget(null)}
+              onDrop={(e) => {
+                if (index < pinnedTabs.length) return;
+                e.preventDefault();
+                const d = dragging();
+                if (d?.kind === "tab" && d.id !== tab.id) {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const side = e.clientX < rect.left + rect.width / 2 ? "left" : "right";
+                  const target = todayTabs.findIndex((item) => item.id === tab.id) + (side === "right" ? 1 : 0);
+                  const at = indexAfterTaking(todayTabs, movedIds(d), target);
+                  if (space) dropTab(d, { space: space.id, section: "today", index: at });
+                }
+                setDropTarget(null);
+                endDrag();
+              }}
+            >
               <button className="topbar-tab-title" aria-label={tab.title || hostOf(tab.url)} aria-pressed={state.active_tab === tab.id} title={tab.title || hostOf(tab.url)} onClick={() => send({ cmd: "activate_tab", id: tab.id })} onAuxClick={(e) => e.button === 1 && send({ cmd: "close_tab", id: tab.id })}>
                 <Favicon url={tab.url} src={state.runtime[tab.id]?.favicon} loading={state.runtime[tab.id]?.loading} />
                 <span className="topbar-tab-label">{tab.title || hostOf(tab.url)}</span>

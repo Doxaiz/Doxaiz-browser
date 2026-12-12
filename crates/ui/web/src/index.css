@@ -331,6 +331,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .topbar-tab[data-pinned] { flex: 0 0 64px; min-width: 64px; max-width: 64px; }
 .topbar-tab[data-pinned] .topbar-tab-title { justify-content: center; padding: 0; }
 .topbar-tab[data-pinned] .topbar-tab-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.topbar-tab[data-drop-before]::after, .topbar-tab[data-drop-after]::after { content: ""; position: absolute; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--space); pointer-events: none; }
+.topbar-tab[data-drop-before]::after { left: -2px; }
+.topbar-tab[data-drop-after]::after { right: -2px; }
 .topbar-tab:hover:not([data-active]) { color: var(--fg); background: rgb(var(--ink) / 0.055); }
 .topbar-tab[data-active] { color: var(--fg); background: var(--surface); border-color: var(--line); box-shadow: 0 1px 3px rgb(0 0 0 / calc(0.07 * var(--shade))); }
 .topbar-tab-title { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; height: 100%; padding: 0 6px 0 9px; text-align: left; font-size: 12.5px; }
