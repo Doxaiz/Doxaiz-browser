@@ -2,7 +2,7 @@
 
 The sidebar is Magnetite's main control. It holds the address row, the
 favorites, the pinned and Today tabs of the current space, and the space
-switcher. It is a page of its own (`magnetite://ui/`) docked at the left of
+switcher. It is a page of its own (`doxaiz://ui/`) docked at the left of
 the window, or with the top bar at the right (below); the web pages take
 the rest.
 
@@ -761,7 +761,7 @@ the local cache, `<data-dir>/favicons/<host>.png`, written when a page loads
 (never for a private profile). A page of a private profile fetches its icon
 itself, in its own context, and the sidebar shows it from memory; it is
 not saved. An extension's page shows its extension's icon
-(`magnetite://ui/ext-icons/<id>`): the sidebar cannot load the page's own.
+(`doxaiz://ui/ext-icons/<id>`): the sidebar cannot load the page's own.
 Without an icon the row shows the first letter of the host. The sidebar never fetches the icon of a site that was
 not opened.
 

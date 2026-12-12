@@ -1,4 +1,4 @@
-// Drop zones over the page area (magnetite://ui/splitdrop), shown while a tab is
+// Drop zones over the page area (doxaiz://ui/splitdrop), shown while a tab is
 // dragged from the sidebar. It shows the visible pages as they are; hovering
 // a page highlights the half where the dragged tab would open. Dropping opens
 // it there in split view. A page of the split itself moves there instead, or

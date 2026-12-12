@@ -1,6 +1,6 @@
 //! The notification panel: a small window in a corner of the page area (the
 //! top right unless the user chose another, `NotificationsCorner`) with our
-//! UI at `magnetite://ui/notifications` (downloads, updates, permission
+//! UI at `doxaiz://ui/notifications` (downloads, updates, permission
 //! prompts, the app's short messages). It never takes the keyboard. The app
 //! opens it when there is news; its page decides what to show, sizes the
 //! window to fit and closes it (height 0) when nothing is left.
@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::engine::Engine;
 use crate::overlay::Slot;
 
-const URL: &str = "magnetite://ui/notifications";
+const URL: &str = "doxaiz://ui/notifications";
 const WIDTH: i32 = 360;
 /// Distance from the page area's top and right edges.
 const MARGIN: i32 = 8;

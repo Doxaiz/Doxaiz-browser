@@ -5,7 +5,7 @@
 The way to test the running app (`CONTRIBUTING.md`). `MAGNETITE_DEVTOOLS_PORT=9333`
 makes a development build of Magnetite expose the Chrome DevTools Protocol on
 localhost (release builds ignore it). Pages, including the sidebar at
-`magnetite://ui/`, can then be driven and screenshotted (`Runtime.evaluate`,
+`doxaiz://ui/`, can then be driven and screenshotted (`Runtime.evaluate`,
 `Page.captureScreenshot`) without touching the mouse or keyboard.
 
 Start test instances with a throw-away `--data-dir`, `--mock-keychain` and

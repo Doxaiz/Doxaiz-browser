@@ -1,4 +1,4 @@
-// The device bar (magnetite://ui/device?page=<id>): above a page in device
+// The device bar (doxaiz://ui/device?page=<id>): above a page in device
 // mode, as Chrome's device toolbar. It picks the device or a size of one's
 // own ("Responsive", also resized with the handles beside the page), the
 // zoom, the network speed and Save-Data, turns the device, and ends device

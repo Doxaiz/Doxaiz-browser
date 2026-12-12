@@ -1,4 +1,4 @@
-// The list of all spaces by name (magnetite://ui/command?mode=spaces),
+// The list of all spaces by name (doxaiz://ui/command?mode=spaces),
 // opened with keys of its own, from the Spaces menu or by the command
 // "Show all spaces": type part of a name, Enter goes to the space.
 import { useEffect, useRef, useState } from "react";

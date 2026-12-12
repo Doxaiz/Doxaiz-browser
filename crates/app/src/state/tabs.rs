@@ -786,7 +786,7 @@ impl AppState {
         let private = self.is_private_tab(id);
         if let Some((mut tab, space)) = self.take_tab(id)
             && !private
-            && !tab.url.starts_with("magnetite://")
+            && !tab.url.starts_with("doxaiz://")
         {
             // It comes back as a Today tab, which has no home page (a pinned
             // tab gets here when its space is deleted), and as one that may
@@ -1710,7 +1710,7 @@ mod tests {
         let mut s = state();
         s.sidebar.spaces[0]
             .today
-            .push(TabItem::new("w", "magnetite://ui/welcome", "Welcome"));
+            .push(TabItem::new("w", "doxaiz://ui/welcome", "Welcome"));
         s.archive_tab("w");
         assert!(s.find_tab("w").is_none());
         assert_eq!(s.archive.len(), 0);

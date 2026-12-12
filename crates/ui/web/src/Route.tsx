@@ -1,4 +1,4 @@
-// Which page a magnetite://ui address shows.
+// Which page a doxaiz://ui address shows.
 import { App } from "./App";
 import { CaptureOverlay } from "./CaptureOverlay";
 import { CommandPalette } from "./CommandPalette";
@@ -21,7 +21,7 @@ import { TopBar } from "./TopBar";
 import { TopBarPopup } from "./TopBarPopup";
 import { Welcome } from "./Welcome";
 
-/** Each magnetite://ui page: the sidebar, the top bar, settings, a shared folder, all downloads, the welcome page, the page behind the tabs, and the small windows over the page area and its edge. */
+/** Each doxaiz://ui page: the sidebar, the top bar, settings, a shared folder, all downloads, the welcome page, the page behind the tabs, and the small windows over the page area and its edge. */
 export function Route() {
   const path = location.pathname;
   if (path.startsWith("/settings")) return <SettingsPage />;

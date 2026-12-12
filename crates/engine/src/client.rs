@@ -15,7 +15,7 @@ pub enum Kind {
     /// The top bar above the sidebar and the pages (`frame.rs`).
     TopBar,
     Content,
-    /// A `magnetite://ui` page in an overlay window above a page (capture tool).
+    /// A `doxaiz://ui` page in an overlay window above a page (capture tool).
     Overlay,
     /// `DevTools` opened by us for a page (`content_show_devtools`).
     DevTools,

@@ -5,9 +5,9 @@ use std::path::PathBuf;
 pub struct EngineConfig {
     /// Directory for CEF's profile data (cookies, cache, extensions).
     pub data_dir: PathBuf,
-    /// Directory with the built sidebar UI (served at `magnetite://ui/`).
+    /// Directory with the built sidebar UI (served at `doxaiz://ui/`).
     pub ui_dir: PathBuf,
-    /// URL the sidebar view loads. Defaults to `magnetite://ui/`; a dev server
+    /// URL the sidebar view loads. Defaults to `doxaiz://ui/`; a dev server
     /// URL works too.
     pub ui_url: String,
     /// Width of the sidebar in DIP.
@@ -36,7 +36,7 @@ pub struct EngineConfig {
 }
 
 impl EngineConfig {
-    pub const SIDEBAR_URL: &'static str = "magnetite://ui/";
+    pub const SIDEBAR_URL: &'static str = "doxaiz://ui/";
 
     /// Chromium's root cache folder: all its profile data lives below.
     pub(crate) fn cef_root(&self) -> PathBuf {

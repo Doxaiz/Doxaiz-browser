@@ -46,7 +46,7 @@ async function attach(target) {
 let sidebarTarget;
 for (let i = 0; i < 60 && !sidebarTarget; i++) {
   try {
-    sidebarTarget = (await targets()).find((t) => t.type === "page" && t.url.startsWith("magnetite://ui/") && !/command|notifications|float|settings/.test(t.url));
+    sidebarTarget = (await targets()).find((t) => t.type === "page" && t.url.startsWith("doxaiz://ui/") && !/command|notifications|float|settings/.test(t.url));
   } catch {
     // Not listening yet.
   }

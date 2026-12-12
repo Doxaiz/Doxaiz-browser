@@ -379,7 +379,7 @@ pub(crate) fn read_small(path: &Path, max: u64) -> Option<Vec<u8>> {
     (meta.is_file() && meta.len() <= max).then(|| std::fs::read(path).ok())?
 }
 
-/// An extension icon's bytes (for `magnetite://ui/ext-icons/<id>`).
+/// An extension icon's bytes (for `doxaiz://ui/ext-icons/<id>`).
 pub(crate) fn icon_bytes(path: &Path) -> Option<Vec<u8>> {
     read_small(path, MAX_FILE)
 }

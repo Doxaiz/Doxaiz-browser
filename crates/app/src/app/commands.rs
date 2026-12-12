@@ -207,7 +207,7 @@ pub enum ImageSlot {
 
 impl ImageSlot {
     /// The file of this slot's image for space `space`, served as
-    /// `magnetite://ui/user-images/<slot>-<space>`. `None` for an id that
+    /// `doxaiz://ui/user-images/<slot>-<space>`. `None` for an id that
     /// would not make a plain file name.
     fn file(self, data_dir: &Path, space: &str) -> Option<std::path::PathBuf> {
         let plain = |c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_';
@@ -221,7 +221,7 @@ impl ImageSlot {
     }
 }
 
-/// The top bar's pop-ups (`magnetite://ui/popup?kind=…`).
+/// The top bar's pop-ups (`doxaiz://ui/popup?kind=…`).
 #[derive(Debug, Clone, Copy, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(super) enum TopBarPopup {
@@ -2121,13 +2121,13 @@ impl MagnetiteApp {
             UiCommand::PeekToSplit => self.peek_to_split(engine),
             UiCommand::SmartFolderDialog { id } => {
                 let url = id.map_or_else(
-                    || "magnetite://ui/smart-folder".to_string(),
-                    |id| format!("magnetite://ui/smart-folder?id={}", urlencode(&id)),
+                    || "doxaiz://ui/smart-folder".to_string(),
+                    |id| format!("doxaiz://ui/smart-folder?id={}", urlencode(&id)),
                 );
                 engine.open_palette(&url, 560, 120);
             }
             UiCommand::SpaceDialog { id } => {
-                let url = format!("magnetite://ui/space?id={}", urlencode(&id));
+                let url = format!("doxaiz://ui/space?id={}", urlencode(&id));
                 engine.open_palette(&url, 480, 120);
             }
             UiCommand::SmartConnect {
@@ -2836,7 +2836,7 @@ impl MagnetiteApp {
             } => {
                 let id = id.map(|id| format!("&id={}", urlencode(&id)));
                 let url = format!(
-                    "magnetite://ui/popup?kind={}{}",
+                    "doxaiz://ui/popup?kind={}{}",
                     popup.as_str(),
                     id.unwrap_or_default()
                 );
@@ -2851,7 +2851,7 @@ impl MagnetiteApp {
             } => {
                 *lock(&self.menu_window) = menu;
                 engine.open_sidebar_popup(
-                    "magnetite://ui/popup?kind=menu",
+                    "doxaiz://ui/popup?kind=menu",
                     (x, y),
                     (width, height),
                 );

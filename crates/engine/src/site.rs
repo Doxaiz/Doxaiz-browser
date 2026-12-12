@@ -162,7 +162,7 @@ impl Engine {
     /// have a text size of their own (Settings → Appearance), so they stay
     /// at 100 percent whatever that zoom is.
     pub(crate) fn keep_own_page_unzoomed(browser: &Browser, url: &str) {
-        if !url.starts_with("magnetite://") {
+        if !url.starts_with("doxaiz://") {
             return;
         }
         let Some(host) = browser.host() else { return };
@@ -186,7 +186,7 @@ impl Engine {
                 .is_some_and(|f| {
                     CefString::from(&f.url())
                         .to_string()
-                        .starts_with("magnetite://")
+                        .starts_with("doxaiz://")
                 });
             host.set_zoom_level(match pct {
                 None if own && base != 100 => OWN_100,

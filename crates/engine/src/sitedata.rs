@@ -661,7 +661,7 @@ mod tests {
             origin_of("https://User@Docs.Example.org:8443/x?y#z").as_deref(),
             Some("https://docs.example.org:8443")
         );
-        assert_eq!(origin_of("magnetite://ui/settings"), None);
+        assert_eq!(origin_of("doxaiz://ui/settings"), None);
         assert!(in_domain(".mail.example.org", "example.org"));
         assert!(!in_domain("badexample.org", "example.org"));
         assert_eq!(

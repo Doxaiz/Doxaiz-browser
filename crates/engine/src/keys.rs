@@ -419,7 +419,7 @@ mod tests {
         let on = |url: &'static str| page_first_site(&close, || Some(url.to_string()));
         assert!(on("https://www.figma.com/design/1"));
         assert!(!on("https://example.org/figma.com"));
-        assert!(!on("magnetite://ui/settings"));
+        assert!(!on("doxaiz://ui/settings"));
         // No shortcut's key: the address is not even asked for.
         assert!(!page_first_site(&key(b'A', 0), || unreachable!()));
     }

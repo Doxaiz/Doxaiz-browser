@@ -107,10 +107,10 @@ pub fn code_words(data_dir: &Path) -> Option<String> {
 }
 
 /// What a phone scans to join the chain on `server` with the 24 `words`: a
-/// `magnetite://sync` link that carries both (docs/spec/sync.md, "The code
+/// `doxaiz://sync` link that carries both (docs/spec/sync.md, "The code
 /// as a QR code"). Spaces are `%20`, which every platform's link parser reads.
 pub fn join_link(server: &str, words: &str) -> String {
-    let mut link = url::Url::parse("magnetite://sync").expect("a constant link");
+    let mut link = url::Url::parse("doxaiz://sync").expect("a constant link");
     link.query_pairs_mut()
         .append_pair("server", server)
         .append_pair("words", words);
@@ -1264,7 +1264,7 @@ mod tests {
         let words = SyncCode::generate().words();
         let link = join_link("https://sync.example.org/a b+c", &words);
         assert!(link.starts_with(
-            "magnetite://sync?server=https%3A%2F%2Fsync.example.org%2Fa%20b%2Bc&words="
+            "doxaiz://sync?server=https%3A%2F%2Fsync.example.org%2Fa%20b%2Bc&words="
         ));
         assert!(!link.contains('+') && !link.contains(' '));
         // Read back by a parser that, like a phone's, takes `+` as itself.

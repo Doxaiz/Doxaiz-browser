@@ -71,8 +71,8 @@ export function About({ info, update }: { info: Info; update: (patch: SettingsPa
 
       <Field label={t("about.licence.label")} hint={t("about.licence.hint")}>
         <div className="flex flex-wrap gap-2">
-          <button className="btn" data-search-name onClick={() => open("magnetite://ui/licenses#magnetite")}>{t("about.licence.eupl")}</button>
-          <button className="btn" data-search-name onClick={() => open("magnetite://ui/licenses#notices")}>{t("about.licence.open_source")}</button>
+          <button className="btn" data-search-name onClick={() => open("doxaiz://ui/licenses#magnetite")}>{t("about.licence.eupl")}</button>
+          <button className="btn" data-search-name onClick={() => open("doxaiz://ui/licenses#notices")}>{t("about.licence.open_source")}</button>
           <button className="btn" data-search-name onClick={() => open("chrome://credits")}>{t("about.licence.chromium")}</button>
         </div>
       </Field>

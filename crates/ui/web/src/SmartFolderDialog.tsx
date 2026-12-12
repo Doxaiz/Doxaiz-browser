@@ -1,4 +1,4 @@
-// The smart folder dialog (magnetite://ui/smart-folder?id=…), shown in the
+// The smart folder dialog (doxaiz://ui/smart-folder?id=…), shown in the
 // centred palette window: what a folder shows, from which account, how often
 // it refreshes, with a live preview. Esc cancels; clicking elsewhere closes
 // it but keeps the draft, so you can create a token and come back.

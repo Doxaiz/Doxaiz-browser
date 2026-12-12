@@ -4,7 +4,7 @@ import { extensionIcon, hostOf } from "./bridge";
 /**
  * Favicon for a tab. Sources, in order: the live icon of a loaded page
  * (`src`), then the engine's local cache (`/favicons/<host>.png` on this
- * page's own origin, magnetite://ui; written whenever a page was loaded
+ * page's own origin, doxaiz://ui; written whenever a page was loaded
  * before) or, for an extension's page, whose own icon this page cannot
  * load, the extension's icon (`/ext-icons/<id>`), then a neutral letter
  * tile. The sidebar never contacts a site the user has not opened. The
@@ -31,7 +31,7 @@ export function Favicon({ url, src, loading }: { url: string; src?: string | nul
  */
 function loadable(src: string): boolean {
   const ownOrigin = src.startsWith("/") && !src.startsWith("//");
-  return ownOrigin || src.startsWith("https://") || src.startsWith("magnetite://") || src.startsWith("data:");
+  return ownOrigin || src.startsWith("https://") || src.startsWith("doxaiz://") || src.startsWith("data:");
 }
 
 function httpUrl(url: string): URL | null {

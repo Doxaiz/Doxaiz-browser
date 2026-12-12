@@ -1,4 +1,4 @@
-//! `magnetite://ui/` serves the built sidebar UI from `EngineConfig::ui_dir`,
+//! `doxaiz://ui/` serves the built sidebar UI from `EngineConfig::ui_dir`,
 //! cached favicons (`favicons/…`), extension icons (`ext-icons/<id>`) and the
 //! user's own background images (`user-images/<name>`).
 
@@ -7,11 +7,11 @@ use std::sync::{Arc, Mutex};
 use cef::sys;
 use cef::*;
 
-pub const SCHEME: &str = "magnetite";
+pub const SCHEME: &str = "doxaiz";
 pub const UI_HOST: &str = "ui";
 
 /// `STANDARD | SECURE | CORS_ENABLED | FETCH_ENABLED | DISPLAY_ISOLATED`.
-/// Display-isolated: only `magnetite://` pages may frame, link to or load
+/// Display-isolated: only `doxaiz://` pages may frame, link to or load
 /// these URLs, so web pages can neither embed our UI nor probe its icons.
 pub fn scheme_options() -> i32 {
     sys::cef_scheme_options_t::CEF_SCHEME_OPTION_STANDARD as i32
@@ -96,7 +96,7 @@ wrap_scheme_handler_factory! {
     }
 }
 
-/// `magnetite://ui/a/b?x#y` -> `a/b`
+/// `doxaiz://ui/a/b?x#y` -> `a/b`
 fn url_path(url: &str) -> String {
     let rest = url.split_once("://").map_or(url, |(_, r)| r);
     let rest = rest.split_once('/').map_or("", |(_, p)| p);

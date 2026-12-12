@@ -1,7 +1,7 @@
 //! Local favicon cache. When a loaded page reports its icon, Chromium fetches
 //! it (the page already did) and we keep a PNG under
 //! `<data_dir>/favicons/<host>.png`. The sidebar shows it through
-//! `magnetite://ui/favicons/<host>.png`, so unloaded tabs and favorites get real
+//! `doxaiz://ui/favicons/<host>.png`, so unloaded tabs and favorites get real
 //! icons without the sidebar ever contacting a site. Private pages keep
 //! nothing on disk: their icon goes to the sidebar as a `data:` URL instead.
 

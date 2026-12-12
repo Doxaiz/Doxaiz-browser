@@ -1,5 +1,5 @@
 //! Short-lived overlay windows above the page area: a frameless child window
-//! of the frame with an Alloy browser showing a `magnetite://ui` page. Used by
+//! of the frame with an Alloy browser showing a `doxaiz://ui` page. Used by
 //! the capture tool (covering one page) and the command palette (centred,
 //! sized to its content). At most one exists; it closes when its task is done.
 //! The quick search is the palette in a window of its own (not the frame's

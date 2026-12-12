@@ -224,9 +224,9 @@ impl Engine {
     pub(crate) const PAGE_RADIUS: i32 = 10;
     /// How far the window-drag strip reaches into the top of the pages.
     const GRAB_OVERLAP: i32 = 6;
-    /// Height of the top bar (`magnetite://ui/topbar`).
+    /// Height of the top bar (`doxaiz://ui/topbar`).
     pub const TOP_BAR_HEIGHT: i32 = 42;
-    /// Height of the developer bar (`magnetite://ui/devbar`).
+    /// Height of the developer bar (`doxaiz://ui/devbar`).
     pub const DEV_BAR_HEIGHT: i32 = 36;
 
     /// Keep the current window's drag strip along the top of its page area,
@@ -1154,7 +1154,7 @@ wrap_browser_view_delegate! {
     }
 }
 
-/// The top bar's view: our UI at `magnetite://ui/topbar`, full width.
+/// The top bar's view: our UI at `doxaiz://ui/topbar`, full width.
 /// The view of a bar of Magnetite's own UI at `path` (`topbar`, `devbar`),
 /// `height` points high.
 fn create_bar_view(path: &str, height: i32) -> Option<BrowserView> {

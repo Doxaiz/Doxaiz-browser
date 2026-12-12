@@ -398,7 +398,7 @@ mod tests {
         assert_eq!(s.add_bookmark("a"), None, "that address is saved already");
         assert_eq!(s.add_bookmark("nothing"), None);
         // An address Magnetite would not open from a saved list is not saved.
-        s.find_tab_mut("b").unwrap().url = "magnetite://ui/settings".into();
+        s.find_tab_mut("b").unwrap().url = "doxaiz://ui/settings".into();
         assert_eq!(s.add_bookmark("b"), None);
         assert_eq!(outline(&s, 0), "a");
     }
@@ -431,7 +431,7 @@ mod tests {
                     ),
                 ],
             ),
-            link("magnetite://ui/settings", "Not from a file"),
+            link("doxaiz://ui/settings", "Not from a file"),
             link("https://example.org/top", "Top"),
         ];
         assert_eq!(s.add_bookmarks(&space, file.clone()), 2);
@@ -528,7 +528,7 @@ mod tests {
         // Away from its pinned page: the bookmark is the pinned page.
         s.find_tab_mut("p").unwrap().url = "https://example.org/elsewhere".into();
         let own_page = SidebarNode::Tab(TabItem {
-            url: "magnetite://ui/settings".into(),
+            url: "doxaiz://ui/settings".into(),
             ..tab("own")
         });
         s.sidebar.spaces[0].pinned.push(folder(

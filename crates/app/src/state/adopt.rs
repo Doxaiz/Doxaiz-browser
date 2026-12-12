@@ -1409,7 +1409,7 @@ mod tests {
         });
         // Neither in front: a Settings tab and a private Today tab.
         s.sidebar.spaces[0].today.push(TabItem {
-            url: "magnetite://ui/settings".into(),
+            url: "doxaiz://ui/settings".into(),
             ..tab("settings")
         });
         s.sidebar.spaces[0].today.push(TabItem {

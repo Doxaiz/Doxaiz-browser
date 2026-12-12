@@ -1246,7 +1246,7 @@ mod tests {
         assert_eq!(site(" app.example.org ").as_deref(), Some("example.org"));
         assert_eq!(site("localhost:3000").as_deref(), Some("localhost"));
         assert_eq!(site("bücher.de").as_deref(), Some("xn--bcher-kva.de"));
-        assert_eq!(site("magnetite://ui/settings"), None);
+        assert_eq!(site("doxaiz://ui/settings"), None);
         assert_eq!(site("not a site"), None);
         assert_eq!(site(" "), None);
         // An IP address stays whole, typed again too.

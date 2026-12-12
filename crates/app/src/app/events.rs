@@ -642,13 +642,13 @@ impl EngineDelegate for MagnetiteApp {
                 | UiCommand::ResetShortcut { .. }
                 | UiCommand::RecordShortcut { .. }
         );
-        let trusted = ["magnetite://ui/settings", WELCOME_URL];
+        let trusted = ["doxaiz://ui/settings", WELCOME_URL];
         if settings_only && !trusted.iter().any(|page| origin.starts_with(page)) {
             return Err("only the Settings page may do that".into());
         }
         // Which sites get the shortcuts' keys first is chosen in the site
         // panel (the sidebar, the top bar's window) and in Settings alone.
-        let site_panel = origin.strip_prefix("magnetite://ui/").is_some_and(|page| {
+        let site_panel = origin.strip_prefix("doxaiz://ui/").is_some_and(|page| {
             let pages = ["?", "#", "popup", "settings"];
             page.is_empty() || pages.iter().any(|p| page.starts_with(p))
         });
@@ -659,7 +659,7 @@ impl EngineDelegate for MagnetiteApp {
         // sidebar and "All downloads".
         let download_list = origin.starts_with(DOWNLOADS_URL)
             || origin
-                .strip_prefix("magnetite://ui/")
+                .strip_prefix("doxaiz://ui/")
                 .is_some_and(|page| page.is_empty() || page.starts_with(['?', '#']));
         if matches!(
             cmd,
@@ -671,14 +671,14 @@ impl EngineDelegate for MagnetiteApp {
         // The cameras and microphones are the main UI page's to report: the
         // order in Settings is made of what it says.
         let main_page = origin
-            .strip_prefix("magnetite://ui/")
+            .strip_prefix("doxaiz://ui/")
             .is_some_and(|page| page.is_empty() || page.starts_with(['?', '#']));
         if matches!(cmd, UiCommand::MediaDevices { .. }) && !main_page {
             return Err("only the main page may do that".into());
         }
         // Pictures are stored from Settings and the space dialog alone: the
         // welcome page has no use for them.
-        let picture_pages = ["magnetite://ui/settings", "magnetite://ui/space?"];
+        let picture_pages = ["doxaiz://ui/settings", "doxaiz://ui/space?"];
         if matches!(
             cmd,
             UiCommand::SetAppearanceImage { .. } | UiCommand::SetSpaceIconImage { .. }
@@ -691,13 +691,13 @@ impl EngineDelegate for MagnetiteApp {
         if matches!(
             cmd,
             UiCommand::AllPermissions { .. } | UiCommand::SetProfilePermission { .. }
-        ) && !origin.starts_with("magnetite://ui/settings")
+        ) && !origin.starts_with("doxaiz://ui/settings")
         {
             return Err("only the Settings page may do that".into());
         }
         // Granting a site a permission is the prompt's job alone.
         if matches!(cmd, UiCommand::AnswerPermission { .. })
-            && !origin.starts_with("magnetite://ui/notifications")
+            && !origin.starts_with("doxaiz://ui/notifications")
         {
             return Err("only the notification panel may do that".into());
         }

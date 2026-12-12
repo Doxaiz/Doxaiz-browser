@@ -98,7 +98,7 @@ impl Engine {
             return false;
         }
         // Only the addresses an extension's window is for: anything else
-        // (`magnetite://`, `javascript:`, `data:`, …) goes the tab's way
+        // (`doxaiz://`, `javascript:`, `data:`, …) goes the tab's way
         // below, where the app's address policy decides.
         #[cfg(target_os = "macos")]
         if let Some(host) = browser.as_deref().and_then(ImplBrowser::host)
@@ -179,7 +179,7 @@ mod tests {
         assert!(popup_may_show("https://example.org/"));
         assert!(popup_may_show("about:blank"));
         for url in [
-            "magnetite://ui/settings",
+            "doxaiz://ui/settings",
             "javascript:alert(1)",
             "data:text/html,x",
             "chrome://settings",

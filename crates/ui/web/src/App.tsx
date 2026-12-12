@@ -30,7 +30,7 @@ import { reportMediaDevices } from "./mediaDevices";
 import { treePlaces } from "./trees";
 
 /**
- * `magnetite://ui/?float`: this page is the sidebar floating over the pages while
+ * `doxaiz://ui/?float`: this page is the sidebar floating over the pages while
  * the docked one is hidden. It leaves when the pointer does (or on Esc).
  */
 const FLOAT = new URLSearchParams(location.search).has("float");

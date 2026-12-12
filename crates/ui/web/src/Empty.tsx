@@ -1,4 +1,4 @@
-// The page behind the tabs (magnetite://ui/empty). Around the pages it is the
+// The page behind the tabs (doxaiz://ui/empty). Around the pages it is the
 // window's frame, with the effect of the current space's look and a shadow
 // under each page, and on Linux the dividers in the gaps between them
 // (PageDividers.tsx); while no tab is on screen it also shows the logo and

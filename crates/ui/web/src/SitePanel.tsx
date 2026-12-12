@@ -208,7 +208,7 @@ function ClearData({ profileName, noSite }: { profileName: string | null; noSite
 }
 
 function connection(item: TabItem, rt: TabRuntime | undefined): { text: string; tone?: "warn" | "bad" } {
-  if (item.url.startsWith("magnetite://")) return { text: t("page.site_panel.connection.magnetite_page") };
+  if (item.url.startsWith("doxaiz://")) return { text: t("page.site_panel.connection.magnetite_page") };
   if (item.url.startsWith("file://")) return { text: t("page.site_panel.connection.local_file") };
   if (!rt?.site) return { text: t("common.loading") };
   if (rt.site.cert_error) return { text: t("page.site_state.cert_problem"), tone: "bad" };
@@ -247,7 +247,7 @@ export function SitePanel({ state, item, rt, onClose, inWindow = false }: { stat
   const box = useRef<HTMLDivElement>(null);
   useDismiss(onClose, { takeFocus: !inWindow });
   useEffect(() => box.current?.focus(), []);
-  const internal = item.url.startsWith("magnetite://");
+  const internal = item.url.startsWith("doxaiz://");
   // The system's engine shows the page: what hooks into Chromium (capture,
   // developer tools, own CSS, permissions, ad blocking, mute) is not there.
   const system = rt?.site?.system_engine ?? false;
@@ -303,7 +303,7 @@ export function SitePanel({ state, item, rt, onClose, inWindow = false }: { stat
             </button>
           )}
           {!internal && !system && (
-            <button title={t("page.site_panel.tools.user_code_hint", { host })} onClick={() => { send({ cmd: "new_tab", url: `magnetite://ui/settings#code=${encodeURIComponent(host)}` }); onClose(); }}>
+            <button title={t("page.site_panel.tools.user_code_hint", { host })} onClick={() => { send({ cmd: "new_tab", url: `doxaiz://ui/settings#code=${encodeURIComponent(host)}` }); onClose(); }}>
               <BracesIcon width={16} height={16} />
               <span>{t("page.site_panel.tools.user_code")}</span>
             </button>

@@ -122,6 +122,11 @@ pub(super) fn default_sidebar() -> SidebarSnapshot {
     snap
 }
 
+fn internal_scheme_compat(text: &str) -> String {
+    text.replace("\"forge://", "\"doxaiz://")
+        .replace("\"magnetite://", "\"doxaiz://")
+}
+
 impl AppState {
     pub fn load_or_default(data_dir: &Path, import: ArcImport) -> Self {
         let path = data_dir.join("state.json");
@@ -373,8 +378,9 @@ impl AppState {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return None,
             Err(e) => return Self::keep_aside(path, &e.to_string()),
         };
-        // Saved before the rename from Forge: its own pages were forge://.
-        let text = String::from_utf8_lossy(&bytes).replace("\"forge://", "\"magnetite://");
+        // Saved before the rename from Forge, then before Doxaiz's own scheme
+        // replaced Magnetite's. Migrate stored own-page URLs before decoding.
+        let text = internal_scheme_compat(&String::from_utf8_lossy(&bytes));
         match serde_json::from_str::<Persisted>(&text) {
             Ok(p) if p.sidebar.spaces.is_empty() => Self::keep_aside(path, "it has no spaces"),
             Ok(p) => Some(p),
@@ -575,6 +581,22 @@ mod tests {
     use crate::state::testing::{state, tab};
     use crate::state::windows::SavedWindow;
     use magnetite_engine::WindowPlacement;
+
+    #[test]
+    fn saved_internal_page_urls_migrate_to_the_doxaiz_scheme() {
+        for (saved, expected) in [
+            (
+                r#"{"url":"forge://ui/welcome"}"#,
+                r#"{"url":"doxaiz://ui/welcome"}"#,
+            ),
+            (
+                r#"{"url":"magnetite://ui/settings"}"#,
+                r#"{"url":"doxaiz://ui/settings"}"#,
+            ),
+        ] {
+            assert_eq!(internal_scheme_compat(saved), expected);
+        }
+    }
 
     #[test]
     fn a_saved_sidebar_without_spaces_starts_fresh() {

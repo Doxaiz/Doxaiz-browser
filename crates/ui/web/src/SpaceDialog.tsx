@@ -1,4 +1,4 @@
-// The space settings dialog (magnetite://ui/space?id=…), shown in the
+// The space settings dialog (doxaiz://ui/space?id=…), shown in the
 // centred palette window: a space's name, icon (a glyph or a picture of the
 // user's own), colour, background and own pictures in one place. Every change applies at once, so the sidebar
 // beside it shows it. Esc, Done or a click elsewhere closes it.
@@ -188,7 +188,7 @@ function Form({ space, appearance: opened }: { space: Space; appearance: Appeara
           onClick={() => {
             void rename();
             unsaved.current?.();
-            void send({ cmd: "new_tab", url: `magnetite://ui/settings#spaces=${encodeURIComponent(space.id)}` });
+            void send({ cmd: "new_tab", url: `doxaiz://ui/settings#spaces=${encodeURIComponent(space.id)}` });
             void send({ cmd: "palette_close" });
           }}
         >

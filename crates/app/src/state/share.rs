@@ -18,7 +18,7 @@ use super::folders::MAX_DEPTH;
 use super::{AppState, new_id, now};
 
 /// The page a shared link opens.
-pub const SHARE_PAGE: &str = "magnetite://ui/shared";
+pub const SHARE_PAGE: &str = "doxaiz://ui/shared";
 /// Format marker in front of the data, so the format can change later.
 const VERSION: &str = "v1.";
 /// A link carries at most this many tabs, made or read.
@@ -264,7 +264,7 @@ mod tests {
                         home_url: Some("https://example.org/home?utm_source=x&id=1".into()),
                         ..tab("moved")
                     }),
-                    SidebarNode::Tab(TabItem::new("set", "magnetite://ui/settings", "Settings")),
+                    SidebarNode::Tab(TabItem::new("set", "doxaiz://ui/settings", "Settings")),
                     SidebarNode::Folder(inner),
                 ],
             )
@@ -291,7 +291,7 @@ mod tests {
             "Empty",
             vec![SidebarNode::Tab(TabItem::new(
                 "s",
-                "magnetite://ui/settings",
+                "doxaiz://ui/settings",
                 "S",
             ))],
         );
@@ -324,7 +324,7 @@ mod tests {
         for json in [
             r#"{"t":"X","n":[{"t":"a","u":"javascript:alert(1)"}]}"#,
             r#"{"t":"X","n":[{"t":"a","u":"file:///etc/passwd"}]}"#,
-            r#"{"t":"X","n":[{"t":"a","u":"magnetite://ui/settings"}]}"#,
+            r#"{"t":"X","n":[{"t":"a","u":"doxaiz://ui/settings"}]}"#,
             r#"{"t":"X","n":[]}"#,
             "not json",
         ] {
@@ -338,7 +338,7 @@ mod tests {
             format!("{SHARE_PAGE}#v9.AAAA"),
             format!("{SHARE_PAGE}#v1.***"),
             "https://example.org/shared#v1.AAAA".to_string(),
-            "magnetite://ui/settings#v1.AAAA".to_string(),
+            "doxaiz://ui/settings#v1.AAAA".to_string(),
         ] {
             assert_eq!(read_link(&link).map(|f| f.title), unreadable, "{link}");
         }

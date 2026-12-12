@@ -233,7 +233,7 @@ Tried by hand:
   one Chromium has not loaded there ends the whole program; Magnetite's CEF
   answers an error instead (`extension-trigger-action.patch`). The sidebar gets the list with
   every state update and checks once a minute; the menu reads it each time
-  it opens. Icons are served as `magnetite://ui/ext-icons/<id>`.
+  it opens. Icons are served as `doxaiz://ui/ext-icons/<id>`.
 - **Opening:** `Extensions.triggerAction` on the private DevTools pipe
   ([ADR-0007](../adr/0007-private-devtools-pipe.md)), for the tab target of
   the page. Every page window is a browser window of its own, so the tab is

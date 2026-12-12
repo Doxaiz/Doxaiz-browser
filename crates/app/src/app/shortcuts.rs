@@ -162,7 +162,7 @@ impl MagnetiteApp {
         side: Option<Side>,
         tab: Option<&str>,
     ) {
-        let mut url = format!("magnetite://ui/command?mode={}", mode.as_str());
+        let mut url = format!("doxaiz://ui/command?mode={}", mode.as_str());
         if mode == PaletteMode::Split {
             url.push_str("&side=");
             url.push_str(side.unwrap_or(Side::Right).as_str());
@@ -209,7 +209,7 @@ impl MagnetiteApp {
         match shortcut {
             Shortcut::ToggleDevTools => self.toggle_devtools(engine, None),
             Shortcut::Settings => {
-                self.open_url(engine, "magnetite://ui/settings", false);
+                self.open_url(engine, "doxaiz://ui/settings", false);
             }
             Shortcut::Bookmarks | Shortcut::History | Shortcut::Downloads | Shortcut::Archive => {
                 if !engine.sidebar_visible() {

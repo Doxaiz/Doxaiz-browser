@@ -42,7 +42,7 @@ repository, <https://github.com/magnetite-browser/magnetite-sync>
 
 Beside the 24 words, the page draws a QR code that holds the link
 
-    magnetite://sync?server=<address of the server>&words=<the 24 words>
+    doxaiz://sync?server=<address of the server>&words=<the 24 words>
 
 with both values percent-encoded and the words separated by `%20`. It is
 there for Magnetite's phone apps (`magnetite-ios`, `magnetite-android`):

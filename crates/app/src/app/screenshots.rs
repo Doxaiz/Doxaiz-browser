@@ -27,7 +27,7 @@ impl MagnetiteApp {
                 match frame {
                     Ok(frame) => {
                         lock(&app.capture).session = Some((c, frame));
-                        if !engine.open_overlay(c, "magnetite://ui/capture") {
+                        if !engine.open_overlay(c, "doxaiz://ui/capture") {
                             Self::ui_call(
                                 engine,
                                 "captureFailed",

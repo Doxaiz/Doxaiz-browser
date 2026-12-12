@@ -7,14 +7,14 @@ name.
 
 ## Our UI is a privileged origin
 
-- `magnetite://ui/` is the only origin that may call the app
+- `doxaiz://ui/` is the only origin that may call the app
   (`magnetiteQuery`), and only as a top-level page (`router.rs`, renderer
   side in `cef_app.rs`). The app is told the address a page was loaded
   from, not the one it shows: a page can change its path without loading
   anything, and commands kept to one page (Settings, the notification
   panel) go by that address.
 - The scheme is display-isolated (`scheme.rs`): web pages cannot frame, link
-  to or load `magnetite://` URLs, so they can neither click-jack Settings nor
+  to or load `doxaiz://` URLs, so they can neither click-jack Settings nor
   probe cached favicons or extension icons. Every response carries a CSP
   (own scripts only, `frame-ancestors 'none'`) and `nosniff`.
 - The sidebar, the floating sidebar and overlays navigate only to our UI
@@ -30,7 +30,7 @@ name.
   what is typed into a mini window's address field (`mini_navigate`). The
   field is a native text field of the window, not a page. A mini
   window's page is a web page like a tab's (`Kind::Content`), never one of
-  our privileged pages unless the user opened `magnetite://ui/` there.
+  our privileged pages unless the user opened `doxaiz://ui/` there.
 - The system-wide key is a Carbon hot key (`mac/hotkey.rs`) on macOS and a
   registered hot key (`win/hotkey.rs`) on Windows: the system reports that
   one combination, not other typing, and Magnetite asks for no
@@ -42,7 +42,7 @@ name.
 
 | Source | Opens |
 |---|---|
-| Typed, or Magnetite's UI | web, `about:blank`, `blob:`, `magnetite://ui/`, `chrome://`, `chrome-extension://`, `file://`, `view-source:` |
+| Typed, or Magnetite's UI | web, `about:blank`, `blob:`, `doxaiz://ui/`, `chrome://`, `chrome-extension://`, `file://`, `view-source:` |
 | Web pages (new-tab links, links that leave a pinned tab's site) | web, `about:blank`, `blob:` |
 | Windows Chromium opens itself (extensions) | web, `about:blank`, `chrome://`, `chrome-extension://` |
 | Other apps (default browser) | web, `about:blank`, `file://` |
@@ -183,7 +183,7 @@ from a context Magnetite did not make is not opened.
 - A recording is made only when the user starts one, of one page, and
   written only to the user's Downloads folder under a name Magnetite makes.
   The page's pictures and the video's pieces travel between the app and
-  Magnetite's own UI pages (`magnetite://ui`), which web pages cannot reach.
+  Magnetite's own UI pages (`doxaiz://ui`), which web pages cannot reach.
 - The time zone a page is shown in is checked to be a zone's name before it
   goes to the browser.
 

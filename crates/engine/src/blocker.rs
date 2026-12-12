@@ -456,7 +456,7 @@ news.example##.ad-banner
         set_filters(Some(Filters::compile(lists, Some(&scriptlets()))));
         let ad = "https://ads.example/banner.js";
         assert_ne!(page_script("https://news.example/"), "");
-        assert_eq!(page_script("magnetite://ui/sidebar"), "");
+        assert_eq!(page_script("doxaiz://ui/sidebar"), "");
         assert_eq!(
             decide(
                 ad,
@@ -472,7 +472,7 @@ news.example##.ad-banner
             Verdict::Load
         );
         assert_eq!(
-            decide(ad, "magnetite://ui/sidebar", ResourceType::SCRIPT, "GET"),
+            decide(ad, "doxaiz://ui/sidebar", ResourceType::SCRIPT, "GET"),
             Verdict::Load
         );
         assert_eq!(

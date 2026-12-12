@@ -1,4 +1,4 @@
-// A shared folder (magnetite://ui/shared#v1.…): the folder its link carries,
+// A shared folder (doxaiz://ui/shared#v1.…): the folder its link carries,
 // as a list, with a button that adds it to the sidebar. The app reads and
 // checks the link (state/share.rs); this page only shows what it answers.
 import { useEffect, useState } from "react";

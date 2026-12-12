@@ -142,7 +142,7 @@ impl MagnetiteApp {
                         open
                     };
                     if open {
-                        Engine::global().open_area_overlay("magnetite://ui/splitdrop");
+                        Engine::global().open_area_overlay("doxaiz://ui/splitdrop");
                     }
                 }),
             );

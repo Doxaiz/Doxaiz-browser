@@ -2,7 +2,7 @@
 //! pointer resting at the window's edge on the sidebar's side for the hover
 //! delay (`pointer_at_edge`; the zone: `mac::set_edge_zone`,
 //! `win::set_edge_zone`, `edge.rs` on Linux) slides a second sidebar page
-//! (`magnetite://ui/?float`) over the pages; it hides again
+//! (`doxaiz://ui/?float`) over the pages; it hides again
 //! when the pointer leaves it, or, brought out by a finger, when a page takes
 //! the keyboard back. Created on first use, then kept hidden.
 
@@ -336,7 +336,7 @@ impl Engine {
         let mut delegate = FloatViewDelegate::new();
         let Some(view) = browser_view_create(
             Some(&mut client),
-            Some(&CefString::from("magnetite://ui/?float")),
+            Some(&CefString::from("doxaiz://ui/?float")),
             Some(&BrowserSettings {
                 background_color: self.lock().win.chrome_color,
                 ..Default::default()

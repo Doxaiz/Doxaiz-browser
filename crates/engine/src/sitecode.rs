@@ -128,7 +128,7 @@ mod tests {
         assert_eq!(css("https://api.docs.example.org/x").as_deref(), Some("b"));
         assert_eq!(css("https://notexample.org/"), None);
         assert_eq!(css("https://example.net/"), None, "switched off");
-        assert_eq!(css("magnetite://ui/settings"), None);
+        assert_eq!(css("doxaiz://ui/settings"), None);
     }
 
     #[test]

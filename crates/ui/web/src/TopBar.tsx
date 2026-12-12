@@ -1,4 +1,4 @@
-// The top bar (magnetite://ui/topbar): with Settings → Appearance → Top bar
+// The top bar (doxaiz://ui/topbar): with Settings → Appearance → Top bar
 // on, it spans the window above the sidebar and the pages and takes over the
 // sidebar's top rows: the sidebar button, back, forward and reload, the
 // address, pinned extensions and, outside macOS, the window buttons.

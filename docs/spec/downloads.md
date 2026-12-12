@@ -10,7 +10,7 @@ The list takes the place of the sidebar. It opens from the footer button
 for bookmarks, the history, downloads and the archive (its menu, or a click
 while a download runs; `archive.md`) and with the command "Open downloads".
 It is grouped by day, newest first. "All downloads…" stays
-above it and opens the same entries as a page (`magnetite://ui/downloads`)
+above it and opens the same entries as a page (`doxaiz://ui/downloads`)
 with a search by file name; its rows do all that the sidebar's rows do.
 "Clear" takes finished and failed downloads off the list; the files stay.
 

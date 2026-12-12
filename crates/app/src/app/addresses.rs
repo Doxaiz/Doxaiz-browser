@@ -15,7 +15,7 @@ pub(super) fn normalise_url_with(input: &str, template: &str, sites: &[SiteSearc
     if s.contains("://")
         || s.starts_with("about:")
         || s.starts_with("chrome://")
-        || s.starts_with("magnetite://")
+        || s.starts_with("doxaiz://")
         // A page of a site without an origin: `blob:null/<id>`.
         || (s.starts_with("blob:") && !s.contains(' '))
     {

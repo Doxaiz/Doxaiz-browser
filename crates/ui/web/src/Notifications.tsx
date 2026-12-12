@@ -1,4 +1,4 @@
-// The notification panel (magnetite://ui/notifications): a small window in
+// The notification panel (doxaiz://ui/notifications): a small window in
 // a corner of the page area (Settings → Appearance) that never takes the
 // keyboard. It shows what sites on screen ask permission for, a new
 // Magnetite version, running downloads and ones that just ended, and the

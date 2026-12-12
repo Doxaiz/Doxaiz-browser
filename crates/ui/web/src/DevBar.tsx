@@ -263,7 +263,7 @@ const POPUP = { emulate: { width: 300, height: 330 }, timezone: { width: 280, he
 const TOP_BAR = 42;
 
 /**
- * The developer bar (magnetite://ui/devbar): across the top of the page
+ * The developer bar (doxaiz://ui/devbar): across the top of the page
  * area while the page in front has developer tools. The name at its left,
  * the tools at its right; their panels open as windows below it.
  */

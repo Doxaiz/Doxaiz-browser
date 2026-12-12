@@ -234,7 +234,7 @@ mod tests {
     #[test]
     fn addresses_without_parameters_web_scheme_or_another_computer_stay() {
         assert_eq!(cleaned("https://shop.example/item?id=7", None), None);
-        assert_eq!(cleaned("magnetite://ui/settings?utm_source=x", None), None);
+        assert_eq!(cleaned("doxaiz://ui/settings?utm_source=x", None), None);
         assert_eq!(
             cleaned("http://localhost:3000/?utm_source=test", None),
             None

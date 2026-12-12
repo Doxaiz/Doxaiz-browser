@@ -1,4 +1,4 @@
-// The find bar (magnetite://ui/find): a small window at the top right of the
+// The find bar (doxaiz://ui/find): a small window at the top right of the
 // page it searches (`find.rs`). It searches as its text changes; Enter and
 // Shift+Enter go to the next and previous match, Esc closes it. Its four
 // options choose what counts as a match; the engine picks the search that

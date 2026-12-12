@@ -1,5 +1,5 @@
 //! What the page area shows behind the pages: our own page
-//! `magnetite://ui/empty`. A browser view filling the frame's content panel,
+//! `doxaiz://ui/empty`. A browser view filling the frame's content panel,
 //! always shown: around the pages it is the window's frame (with the look of
 //! the space, and on Linux the dividers in the gaps, `page_dividers`), and
 //! while no page is on screen it shows the logo and how to open a tab, or

@@ -1,4 +1,4 @@
-// All downloads as a page of its own (magnetite://ui/downloads), opened as a
+// All downloads as a page of its own (doxaiz://ui/downloads), opened as a
 // tab from the sidebar's list: the same entries with room and a search.
 import { useEffect, useState } from "react";
 import { CLEAR_TITLE, DownloadList } from "./DownloadsView";

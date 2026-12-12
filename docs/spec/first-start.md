@@ -7,7 +7,7 @@ the sidebar holds one space, "Personal", and no tab.
 
 ## The welcome page
 
-`magnetite://ui/welcome` opens as a tab, once. The steps are listed by name
+`doxaiz://ui/welcome` opens as a tab, once. The steps are listed by name
 on the left, the current one marked; a step that was seen can be gone back
 to from there or with "Back", except while the app is still joining or
 starting a chain, setting the ad blocking or, after "Start browsing",

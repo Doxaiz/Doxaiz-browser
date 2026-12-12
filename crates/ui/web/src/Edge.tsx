@@ -8,7 +8,7 @@ const AGAIN = 400;
 
 /**
  * The window's edge on the sidebar's side while the sidebar is hidden, under
- * Wayland (magnetite://ui/edge): a slim window of its own over that edge,
+ * Wayland (doxaiz://ui/edge): a slim window of its own over that edge,
  * since a program there hears of the pointer only over its own windows. It
  * says when the pointer arrives and leaves, and the sidebar slides out once
  * the pointer rested here for the hover delay (`Engine::pointer_at_edge`).

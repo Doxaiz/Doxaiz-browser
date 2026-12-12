@@ -1,4 +1,4 @@
-// The top bar's pop-ups (magnetite://ui/popup?kind=…): the site panel, the
+// The top bar's pop-ups (doxaiz://ui/popup?kind=…): the site panel, the
 // copy menu, an extension's menu, the list of extensions without an icon and the developer tools' panels, each in a window just below the top bar,
 // which is too short to hold them; and the slim sidebar's menus (kind
 // "menu", `menuWindow.tsx`) at the pointer. Closes on Esc, on a pick or when

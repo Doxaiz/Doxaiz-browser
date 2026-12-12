@@ -1,4 +1,4 @@
-// Capture overlay (magnetite://ui/capture), shown in a short-lived window over a
+// Capture overlay (doxaiz://ui/capture), shown in a short-lived window over a
 // page. It displays the frozen frame: hover picks an element, drag picks a
 // region, V takes the visible area, F the whole page, Esc cancels.
 import { useCallback, useEffect, useMemo, useState } from "react";

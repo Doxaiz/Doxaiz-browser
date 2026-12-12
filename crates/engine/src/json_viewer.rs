@@ -75,7 +75,7 @@ mod tests {
             assert!(may_view(url), "{url}");
         }
         for url in [
-            "magnetite://ui/settings",
+            "doxaiz://ui/settings",
             "chrome://version",
             "chrome-extension://abc/manifest.json",
             "view-source:https://api.example/v1",

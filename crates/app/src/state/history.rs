@@ -309,7 +309,7 @@ mod tests {
     fn only_web_pages_are_recorded() {
         let mut h = history();
         for url in [
-            "magnetite://ui/settings",
+            "doxaiz://ui/settings",
             "chrome://extensions",
             "file:///etc/hosts",
             "about:blank",

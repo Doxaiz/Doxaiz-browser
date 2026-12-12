@@ -26,7 +26,7 @@ use crate::glyphs::Glyph;
 
 /// The strip's page.
 #[cfg(target_os = "linux")]
-const STRIP_URL: &str = "magnetite://ui/panel-grip";
+const STRIP_URL: &str = "doxaiz://ui/panel-grip";
 /// Where the strip is: the web panel whose window it is an overlay of, and
 /// the sidebar's side it was laid out for.
 #[cfg(target_os = "linux")]

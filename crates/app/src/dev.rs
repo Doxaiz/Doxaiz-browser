@@ -524,7 +524,7 @@ mod tests {
             "https://example.org/localhost",
             "http://user@example.org:80@localhost.evil.example/",
             "file:///Users/me/index.html",
-            "magnetite://ui/settings",
+            "doxaiz://ui/settings",
             "http://192.168.1.4:3000/",
             "not a url",
         ] {

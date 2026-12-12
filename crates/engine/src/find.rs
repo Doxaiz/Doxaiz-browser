@@ -1,5 +1,5 @@
 //! Find in page: our find bar, a small window at the top right of the page
-//! it searches, with our UI at `magnetite://ui/find`. It takes the keyboard
+//! it searches, with our UI at `doxaiz://ui/find`. It takes the keyboard
 //! and stays while its page is on screen; it closes when the page is hidden,
 //! loads another document or closes. One bar is open at a time.
 //!
@@ -21,7 +21,7 @@ use crate::engine::{Engine, WindowId};
 use crate::events::{ContentId, Shortcut};
 use crate::overlay::Slot;
 
-const URL: &str = "magnetite://ui/find";
+const URL: &str = "doxaiz://ui/find";
 const WIDTH: i32 = 456;
 const HEIGHT: i32 = 44;
 /// Distance from the page's top and right edges.

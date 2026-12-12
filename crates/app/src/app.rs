@@ -170,9 +170,9 @@ const PROMPT_SETTLE: std::time::Duration = std::time::Duration::from_secs(1);
 const NOTE_MS: u64 = 3000;
 
 /// The page of the first start: sync, import, a few keys (`Welcome.tsx`).
-const WELCOME_URL: &str = "magnetite://ui/welcome";
+const WELCOME_URL: &str = "doxaiz://ui/welcome";
 /// The page behind "All downloads" (`DownloadsPage.tsx`).
-const DOWNLOADS_URL: &str = "magnetite://ui/downloads";
+const DOWNLOADS_URL: &str = "doxaiz://ui/downloads";
 
 /// A sidebar tab being dragged over the page area (drop-zone overlay).
 #[derive(Default)]
@@ -224,7 +224,7 @@ enum LinkVariant {
     Markdown,
 }
 
-/// What the centred command palette (`magnetite://ui/command`) is opened for.
+/// What the centred command palette (`doxaiz://ui/command`) is opened for.
 /// Every command-bar prompt uses it, so they all appear in the same place.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -390,7 +390,7 @@ impl MagnetiteApp {
     /// page asks for its data again (`SettingsPage.tsx`).
     fn tell_settings_pages(&self, engine: &Engine) {
         let js = r#"window.dispatchEvent(new Event("magnetite-settings-changed"))"#;
-        for page in self.own_page_tabs("magnetite://ui/settings") {
+        for page in self.own_page_tabs("doxaiz://ui/settings") {
             engine.content_ui_eval(page, js);
         }
     }

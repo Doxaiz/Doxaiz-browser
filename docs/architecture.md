@@ -6,7 +6,7 @@
 │ ┌──────────────┐ ┌──────────────────────────────────────────────────────┐ │
 │ │ sidebar view │ │ content panel (empty; only defines the rectangle)    │ │
 │ │ Alloy browser│ │   ┌────────────── content window (child) ─────────┐  │ │
-│ │ magnetite://ui/  │ │   │ Chrome-style browser = one loaded tab         │  │ │
+│ │ doxaiz://ui/  │ │   │ Chrome-style browser = one loaded tab         │  │ │
 │ │ React + TS   │ │   │ (extensions, PDF viewer, permissions)         │  │ │
 │ └──────────────┘ │   └───────────────────────────────────────────────┘  │ │
 │                  └──────────────────────────────────────────────────────┘ │

@@ -1,6 +1,6 @@
 # Settings
 
-Settings are a page of Magnetite's own, `magnetite://ui/settings`, opened as
+Settings are a page of Magnetite's own, `doxaiz://ui/settings`, opened as
 a tab. A list of sections on the left, the settings of the chosen section on
 the right. What each setting does is in the spec of its feature.
 
@@ -91,7 +91,7 @@ A section's name has no "&": "Tabs and archive".
 - **Network** has where website addresses are looked up and clearing the
   DNS cache (`dns.md`).
 
-The address names the section: `magnetite://ui/settings#links`.
+The address names the section: `doxaiz://ui/settings#links`.
 
 ## Spaces, Profiles, Favorites and Bookmarks
 
@@ -176,13 +176,13 @@ Four sections of the group Organization:
   does; a list with one choice shows it on its button too.
 - **Bookmarks**: one card for the bookmarks of one space, chosen from a
   list that starts with the space in front
-  (`magnetite://ui/settings#bookmarks=<id>` starts with that space): how
+  (`doxaiz://ui/settings#bookmarks=<id>` starts with that space): how
   many, "Add pinned tabs to bookmarks" (copy or move), "Import a bookmarks
   file" into that space and "Delete bookmarks"; the texts name the space,
   in its color. A second card exports the bookmarks of any spaces to a
   file (`bookmarks.md`).
 
-The page of a space (`magnetite://ui/settings#spaces=<id>`) is headed by
+The page of a space (`doxaiz://ui/settings#spaces=<id>`) is headed by
 the space's own icon and name, with a line that says the page is about
 this space alone. "All spaces", above the name, and the browser's Back
 lead to the list. The page has all that is the space's own: its name and

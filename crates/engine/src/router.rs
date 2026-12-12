@@ -68,9 +68,9 @@ impl BrowserSideHandler for UiQueryHandler {
     }
 }
 
-/// `magnetite://ui/...`: the sidebar and internal pages, the only callers allowed.
+/// `doxaiz://ui/...`: the sidebar and internal pages, the only callers allowed.
 pub fn is_ui_url(url: &str) -> bool {
-    url.starts_with("magnetite://ui/")
+    url.starts_with("doxaiz://ui/")
 }
 
 /// The address the app is told a query comes from, or `None` for a caller
@@ -200,23 +200,23 @@ mod tests {
             |shown: &str, loaded: Option<&str>| query_origin(shown, loaded.map(str::to_string));
         assert_eq!(
             from(
-                "magnetite://ui/settings#sync",
-                Some("magnetite://ui/settings#general")
+                "doxaiz://ui/settings#sync",
+                Some("doxaiz://ui/settings#general")
             )
             .as_deref(),
-            Some("magnetite://ui/settings#general")
+            Some("doxaiz://ui/settings#general")
         );
         // The sidebar after `history.replaceState(null, "", "/settings")`.
         assert_eq!(
-            from("magnetite://ui/settings", Some("magnetite://ui/")).as_deref(),
-            Some("magnetite://ui/")
+            from("doxaiz://ui/settings", Some("doxaiz://ui/")).as_deref(),
+            Some("doxaiz://ui/")
         );
         // A website, a window that left our UI, and one nothing is known about.
         assert_eq!(
             from("https://example.org/", Some("https://example.org/")),
             None
         );
-        assert_eq!(from("https://example.org/", Some("magnetite://ui/")), None);
-        assert_eq!(from("magnetite://ui/", None), None);
+        assert_eq!(from("https://example.org/", Some("doxaiz://ui/")), None);
+        assert_eq!(from("doxaiz://ui/", None), None);
     }
 }

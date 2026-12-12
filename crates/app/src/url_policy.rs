@@ -2,7 +2,7 @@
 //!
 //! A page asking for a new tab turns into a load Magnetite starts itself, and
 //! Chromium checks those less strictly than links: it would open `data:`
-//! pages, our own `magnetite://ui/` pages or files. So every way in has a
+//! pages, our own `doxaiz://ui/` pages or files. So every way in has a
 //! list: web addresses always, internal and local pages only when the user
 //! (or Magnetite's own UI) asks, script and data addresses never.
 
@@ -44,7 +44,7 @@ pub fn allowed(url: &str, source: Source) -> bool {
         ("http" | "https", _) => rest.starts_with("//"),
         ("about", _) => rest == "blank",
         ("blob", User | Page) => true,
-        ("magnetite", User) => rest.starts_with("//ui/"),
+        ("doxaiz", User) => rest.starts_with("//ui/"),
         ("chrome" | "chrome-extension", User | Chromium) => rest.starts_with("//"),
         ("file", User | OtherApp | Drop) => rest.starts_with("//"),
         ("view-source", User) => true,
@@ -82,7 +82,7 @@ mod tests {
             "file:///etc/passwd",
             "view-source:https://example.org",
             "blob:https://example.org/uuid",
-            "magnetite://ui/settings",
+            "doxaiz://ui/settings",
             "about:blank",
             "javascript:alert(1)//https://example.org",
             "https:example.org",
@@ -111,9 +111,11 @@ mod tests {
 
     #[test]
     fn internal_and_local_pages_only_from_trusted_sources() {
-        assert!(allowed("magnetite://ui/settings", User));
-        assert!(!allowed("magnetite://ui/settings", Page));
-        assert!(!allowed("magnetite://ui/settings", Stored));
+        assert!(allowed("doxaiz://ui/settings", User));
+        assert!(!allowed("magnetite://ui/settings", User));
+        assert!(!allowed("doxaiz://sync?server=https://sync.example.org", User));
+        assert!(!allowed("doxaiz://ui/settings", Page));
+        assert!(!allowed("doxaiz://ui/settings", Stored));
         assert!(allowed("chrome://extensions/", User));
         assert!(allowed("chrome://extensions/?id=x", Chromium));
         assert!(!allowed("chrome://settings", Page));
@@ -122,7 +124,7 @@ mod tests {
         assert!(!allowed("file:///etc/passwd", Page));
         assert!(!allowed("file:///etc/passwd", Stored));
         assert!(allowed("file:///Users/me/a.pdf", Drop));
-        assert!(!allowed("magnetite://ui/settings", Drop));
+        assert!(!allowed("doxaiz://ui/settings", Drop));
         assert!(!allowed("chrome://settings", Drop));
         assert!(!allowed("view-source:file:///Users/me/a.html", Drop));
         assert!(allowed("blob:https://example.org/uuid", Page));

@@ -4,7 +4,7 @@
 //! `DevTools` docked in a Chrome tab window, which Magnetite's are not.
 //!
 //! The button in the `DevTools` toolbar (`devtools_menu.js`) turns it on and
-//! off. While on, a bar of Magnetite's own (`magnetite://ui/device`) sits
+//! off. While on, a bar of Magnetite's own (`doxaiz://ui/device`) sits
 //! above the page in the page area with the choices; the page sits below
 //! it at the device's size (scaled to the zoom), with handles on its right,
 //! bottom and corner to resize it in "Responsive". The page is emulated over
@@ -204,7 +204,7 @@ impl Engine {
         }
         let mut client = MagnetiteClient::overlay();
         let mut delegate = BarViewDelegate::new();
-        let url = format!("magnetite://ui/device?page={id}");
+        let url = format!("doxaiz://ui/device?page={id}");
         let Some(bar) = browser_view_create(
             Some(&mut client),
             Some(&CefString::from(url.as_str())),

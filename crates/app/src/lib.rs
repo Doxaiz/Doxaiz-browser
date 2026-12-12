@@ -30,7 +30,7 @@ struct Cli {
     /// Directory with the built sidebar UI (defaults to the bundle's Resources/ui or crates/ui/web/dist).
     #[arg(long, env = "MAGNETITE_UI_DIR")]
     ui_dir: Option<PathBuf>,
-    /// Load the sidebar from this URL instead of `magnetite://ui/` (e.g. a Vite dev server).
+    /// Load the sidebar from this URL instead of `doxaiz://ui/` (e.g. a Vite dev server).
     #[arg(long, env = "MAGNETITE_UI_URL")]
     ui_url: Option<String>,
     /// Development: skip the macOS keychain for cookie encryption.

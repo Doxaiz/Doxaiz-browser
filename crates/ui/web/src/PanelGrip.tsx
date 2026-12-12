@@ -10,7 +10,7 @@ const CLEAR = new URLSearchParams(location.search).has("clear");
 
 /**
  * The strip beyond a floating web panel's far edge on Linux
- * (magnetite://ui/panel-grip), part of the panel's own window and as high as
+ * (doxaiz://ui/panel-grip), part of the panel's own window and as high as
  * it. Drag it to change the panel's width, double-click for the usual one.
  * Like the dividers on macOS, a short line shows in its middle while hovered,
  * a longer one in brass while dragged. See-through where the CEF can do it,

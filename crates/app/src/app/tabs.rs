@@ -22,7 +22,7 @@ pub(super) struct StartLoads {
 }
 
 /// The list of the tabs `Ctrl+Tab` goes through (`Switcher.tsx`).
-const SWITCHER_URL: &str = "magnetite://ui/switcher";
+const SWITCHER_URL: &str = "doxaiz://ui/switcher";
 /// Its width and the height of one of its rows, in points at the normal
 /// text size (`.switcher .result`).
 const SWITCHER_WIDTH: f64 = 440.0;
@@ -559,7 +559,7 @@ impl MagnetiteApp {
                 .map(|(_, t)| (t.url.clone(), t.home_url.clone()))
                 .unwrap_or_default();
             // Magnetite's own pages are served by the default context only.
-            let profile = if url.starts_with("magnetite://") {
+            let profile = if url.starts_with("doxaiz://") {
                 None
             } else {
                 s.context(s.profile_for_tab(tab_id).as_deref())
@@ -1037,7 +1037,7 @@ impl MagnetiteApp {
             trace(|| format!("not opening {source:?} address with this scheme"));
             return None;
         }
-        let title = if url.starts_with("magnetite://ui/settings") {
+        let title = if url.starts_with("doxaiz://ui/settings") {
             magnetite_ui::t!("common.settings").to_string()
         } else if url.starts_with(WELCOME_URL) {
             magnetite_ui::t!("app.pages.welcome").to_string()
@@ -1053,7 +1053,7 @@ impl MagnetiteApp {
             // The part after `#` is a place in the page (a section of
             // Settings), not another page.
             let page = |u: &str| u.split_once('#').map_or(u, |(page, _)| page).to_string();
-            if url.starts_with("magnetite://")
+            if url.starts_with("doxaiz://")
                 && let Some(existing) = s
                     .active_space()
                     .today
@@ -1300,7 +1300,7 @@ impl MagnetiteApp {
     /// profile: reusing the old one would run the website in the default
     /// profile, also in a private space.
     pub(super) fn load_in_tab(&self, engine: &Engine, tab_id: &str, url: &str) {
-        let ours = |u: &str| u.starts_with("magnetite://");
+        let ours = |u: &str| u.starts_with("doxaiz://");
         let (content, swap) = self.with_state(|s| {
             let content = s.runtime.get(tab_id).and_then(|r| r.content);
             let swap = s

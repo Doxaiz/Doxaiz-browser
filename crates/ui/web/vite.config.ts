@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-// Built assets are served by the browser at magnetite://ui/, so paths must be relative.
+// Built assets are served by the browser at doxaiz://ui/, so paths must be relative.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   base: "./",

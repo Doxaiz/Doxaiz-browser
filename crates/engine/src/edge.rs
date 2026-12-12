@@ -7,7 +7,7 @@
 //!   order, and the frame's resize border keeps working. A finger on a
 //!   touch screen moves the pointer as well.
 //! - Wayland: a program hears of the pointer only over its own windows. A
-//!   slim see-through page of our UI (`magnetite://ui/edge`) lies over the
+//!   slim see-through page of our UI (`doxaiz://ui/edge`) lies over the
 //!   zone in a window of its own, as on macOS, and says when the pointer
 //!   arrives or leaves, or a finger touches it.
 
@@ -19,7 +19,7 @@ use crate::client::MagnetiteClient;
 use crate::engine::{Engine, WindowId};
 
 /// The zone's page under Wayland.
-const EDGE_URL: &str = "magnetite://ui/edge";
+const EDGE_URL: &str = "doxaiz://ui/edge";
 /// How often the pointer is looked at under X11: quick enough to feel
 /// immediate, as on Windows.
 const EVERY_MS: i64 = 80;

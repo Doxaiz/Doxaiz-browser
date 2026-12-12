@@ -46,7 +46,7 @@ export function LibraryButton({ opens, keys, onOpen, menu }: { opens: LibraryVie
             { label: t("sidebar.library_button.downloads"), icon: <DownloadIcon width={16} height={16} />, hint: keysLabel(keys.downloads) || undefined, onClick: () => onOpen("downloads") },
             { label: t("sidebar.library_button.archive"), icon: <Archive width={16} height={16} />, hint: keysLabel(keys.archive) || undefined, onClick: () => onOpen("archive") },
             SEPARATOR,
-            { label: t("common.settings"), icon: <SettingsIcon width={16} height={16} />, hint: keysLabel(keys.settings) || undefined, onClick: () => void send({ cmd: "new_tab", url: "magnetite://ui/settings" }) },
+            { label: t("common.settings"), icon: <SettingsIcon width={16} height={16} />, hint: keysLabel(keys.settings) || undefined, onClick: () => void send({ cmd: "new_tab", url: "doxaiz://ui/settings" }) },
           ]);
         }}
       >
@@ -79,7 +79,7 @@ export function LibraryButton({ opens, keys, onOpen, menu }: { opens: LibraryVie
           <span className="hint">{keysLabel(keys.archive)}</span>
         </button>
         <hr />
-        <button role="menuitem" onClick={() => send({ cmd: "new_tab", url: "magnetite://ui/settings" })}>
+        <button role="menuitem" onClick={() => send({ cmd: "new_tab", url: "doxaiz://ui/settings" })}>
           <SettingsIcon width={18} height={18} />
           {t("common.settings")}
           <span className="hint">{keysLabel(keys.settings)}</span>

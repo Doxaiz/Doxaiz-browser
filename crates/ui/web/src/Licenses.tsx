@@ -1,4 +1,4 @@
-// Licence texts (magnetite://ui/licenses): Magnetite's own licence and the
+// Licence texts (doxaiz://ui/licenses): Magnetite's own licence and the
 // notices of the open-source software it contains, both built into the UI
 // so they always match this build. Chromium's own list is chrome://credits.
 import { useEffect, useState } from "react";

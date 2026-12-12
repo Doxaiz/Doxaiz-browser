@@ -28,7 +28,7 @@ a subject into its title shares that with the link.
 
 ## The link
 
-`magnetite://ui/shared#v1.<data>`
+`doxaiz://ui/shared#v1.<data>`
 
 - `<data>` is base64url, without padding, of the raw deflate of a JSON
   text.

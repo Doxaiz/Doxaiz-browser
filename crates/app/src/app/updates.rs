@@ -387,7 +387,7 @@ impl MagnetiteApp {
             self.update_json()
         );
         engine.notifications_eval(&js);
-        for page in self.own_page_tabs("magnetite://ui/settings") {
+        for page in self.own_page_tabs("doxaiz://ui/settings") {
             engine.content_ui_eval(page, &js);
         }
     }

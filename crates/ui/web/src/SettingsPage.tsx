@@ -1,4 +1,4 @@
-// Full-page settings, opened as its own tab (magnetite://ui/settings).
+// Full-page settings, opened as its own tab (doxaiz://ui/settings).
 import { DeveloperSection } from "./settings/DeveloperSection";
 import { ProtectedVideoSection } from "./settings/ProtectedVideoSection";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -277,7 +277,7 @@ export function SettingsPage() {
           </Group>
           <Group title={t("settings.general.first_start.title")}>
           <Field side label={t("settings.general.first_start.welcome.label")} hint={t("settings.general.first_start.welcome.hint")}>
-            <button className="btn" onClick={() => void send({ cmd: "new_tab", url: "magnetite://ui/welcome" })}>{t("settings.general.first_start.welcome.show")}</button>
+            <button className="btn" onClick={() => void send({ cmd: "new_tab", url: "doxaiz://ui/welcome" })}>{t("settings.general.first_start.welcome.show")}</button>
           </Field>
           </Group>
         </>

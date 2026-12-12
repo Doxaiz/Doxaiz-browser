@@ -1,4 +1,4 @@
-// The welcome page (magnetite://ui/welcome): the app opens it once, as a tab,
+// The welcome page (doxaiz://ui/welcome): the app opens it once, as a tab,
 // at the first start, and Settings → General or the command bar open it
 // again. It asks first whether this is a new start or one more device of a
 // sync chain, and then only what that leaves open: tabs from another

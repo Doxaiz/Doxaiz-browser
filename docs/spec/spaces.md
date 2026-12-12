@@ -159,7 +159,7 @@ follows the language Magnetite runs in.
   (Profile, or New profile for this favorite…).
 - A tab or peek opened from a page keeps the profile of that page, unless
   a rule opens its site as an isolated tab ("Links from other apps").
-- Magnetite's own pages (`magnetite://`) always run in the default profile.
+- Magnetite's own pages (`doxaiz://`) always run in the default profile.
 - The default profile is the same at every start: Chromium's `Default`
   folder, whichever profile a window was last used in. (Chromium by
   itself starts with the profile used last, which would run every space

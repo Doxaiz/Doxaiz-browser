@@ -1,4 +1,4 @@
-// The tab switcher (magnetite://ui/switcher): the tabs Ctrl+Tab goes through
+// The tab switcher (doxaiz://ui/switcher): the tabs Ctrl+Tab goes through
 // while Ctrl is held, by last use, with the one it stands on marked. It
 // only shows: the app counts the presses and chooses the tab when Ctrl is
 // let go, and this window never has the keyboard.

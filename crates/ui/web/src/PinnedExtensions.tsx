@@ -99,7 +99,7 @@ export function moreExtensionsMenu(rest: ExtensionInfo[]): MenuItem[] {
   return [
     ...rest.map((e) => ({ label: e.name, icon: <ExtensionIcon extension={e} />, onClick: () => void send({ cmd: "open_extension", id: e.id }) })),
     ...(rest.length > 0 ? [SEPARATOR] : []),
-    { label: t("sidebar.extensions.manage"), onClick: () => void send({ cmd: "new_tab", url: "magnetite://ui/settings#extensions" }) },
+    { label: t("sidebar.extensions.manage"), onClick: () => void send({ cmd: "new_tab", url: "doxaiz://ui/settings#extensions" }) },
   ];
 }
 

@@ -15,7 +15,7 @@ use crate::frame::FrameState;
 pub trait EngineDelegate: Send + Sync + 'static {
     fn on_event(&self, engine: &Engine, event: EngineEvent);
     /// A command from one of Magnetite's own pages (`window.magnetiteQuery`);
-    /// `origin` is the URL that page was loaded from (`magnetite://ui/...`),
+    /// `origin` is the URL that page was loaded from (`doxaiz://ui/...`),
     /// so the app can keep some commands to one page. Returns the response JSON or
     /// an error message.
     fn on_ui_query(&self, engine: &Engine, origin: &str, request: &str) -> Result<String, String>;
@@ -601,7 +601,7 @@ impl Engine {
         }
     }
 
-    /// `url` is Magnetite's UI: `magnetite://ui/`, or the development server
+    /// `url` is Magnetite's UI: `doxaiz://ui/`, or the development server
     /// the sidebar was pointed at (`--ui-url`).
     pub(crate) fn is_own_ui(&self, url: &str) -> bool {
         let dev = &self.config.ui_url;

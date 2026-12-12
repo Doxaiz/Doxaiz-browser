@@ -1,4 +1,4 @@
-// The command palette page (magnetite://ui/command?mode=…&side=…&tab=…), shown
+// The command palette page (doxaiz://ui/command?mode=…&side=…&tab=…), shown
 // in a floating window centred over the page area. Every command-bar prompt
 // opens here. The window follows this page's height; Esc, a pick, or a click
 // anywhere else closes it.
@@ -50,7 +50,7 @@ export function CommandPalette() {
           state={state}
           onClose={close}
           onOpenArchive={() => { send({ cmd: "show_archive" }); close(); }}
-          onOpenSettings={() => { send({ cmd: "new_tab", url: "magnetite://ui/settings" }); close(); }}
+          onOpenSettings={() => { send({ cmd: "new_tab", url: "doxaiz://ui/settings" }); close(); }}
         />
       )}
     </div>

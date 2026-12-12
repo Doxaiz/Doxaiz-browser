@@ -59,7 +59,7 @@ function meta(d: DownloadEntry): string {
 }
 
 /** Magnetite's own page with the whole list (`DownloadsPage.tsx`). */
-const ALL_DOWNLOADS = "magnetite://ui/downloads";
+const ALL_DOWNLOADS = "doxaiz://ui/downloads";
 
 /** `groups` with a line between them, the empty ones left out. */
 function grouped(...groups: MenuItem[][]): MenuItem[] {
