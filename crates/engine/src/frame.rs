@@ -1333,7 +1333,7 @@ wrap_window_delegate! {
             let mut bv = View::from(&body);
             window.add_child_view(Some(&mut bv));
             column.set_flex_for_view(Some(&mut bv), 1);
-            window.set_title(Some(&CefString::from("Magnetite")));
+            window.set_title(Some(&CefString::from("Doxaiz")));
             // The taskbar, its preview and Alt+Tab show the window's own
             // icon: Chromium's, unless it is set. macOS shows the app's.
             #[cfg(not(target_os = "macos"))]
@@ -1552,17 +1552,17 @@ wrap_window_delegate! {
     }
 }
 
-/// Name our windows `magnetite` for the desktop: the Wayland app ID and the
+/// Name our windows `doxaiz` for the desktop: the Wayland app ID and the
 /// X11 window class, so docks and task bars match them to
-/// `magnetite.desktop` (its `StartupWMClass`) and show its icon. Without
+/// `magnetite.desktop` (its `StartupWMClass`) and show the Doxaiz icon. Without
 /// them CEF leaves Chromium's defaults. For `linux_window_properties`.
 pub(crate) fn set_linux_window_properties(
     properties: Option<&mut LinuxWindowProperties>,
 ) -> ::std::os::raw::c_int {
     let Some(p) = properties else { return 0 };
-    p.wayland_app_id = cef_owned("magnetite");
-    p.wm_class_class = cef_owned("magnetite");
-    p.wm_class_name = cef_owned("magnetite");
+    p.wayland_app_id = cef_owned("doxaiz");
+    p.wm_class_class = cef_owned("doxaiz");
+    p.wm_class_name = cef_owned("doxaiz");
     1
 }
 
