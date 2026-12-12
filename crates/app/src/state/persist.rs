@@ -592,18 +592,10 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(AppState::saved_language(&dir).as_deref(), Some("ru"));
 
-        std::fs::write(
-            dir.join("state.json"),
-            r#"{"settings":{"language":"en"}}"#,
-        )
-        .unwrap();
+        std::fs::write(dir.join("state.json"), r#"{"settings":{"language":"en"}}"#).unwrap();
         assert_eq!(AppState::saved_language(&dir).as_deref(), Some("en"));
 
-        std::fs::write(
-            dir.join("state.json"),
-            r#"{"settings":{"language":null}}"#,
-        )
-        .unwrap();
+        std::fs::write(dir.join("state.json"), r#"{"settings":{"language":null}}"#).unwrap();
         assert_eq!(AppState::saved_language(&dir), None);
         let _ = std::fs::remove_dir_all(&dir);
     }
