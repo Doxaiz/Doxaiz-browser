@@ -51,7 +51,9 @@ export function TopBar() {
   // Focus rings take the active space's colour, as in the sidebar.
   const space = state.sidebar.spaces.find((s) => s.id === state.active_space);
   const flattenTabs = (nodes: SidebarNode[]): TabItem[] => nodes.flatMap((node) => node.kind === "tab" ? [node] : flattenTabs(node.children));
-  const tabs = space ? [...flattenTabs(space.pinned), ...space.today.map((tab) => ({ ...tab, kind: "tab" as const }))] : [];
+  const pinnedTabs = space ? flattenTabs(space.pinned) : [];
+  const todayTabs = space?.today ?? [];
+  const tabs = [...pinnedTabs, ...todayTabs];
   // Extensions that would squeeze the address wait behind the button at the
   // end of the icons. Lengths on the page grow with the text size: the one
   // this render's state asks for, which `applyAppearance` sets after it.
@@ -68,9 +70,9 @@ export function TopBar() {
       {/* Yandex-style order: tabs above the navigation and address row. */}
       <div className="topbar-tabs titlebar-drag" style={{ paddingLeft: IS_MAC ? 86 : 8, paddingRight: IS_MAC ? 0 : 8 }} role="toolbar" aria-label={t("sidebar.tabs_on_top.label")}>
         <div className="topbar-tab-list">
-          {tabs.map((tab) => (
-            <div key={tab.id} className="topbar-tab no-drag" data-active={state.active_tab === tab.id || undefined}>
-              <button className="topbar-tab-title" aria-pressed={state.active_tab === tab.id} title={tab.title || hostOf(tab.url)} onClick={() => send({ cmd: "activate_tab", id: tab.id })} onAuxClick={(e) => e.button === 1 && send({ cmd: "close_tab", id: tab.id })}>
+          {tabs.map((tab, index) => (
+            <div key={tab.id} className="topbar-tab no-drag" data-active={state.active_tab === tab.id || undefined} data-pinned={index < pinnedTabs.length || undefined} data-section-start={index === pinnedTabs.length && pinnedTabs.length > 0 && todayTabs.length > 0 || undefined}>
+              <button className="topbar-tab-title" aria-label={tab.title || hostOf(tab.url)} aria-pressed={state.active_tab === tab.id} title={tab.title || hostOf(tab.url)} onClick={() => send({ cmd: "activate_tab", id: tab.id })} onAuxClick={(e) => e.button === 1 && send({ cmd: "close_tab", id: tab.id })}>
                 <Favicon url={tab.url} src={state.runtime[tab.id]?.favicon} loading={state.runtime[tab.id]?.loading} />
                 <span className="topbar-tab-label">{tab.title || hostOf(tab.url)}</span>
               </button>

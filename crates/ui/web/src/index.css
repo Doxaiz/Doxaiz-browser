@@ -321,7 +321,16 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .topbar-tabs { display: flex; align-items: center; gap: 6px; height: 42px; min-height: 42px; padding-top: 3px; overflow: hidden; border-bottom: 1px solid var(--line); background: linear-gradient(105deg, color-mix(in srgb, var(--space) 9%, var(--bg)), var(--bg) 72%); }
 .topbar-tab-list { display: flex; align-items: center; gap: 3px; min-width: 0; flex: 1; height: 100%; overflow-x: auto; scrollbar-width: none; }
 .topbar-tab-list::-webkit-scrollbar { display: none; }
-.topbar-tab { display: flex; align-items: center; min-width: 104px; max-width: 220px; height: 34px; border: 1px solid transparent; border-bottom: 0; border-radius: 10px 10px 5px 5px; color: var(--secondary); background: transparent; transition: background-color 120ms, color 120ms; }
+.topbar-tab { position: relative; display: flex; flex: 1 1 150px; align-items: center; min-width: 88px; max-width: 220px; height: 34px; border: 1px solid transparent; border-bottom: 0; border-radius: 10px 10px 5px 5px; color: var(--secondary); background: transparent; transition: background-color 120ms, color 120ms; }
+/* A quiet separator distinguishes persistent pinned pages from this session's
+   tabs without adding a second row of group controls. */
+.topbar-tab[data-section-start] { margin-left: 5px; }
+.topbar-tab[data-section-start]::before { content: ""; position: absolute; left: -5px; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
+/* Persistent pages use a favicon-sized footprint, with their full names kept
+   in the tooltip and accessible button label. */
+.topbar-tab[data-pinned] { flex: 0 0 64px; min-width: 64px; max-width: 64px; }
+.topbar-tab[data-pinned] .topbar-tab-title { justify-content: center; padding: 0; }
+.topbar-tab[data-pinned] .topbar-tab-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 .topbar-tab:hover:not([data-active]) { color: var(--fg); background: rgb(var(--ink) / 0.055); }
 .topbar-tab[data-active] { color: var(--fg); background: var(--surface); border-color: var(--line); box-shadow: 0 1px 3px rgb(0 0 0 / calc(0.07 * var(--shade))); }
 .topbar-tab-title { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; height: 100%; padding: 0 6px 0 9px; text-align: left; font-size: 12.5px; }
