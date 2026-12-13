@@ -89,6 +89,13 @@ export function TopBar() {
   // of their cells as though it were an independent tab from this strip.
   const splitTabIds = new Set(state.splits.flatMap((split) => splitIds(split)));
   const tabs = [...pinnedTabs, ...todayTabs];
+  // A compact count on the first visible cell keeps split pairs recognizable
+  // in the tab strip, borrowing the glanceable group counters of Yandex tabs.
+  const splitCounts = new Map<string, number>();
+  for (const split of state.splits) {
+    const visible = splitIds(split).filter((id) => tabs.some((tab) => tab.id === id));
+    if (visible.length > 1) splitCounts.set(visible[0]!, visible.length);
+  }
   // Extensions that would squeeze the address wait behind the button at the
   // end of the icons. Lengths on the page grow with the text size: the one
   // this render's state asks for, which `applyAppearance` sets after it.
@@ -101,7 +108,7 @@ export function TopBar() {
   return (
     <div
       className="topbar titlebar-drag"
-      style={{ ["--space" as string]: accentCss(space?.accent), ["--bg" as string]: state.chrome, ...windowBackground("topbar", state.chrome, state.active_space, lookOf(state.settings.appearance, state.active_space), dockedSide(state.settings.appearance), space?.accent) }}
+      style={{ ["--space" as string]: accentCss(space?.accent), ["--space-soft" as string]: accentCss(space?.accent, 0.14), ["--bg" as string]: state.chrome, ...windowBackground("topbar", state.chrome, state.active_space, lookOf(state.settings.appearance, state.active_space), dockedSide(state.settings.appearance), space?.accent) }}
       onDoubleClick={(e) => e.target === e.currentTarget && send({ cmd: "window_maximize" })}
       // Chromium does not tell which part of the window a press went to (`page_keyboard.rs`).
       onPointerDownCapture={() => IS_LINUX && send({ cmd: "bar_pressed" })}
@@ -130,6 +137,7 @@ export function TopBar() {
               className="topbar-tab no-drag"
               data-active={state.active_tab === tab.id || undefined}
               data-pinned={index < pinnedTabs.length || undefined}
+              data-split={splitTabIds.has(tab.id) || undefined}
               data-section-start={index === pinnedTabs.length && pinnedTabs.length > 0 && todayTabs.length > 0 || undefined}
               data-drop-before={dropTarget?.id === tab.id && dropTarget.side === "left" || undefined}
               data-drop-after={dropTarget?.id === tab.id && dropTarget.side === "right" || undefined}
@@ -161,6 +169,7 @@ export function TopBar() {
             >
               <button className="topbar-tab-title" aria-label={tab.title || hostOf(tab.url)} aria-pressed={state.active_tab === tab.id} title={tab.title || hostOf(tab.url)} onClick={() => send({ cmd: "activate_tab", id: tab.id })} onAuxClick={(e) => e.button === 1 && send({ cmd: "close_tab", id: tab.id })}>
                 <Favicon url={tab.url} src={state.runtime[tab.id]?.favicon} loading={state.runtime[tab.id]?.loading} />
+                {splitCounts.has(tab.id) && <span className="topbar-tab-group-count" aria-hidden="true">{splitCounts.get(tab.id)}</span>}
                 <span className="topbar-tab-label">{tab.title || hostOf(tab.url)}</span>
                 <UnreadCount count={state.runtime[tab.id]?.unread_count} />
               </button>
