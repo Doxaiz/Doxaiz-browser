@@ -22,6 +22,7 @@ const ADDRESS_MIN = 240;
 /** What the navigation row holds besides the address and extensions: the
  * sidebar and navigation buttons, their gaps and the row's side padding. */
 const RESERVED = 8 + 4 * SLOT + 3 * SLOT + 3 * 8 + 8;
+const tabScrollBehavior = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
 export function TopBar() {
   const [state, setState] = useState<UiState | null>(null);
@@ -69,7 +70,7 @@ export function TopBar() {
     const left = tabRect.left - listRect.left + list.scrollLeft;
     const right = left + tabRect.width;
     const target = left < list.scrollLeft ? left : right > list.scrollLeft + list.clientWidth ? right - list.clientWidth : null;
-    if (target !== null) list.scrollTo({ left: target, behavior: "smooth" });
+    if (target !== null) list.scrollTo({ left: target, behavior: tabScrollBehavior() });
   }, [state?.active_tab, width, tabScroll.left, tabScroll.right]);
   const appearance = state?.settings.appearance;
   useLayoutEffect(() => {
@@ -178,7 +179,7 @@ export function TopBar() {
   };
   const scrollTabs = (direction: -1 | 1) => {
     const list = tabListRef.current;
-    if (list) list.scrollBy({ left: direction * Math.max(144, list.clientWidth * 0.72), behavior: "smooth" });
+    if (list) list.scrollBy({ left: direction * Math.max(144, list.clientWidth * 0.72), behavior: tabScrollBehavior() });
   };
   return (
     <div

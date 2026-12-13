@@ -39,6 +39,7 @@ export function NewTabPage() {
   const [tileSaving, setTileSaving] = useState(false);
   const customizePanelRef = useRef<HTMLDivElement>(null);
   const customizeButtonRef = useRef<HTMLButtonElement>(null);
+  const addTileButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => subscribe(setState), []);
   useEffect(() => setLayout(savedLayout()), []);
   useEffect(() => {
@@ -103,6 +104,7 @@ export function NewTabPage() {
       setTileAddress("");
       setTileTitle("");
       setAddingTile(false);
+      addTileButtonRef.current?.focus();
     } catch (error) {
       setTileError(error instanceof Error ? error.message : String(error));
     } finally {
@@ -114,7 +116,16 @@ export function NewTabPage() {
     setTileAddress("");
     setTileTitle("");
     setTileError(null);
+    addTileButtonRef.current?.focus();
   };
+  useEffect(() => {
+    if (!isPrivate) return;
+    setCustomizing(false);
+    setAddingTile(false);
+    setTileAddress("");
+    setTileTitle("");
+    setTileError(null);
+  }, [isPrivate]);
   const updateLayout = (patch: Partial<TableauLayout>) => {
     setLayout((current) => {
       const next = { ...current, ...patch };
@@ -154,7 +165,7 @@ export function NewTabPage() {
                   <span>{tab.title || hostOf(tab.url)}</span>
                 </button>
               ))}
-              <button type="button" className="newtab-tile newtab-tile-add" title={t("page.new_tab.add_site")} onClick={() => { setAddingTile(true); setTileError(null); }}>
+              <button ref={addTileButtonRef} type="button" className="newtab-tile newtab-tile-add" title={t("page.new_tab.add_site")} onClick={() => { setAddingTile(true); setTileError(null); }}>
                 <Plus width={22} height={22} />
                 <span>{t("page.new_tab.add_site")}</span>
               </button>
