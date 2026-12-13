@@ -58,6 +58,7 @@ export function NewTabPage() {
   const [layout, setLayout] = useState<TableauLayout>(savedLayout);
   const [customizing, setCustomizing] = useState(false);
   const [addingTile, setAddingTile] = useState(false);
+  const [editingTile, setEditingTile] = useState<TabItem | null>(null);
   const [tileAddress, setTileAddress] = useState("");
   const [tileTitle, setTileTitle] = useState("");
   const [tileError, setTileError] = useState<string | null>(null);
@@ -75,6 +76,7 @@ export function NewTabPage() {
   const closeCustomization = useCallback((restoreFocus = false) => {
     setCustomizing(false);
     setAddingTile(false);
+    setEditingTile(null);
     setTileAddress("");
     setTileTitle("");
     setTileError(null);
@@ -185,7 +187,10 @@ export function NewTabPage() {
         { label: t("library.bookmarks.open_in_background"), onClick: () => send({ cmd: "new_tab", url: tab.url, background: true }) },
         { label: t("sidebar.tab_menu.copy_link"), onClick: () => navigator.clipboard?.writeText(tab.url) },
       ],
-      edit: [{ label: t("sidebar.tab_menu.duplicate_favorite"), onClick: () => send({ cmd: "duplicate_favorite", id: tab.id }) }],
+      edit: [
+        { label: t("common.rename"), onClick: () => { setCustomizing(true); setAddingTile(false); setEditingTile(tab); setTileAddress(""); setTileTitle(tab.custom_title ? tab.title : ""); setTileError(null); } },
+        { label: t("sidebar.tab_menu.duplicate_favorite"), onClick: () => send({ cmd: "duplicate_favorite", id: tab.id }) },
+      ],
       remove: activeSpace && [{ label: t("sidebar.tab_menu.remove_from_favorites"), danger: true, onClick: () => send({ cmd: "move_tab", id: tab.id, space: activeSpace.id, section: "today", index: 0 }) }],
     });
     setTileMenu({ x: event.clientX, y: event.clientY, items });
@@ -214,19 +219,24 @@ export function NewTabPage() {
   const addTile = async (event: React.FormEvent) => {
     event.preventDefault();
     const address = tileAddress.trim();
-    if (!address || tileSaving) return;
+    if ((!editingTile && !address) || tileSaving) return;
     setTileSaving(true);
     setTileError(null);
     try {
-      await send({
-        cmd: "add_favorite",
-        url: address,
-        profile: activeSpace ? { id: activeSpace.profile_id } : undefined,
-        title: tileTitle.trim() || undefined,
-      });
-      setTileAddress("");
+      if (editingTile) {
+        await send({ cmd: "rename_tab", id: editingTile.id, title: tileTitle.trim() });
+        setEditingTile(null);
+      } else {
+        await send({
+          cmd: "add_favorite",
+          url: address,
+          profile: activeSpace ? { id: activeSpace.profile_id } : undefined,
+          title: tileTitle.trim() || undefined,
+        });
+        setTileAddress("");
+        setAddingTile(false);
+      }
       setTileTitle("");
-      setAddingTile(false);
       (addTileButtonRef.current ?? customizeButtonRef.current)?.focus();
     } catch (error) {
       setTileError(error instanceof Error ? error.message : String(error));
@@ -236,6 +246,7 @@ export function NewTabPage() {
   };
   const cancelAddTile = () => {
     setAddingTile(false);
+    setEditingTile(null);
     setTileAddress("");
     setTileTitle("");
     setTileError(null);
@@ -245,6 +256,7 @@ export function NewTabPage() {
     if (!isPrivate) return;
     setCustomizing(false);
     setAddingTile(false);
+    setEditingTile(null);
     setTileAddress("");
     setTileTitle("");
     setTileError(null);
@@ -270,6 +282,7 @@ export function NewTabPage() {
     { label: t("page.new_tab.show_tableau"), enabled: layout.showTableau, toggle: () => {
       if (layout.showTableau) {
         setAddingTile(false);
+        setEditingTile(null);
         setTileAddress("");
         setTileTitle("");
         setTileError(null);
@@ -388,18 +401,18 @@ export function NewTabPage() {
               ))}
               {customizing && (
                 <div className="newtab-tile-item newtab-tile-add-item">
-                  <button ref={addTileButtonRef} type="button" className="newtab-tile newtab-tile-add" title={t("page.new_tab.add_site")} onClick={() => { setAddingTile(true); setTileError(null); }}>
+                  <button ref={addTileButtonRef} type="button" className="newtab-tile newtab-tile-add" title={t("page.new_tab.add_site")} onClick={() => { setEditingTile(null); setAddingTile(true); setTileError(null); }}>
                     <Plus width={22} height={22} />
                     <span>{t("page.new_tab.add_site")}</span>
                   </button>
                 </div>
               )}
             </div>
-            {addingTile && (
+            {(addingTile || editingTile) && (
               <form
                 ref={addTilePanelRef}
                 className="newtab-add-panel"
-                aria-label={t("page.new_tab.add_site")}
+                aria-label={editingTile ? t("common.rename") : t("page.new_tab.add_site")}
                 onSubmit={(event) => void addTile(event)}
                 onKeyDown={(event) => {
                   if (event.key === "Escape") {
@@ -409,13 +422,13 @@ export function NewTabPage() {
                   }
                 }}
               >
-                <strong>{t("page.new_tab.add_site")}</strong>
-                <input className="field" value={tileAddress} onChange={(event) => setTileAddress(event.target.value)} placeholder={t("page.new_tab.site_address")} aria-label={t("page.new_tab.site_address")} autoFocus />
-                <input className="field" value={tileTitle} onChange={(event) => setTileTitle(event.target.value)} placeholder={t("page.new_tab.site_name")} aria-label={t("page.new_tab.site_name")} />
+                <strong>{editingTile ? t("common.rename") : t("page.new_tab.add_site")}</strong>
+                {!editingTile && <input className="field" value={tileAddress} onChange={(event) => setTileAddress(event.target.value)} placeholder={t("page.new_tab.site_address")} aria-label={t("page.new_tab.site_address")} autoFocus />}
+                <input className="field" value={tileTitle} onChange={(event) => setTileTitle(event.target.value)} placeholder={t("page.new_tab.site_name")} aria-label={t("page.new_tab.site_name")} autoFocus={!!editingTile} maxLength={80} />
                 {tileError && <p className="newtab-add-error" role="alert">{tileError}</p>}
                 <div className="newtab-add-actions">
                   <button type="button" className="btn sm ghost" onClick={cancelAddTile}>{t("common.cancel")}</button>
-                  <button type="submit" className="btn sm primary" disabled={!tileAddress.trim() || tileSaving}>{tileSaving ? t("common.loading") : t("common.add")}</button>
+                  <button type="submit" className="btn sm primary" disabled={(!editingTile && !tileAddress.trim()) || tileSaving}>{tileSaving ? t("common.loading") : editingTile ? t("common.save") : t("common.add")}</button>
                 </div>
               </form>
             )}
