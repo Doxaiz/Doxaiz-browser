@@ -333,7 +333,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .topbar-tab[data-pinned] { flex: 0 0 64px; min-width: 64px; max-width: 64px; }
 .topbar-tab[data-pinned] .topbar-tab-title { justify-content: center; gap: 3px; padding: 0; }
 .topbar-tab[data-split]:not([data-active]) { border-top-color: color-mix(in srgb, var(--space) 38%, transparent); }
-.topbar-tab-group-count { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 7px; background: var(--space-soft); color: var(--space); font-size: 9px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1; }
+.topbar-tab-group-count { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 14px; height: 15px; padding: 0 4px; border-radius: 4px; background: rgb(var(--ink) / 0.09); color: var(--secondary); font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
 .topbar-tab[data-pinned] .topbar-tab-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 .topbar-tab[data-drop-before]::after, .topbar-tab[data-drop-after]::after { content: ""; position: absolute; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--space); pointer-events: none; }
 .topbar-tab[data-drop-before]::after { left: -2px; }
