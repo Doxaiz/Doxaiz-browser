@@ -11,7 +11,7 @@ import { Back, Close, Forward, Maximize, Minus, Reload, SidebarIcon, Speaker, Sp
 import { UnreadCount } from "./UnreadCount";
 import { PinnedExtensions, SLOT } from "./PinnedExtensions";
 import { windowBackground } from "./backgrounds";
-import { IS_LINUX, IS_MAC, accentCss, applyAppearance, dockedSide, findTab, hostOf, keyLabel, lookOf, onRecord, send, splitIds, subscribe, type SidebarNode, type TabItem, type UiState } from "./bridge";
+import { IS_LINUX, IS_MAC, accentCss, applyAppearance, dockedSide, findTab, hostOf, keyLabel, lookOf, onRecord, send, splitGroup, splitIds, subscribe, type SidebarNode, type TabItem, type UiState } from "./bridge";
 import { rich, t } from "./i18n";
 import { keysHint } from "./settings/shortcutKeys";
 import { dragging, dropTab, endDrag, indexAfterTaking, movedIds, startDrag } from "./dnd";
@@ -91,10 +91,25 @@ export function TopBar() {
   const tabs = [...pinnedTabs, ...todayTabs];
   // A compact count on the first visible cell keeps split pairs recognizable
   // in the tab strip, borrowing the glanceable group counters of Yandex tabs.
+  const tabIds = new Set(tabs.map((tab) => tab.id));
+  const todayIds = new Set(todayTabs.map((tab) => tab.id));
   const splitCounts = new Map<string, number>();
+  const splitDragGroups = new Map<string, string[]>();
+  const countedSplitIds = new Set<string>();
   for (const split of state.splits) {
-    const visible = splitIds(split).filter((id) => tabs.some((tab) => tab.id === id));
-    if (visible.length > 1) splitCounts.set(visible[0]!, visible.length);
+    for (const id of splitIds(split)) {
+      if (countedSplitIds.has(id)) continue;
+      const group = splitGroup(state, split, id);
+      if (group.length < 2) continue;
+      group.forEach((member) => countedSplitIds.add(member));
+      const visible = group.filter((member) => tabIds.has(member));
+      if (visible.length < 2) continue;
+      const lead = visible[0]!;
+      splitCounts.set(lead, visible.length);
+      // Today split pages can move together from the strip; pinned pages stay
+      // fixed, and a split cell is never offered as an independent drag.
+      if (group.every((member) => todayIds.has(member))) splitDragGroups.set(lead, group);
+    }
   }
   // Extensions that would squeeze the address wait behind the button at the
   // end of the icons. Lengths on the page grow with the text size: the one
@@ -131,7 +146,10 @@ export function TopBar() {
             list.scrollBy({ left: e.deltaY, behavior: "auto" });
           }}
         >
-          {tabs.map((tab, index) => (
+          {tabs.map((tab, index) => {
+            const movingSplit = splitDragGroups.get(tab.id);
+            const movable = index >= pinnedTabs.length && (!splitTabIds.has(tab.id) || !!movingSplit);
+            return (
             <div
               key={tab.id}
               className="topbar-tab no-drag"
@@ -141,8 +159,8 @@ export function TopBar() {
               data-section-start={index === pinnedTabs.length && pinnedTabs.length > 0 && todayTabs.length > 0 || undefined}
               data-drop-before={dropTarget?.id === tab.id && dropTarget.side === "left" || undefined}
               data-drop-after={dropTarget?.id === tab.id && dropTarget.side === "right" || undefined}
-              draggable={index >= pinnedTabs.length && !splitTabIds.has(tab.id)}
-              onDragStart={(e) => index >= pinnedTabs.length && !splitTabIds.has(tab.id) && startDrag(e, { kind: "tab", id: tab.id })}
+              draggable={movable}
+              onDragStart={(e) => movable && startDrag(e, movingSplit ? { kind: "tab", id: tab.id, pair: true, group: movingSplit } : { kind: "tab", id: tab.id })}
               onDragEnd={() => { endDrag(); setDropTarget(null); }}
               onDragOver={(e) => {
                 const d = dragging();
@@ -192,7 +210,8 @@ export function TopBar() {
               )}
               <button className="topbar-tab-close" aria-label={t("sidebar.tabs_on_top.close", { title: tab.title || hostOf(tab.url) })} title={t("sidebar.tabs_on_top.close", { title: tab.title || hostOf(tab.url) })} onClick={() => send({ cmd: "close_tab", id: tab.id })}>×</button>
             </div>
-          ))}
+            );
+          })}
         </div>
         {tabScroll.right && (
           <button className="topbar-tab-scroll no-drag" aria-label={t("sidebar.tabs_on_top.scroll_right")} title={t("sidebar.tabs_on_top.scroll_right")} onClick={() => scrollTabs(1)}>
