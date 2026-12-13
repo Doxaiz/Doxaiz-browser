@@ -2,7 +2,7 @@
 // informed by Yandex Browser's public new-tab reference.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Favicon } from "./Favicon";
-import { BookmarkIcon, DownloadIcon, HistoryIcon, Plus, Search, SettingsIcon } from "./Icons";
+import { BookmarkIcon, Close, DownloadIcon, HistoryIcon, Plus, Search, SettingsIcon } from "./Icons";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { menuOf } from "./menus";
 import { applyAppearance, favoriteShows, hostOf, send, subscribe, type TabItem, type UiState } from "./bridge";
@@ -100,7 +100,8 @@ export function NewTabPage() {
         customizePanelRef.current?.contains(target) ||
         customizeButtonRef.current?.contains(target) ||
         addTileButtonRef.current?.contains(target) ||
-        addTilePanelRef.current?.contains(target)
+        addTilePanelRef.current?.contains(target) ||
+        (target instanceof Element && target.closest(".newtab-tile-remove"))
       ) return;
       closeCustomization();
     };
@@ -138,6 +139,11 @@ export function NewTabPage() {
     void send({ cmd: "navigate", url: value });
   };
   const openTile = (tab: TabItem) => void send({ cmd: "navigate", url: tab.url });
+  const removeTile = (tab: TabItem) => {
+    if (!activeSpace) return;
+    addTileButtonRef.current?.focus();
+    void send({ cmd: "move_tab", id: tab.id, space: activeSpace.id, section: "today", index: 0 });
+  };
   const openTileMenu = (event: React.MouseEvent, tab: TabItem) => {
     event.preventDefault();
     const items = menuOf({
@@ -284,8 +290,8 @@ export function NewTabPage() {
             {tiles.length === 0 && <div className="newtab-empty">{t("page.new_tab.empty_tableau")}</div>}
             <div className="newtab-tableau" data-size={layout.size} data-width={layout.width}>
               {tiles.map((tab) => (
+                <div key={tab.id} className="newtab-tile-item" data-editing={customizing || undefined}>
                 <button
-                  key={tab.id}
                   className="newtab-tile"
                   draggable
                   aria-keyshortcuts="Alt+Shift+ArrowLeft Alt+Shift+ArrowRight"
@@ -333,12 +339,26 @@ export function NewTabPage() {
                   <Favicon url={tab.url} />
                   <span>{tab.title || hostOf(tab.url)}</span>
                 </button>
+                {customizing && activeSpace && (
+                  <button
+                    type="button"
+                    className="newtab-tile-remove"
+                    aria-label={`${t("sidebar.tab_menu.remove_from_favorites")}: ${tab.title || hostOf(tab.url)}`}
+                    title={t("sidebar.tab_menu.remove_from_favorites")}
+                    onClick={() => removeTile(tab)}
+                  >
+                    <Close width={13} height={13} aria-hidden="true" />
+                  </button>
+                )}
+                </div>
               ))}
               {customizing && (
-                <button ref={addTileButtonRef} type="button" className="newtab-tile newtab-tile-add" title={t("page.new_tab.add_site")} onClick={() => { setAddingTile(true); setTileError(null); }}>
-                  <Plus width={22} height={22} />
-                  <span>{t("page.new_tab.add_site")}</span>
-                </button>
+                <div className="newtab-tile-item newtab-tile-add-item">
+                  <button ref={addTileButtonRef} type="button" className="newtab-tile newtab-tile-add" title={t("page.new_tab.add_site")} onClick={() => { setAddingTile(true); setTileError(null); }}>
+                    <Plus width={22} height={22} />
+                    <span>{t("page.new_tab.add_site")}</span>
+                  </button>
+                </div>
               )}
             </div>
             {addingTile && (
