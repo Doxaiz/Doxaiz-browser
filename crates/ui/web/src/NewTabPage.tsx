@@ -1,6 +1,6 @@
 // Doxaiz's built-in new-tab page: a deliberately light, centered search and
 // Tableau layout informed by Yandex Browser's public new-tab reference.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Favicon } from "./Favicon";
 import { ProductMark } from "./ProductMark";
 import { Plus, Search, SettingsIcon } from "./Icons";
@@ -37,6 +37,8 @@ export function NewTabPage() {
   const [tileTitle, setTileTitle] = useState("");
   const [tileError, setTileError] = useState<string | null>(null);
   const [tileSaving, setTileSaving] = useState(false);
+  const customizePanelRef = useRef<HTMLDivElement>(null);
+  const customizeButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => subscribe(setState), []);
   useEffect(() => setLayout(savedLayout()), []);
   useEffect(() => {
@@ -46,6 +48,26 @@ export function NewTabPage() {
       setState(next);
     });
   }, []);
+  useEffect(() => {
+    if (!customizing) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (customizePanelRef.current?.contains(target) || customizeButtonRef.current?.contains(target)) return;
+      setCustomizing(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setCustomizing(false);
+      customizeButtonRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [customizing]);
 
   const activeSpace = state?.sidebar.spaces.find((space) => space.id === state.active_space);
   const isPrivate = !!state?.private_space && state.active_space === state.private_space;
@@ -150,7 +172,7 @@ export function NewTabPage() {
       {!isPrivate && (
         <>
           {customizing && (
-            <div className="newtab-customize-panel" aria-label={t("page.new_tab.customize")}>
+            <div ref={customizePanelRef} className="newtab-customize-panel" aria-label={t("page.new_tab.customize")}>
               <div className="newtab-setting">
                 <span>{t("page.new_tab.tile_size")}</span>
                 <div className="newtab-segment">
@@ -182,6 +204,7 @@ export function NewTabPage() {
             </div>
           )}
           <button
+            ref={customizeButtonRef}
             className="newtab-customize"
             title={t("page.new_tab.customize")}
             aria-label={t("page.new_tab.customize")}
