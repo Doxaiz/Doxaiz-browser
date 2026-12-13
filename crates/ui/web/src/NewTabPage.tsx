@@ -1,9 +1,8 @@
-// Doxaiz's built-in new-tab page: a deliberately light, centered search and
-// Tableau layout informed by Yandex Browser's public new-tab reference.
+// Doxaiz's built-in new-tab page: a centered search and Tableau layout
+// informed by Yandex Browser's public new-tab reference.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Favicon } from "./Favicon";
-import { ProductMark } from "./ProductMark";
-import { Plus, Search, SettingsIcon } from "./Icons";
+import { BookmarkIcon, DownloadIcon, HistoryIcon, Plus, Search, SettingsIcon } from "./Icons";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { menuOf } from "./menus";
 import { applyAppearance, favoriteShows, hostOf, send, subscribe, type TabItem, type UiState } from "./bridge";
@@ -39,6 +38,7 @@ export function NewTabPage() {
   const [tileTitle, setTileTitle] = useState("");
   const [tileError, setTileError] = useState<string | null>(null);
   const [tileSaving, setTileSaving] = useState(false);
+  const [now, setNow] = useState(() => new Date());
   const [draggedTile, setDraggedTile] = useState<string | null>(null);
   const [tileDrop, setTileDrop] = useState<{ id: string; side: "before" | "after" } | null>(null);
   const [reorderAnnouncement, setReorderAnnouncement] = useState("");
@@ -46,8 +46,13 @@ export function NewTabPage() {
   const customizePanelRef = useRef<HTMLDivElement>(null);
   const customizeButtonRef = useRef<HTMLButtonElement>(null);
   const addTileButtonRef = useRef<HTMLButtonElement>(null);
+  const addTilePanelRef = useRef<HTMLFormElement>(null);
   useEffect(() => subscribe(setState), []);
   useEffect(() => setLayout(savedLayout()), []);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
   useEffect(() => {
     document.title = t("page.new_tab.title");
     send({ cmd: "get_state" }).then((next) => {
@@ -60,7 +65,12 @@ export function NewTabPage() {
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target;
       if (!(target instanceof Node)) return;
-      if (customizePanelRef.current?.contains(target) || customizeButtonRef.current?.contains(target)) return;
+      if (
+        customizePanelRef.current?.contains(target) ||
+        customizeButtonRef.current?.contains(target) ||
+        addTileButtonRef.current?.contains(target) ||
+        addTilePanelRef.current?.contains(target)
+      ) return;
       setCustomizing(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
@@ -78,6 +88,9 @@ export function NewTabPage() {
 
   const activeSpace = state?.sidebar.spaces.find((space) => space.id === state.active_space);
   const isPrivate = !!state?.private_space && state.active_space === state.private_space;
+  const locale = document.documentElement.lang || undefined;
+  const timeLabel = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(now);
+  const dateLabel = new Intl.DateTimeFormat(locale, { weekday: "short", month: "short", day: "numeric" }).format(now);
   const tiles = useMemo(() => {
     if (!state || isPrivate) return [];
     return state.sidebar.favorite_list
@@ -144,7 +157,7 @@ export function NewTabPage() {
       setTileAddress("");
       setTileTitle("");
       setAddingTile(false);
-      addTileButtonRef.current?.focus();
+      (addTileButtonRef.current ?? customizeButtonRef.current)?.focus();
     } catch (error) {
       setTileError(error instanceof Error ? error.message : String(error));
     } finally {
@@ -156,7 +169,7 @@ export function NewTabPage() {
     setTileAddress("");
     setTileTitle("");
     setTileError(null);
-    addTileButtonRef.current?.focus();
+    (addTileButtonRef.current ?? customizeButtonRef.current)?.focus();
   };
   useEffect(() => {
     if (!isPrivate) return;
@@ -175,14 +188,19 @@ export function NewTabPage() {
       return next;
     });
   };
+  const quickActions = [
+    { label: t("sidebar.library_button.history"), command: "history", Icon: HistoryIcon },
+    { label: t("sidebar.library_button.bookmarks"), command: "bookmarks", Icon: BookmarkIcon },
+    { label: t("sidebar.library_button.downloads"), command: "downloads", Icon: DownloadIcon },
+  ] as const;
 
   return (
     <main className="newtab-page" data-backdrop={layout.backdrop} aria-label={t("page.new_tab.title")}>
       <div className="newtab-atmosphere" aria-hidden="true" />
       <div className="newtab-content">
-        <div className="newtab-brand" aria-label="Doxaiz">
-          <ProductMark size={34} />
-          <span>Doxaiz</span>
+        <div className="newtab-clock">
+          <time dateTime={now.toISOString()}>{timeLabel}</time>
+          <span>{dateLabel}</span>
         </div>
         <form className="newtab-search" role="search" onSubmit={submit}>
           <Search width={20} height={20} aria-hidden="true" />
@@ -196,6 +214,14 @@ export function NewTabPage() {
           />
           {query && <button className="newtab-search-clear" type="button" aria-label={t("page.new_tab.clear_search")} onClick={() => setQuery("")}>×</button>}
         </form>
+        <nav className="newtab-quick-actions" aria-label={t("sidebar.library_button.label")}>
+          {quickActions.map(({ label, command, Icon }) => (
+            <button key={command} type="button" className="newtab-quick-action" onClick={() => send({ cmd: "shortcut", shortcut: command })}>
+              <span className="newtab-quick-icon" aria-hidden="true"><Icon width={16} height={16} /></span>
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
 
         {!isPrivate && (
           <section className="newtab-tableau-wrap" aria-label={t("page.new_tab.tableau")}>
@@ -253,19 +279,23 @@ export function NewTabPage() {
                   <span>{tab.title || hostOf(tab.url)}</span>
                 </button>
               ))}
-              <button ref={addTileButtonRef} type="button" className="newtab-tile newtab-tile-add" title={t("page.new_tab.add_site")} onClick={() => { setAddingTile(true); setTileError(null); }}>
-                <Plus width={22} height={22} />
-                <span>{t("page.new_tab.add_site")}</span>
-              </button>
+              {customizing && (
+                <button ref={addTileButtonRef} type="button" className="newtab-tile newtab-tile-add" title={t("page.new_tab.add_site")} onClick={() => { setAddingTile(true); setTileError(null); }}>
+                  <Plus width={22} height={22} />
+                  <span>{t("page.new_tab.add_site")}</span>
+                </button>
+              )}
             </div>
             {addingTile && (
               <form
+                ref={addTilePanelRef}
                 className="newtab-add-panel"
                 aria-label={t("page.new_tab.add_site")}
                 onSubmit={(event) => void addTile(event)}
                 onKeyDown={(event) => {
                   if (event.key === "Escape") {
                     event.preventDefault();
+                    event.stopPropagation();
                     cancelAddTile();
                   }
                 }}

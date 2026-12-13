@@ -370,18 +370,28 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .newtab-page[data-backdrop="sky"] .newtab-atmosphere { background: radial-gradient(ellipse 48% 34% at 50% 34%, color-mix(in srgb, #c8e6ff 56%, transparent), transparent 100%), radial-gradient(ellipse 38% 29% at 45% 38%, color-mix(in srgb, #d9d6ff 32%, transparent), transparent 100%), var(--surface-2); }
 .newtab-page[data-backdrop="sand"] .newtab-atmosphere { background: radial-gradient(ellipse 48% 34% at 50% 34%, color-mix(in srgb, #ffe4c1 55%, transparent), transparent 100%), radial-gradient(ellipse 36% 28% at 44% 38%, color-mix(in srgb, #f7d4cb 38%, transparent), transparent 100%), var(--surface-2); }
 .newtab-page[data-backdrop="plain"] .newtab-atmosphere { background: var(--surface-2); }
-.newtab-content { display: flex; min-height: 100%; flex-direction: column; align-items: center; padding: clamp(120px, 38vh, 430px) 24px 84px; }
-.newtab-brand { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; color: var(--secondary); font-size: 14px; font-weight: 650; letter-spacing: -0.015em; }
-.newtab-brand svg { width: 22px; height: 22px; opacity: 0.9; }
-.newtab-search { display: flex; align-items: center; width: min(900px, 100%); height: 54px; gap: 12px; padding: 0 19px; border: 1px solid color-mix(in srgb, var(--line) 75%, transparent); border-radius: 22px; background: color-mix(in srgb, var(--surface) 97%, transparent); color: var(--muted); box-shadow: 0 7px 22px rgb(44 37 65 / calc(0.08 * var(--shade))), 0 1px 2px rgb(0 0 0 / calc(0.05 * var(--shade))); transition: box-shadow 150ms, border-color 150ms; }
+@media (prefers-color-scheme: dark) {
+  .newtab-page[data-backdrop="bloom"] .newtab-atmosphere {
+    background: linear-gradient(180deg, rgb(27 27 30 / 0.04) 0%, rgb(27 27 30 / 0.04) 48%, rgb(27 27 30 / 0.4) 100%), url("./assets/newtab-night.jpg") center / cover no-repeat, var(--surface-2);
+  }
+}
+.newtab-content { display: flex; min-height: 100%; flex-direction: column; align-items: center; padding: clamp(38px, 5vh, 64px) 24px 84px; }
+.newtab-clock { display: grid; justify-items: center; gap: 5px; margin-bottom: 59px; color: var(--fg); text-align: center; }
+.newtab-clock time { font-size: clamp(58px, 7vw, 86px); font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -0.055em; line-height: 0.98; }
+.newtab-clock > span { color: var(--secondary); font-size: 17px; line-height: 22px; text-transform: capitalize; }
+.newtab-quick-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 25px; }
+.newtab-quick-action { display: inline-flex; align-items: center; gap: 9px; min-height: 56px; padding: 0 18px 0 10px; border: 1px solid var(--line); border-radius: 28px; background: color-mix(in srgb, var(--surface) 90%, transparent); color: var(--secondary); font-size: 14px; transition: transform 140ms, border-color 140ms, color 140ms, background-color 140ms; }
+.newtab-quick-action:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 36%, var(--line)); background: var(--surface); color: var(--fg); }
+.newtab-quick-icon { display: grid; width: 34px; height: 34px; flex: none; place-items: center; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+.newtab-search { display: flex; align-items: center; width: min(920px, 100%); height: 60px; gap: 12px; padding: 0 19px; border: 1px solid color-mix(in srgb, var(--line) 75%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--surface) 97%, transparent); color: var(--muted); box-shadow: 0 7px 22px rgb(44 37 65 / calc(0.08 * var(--shade))), 0 1px 2px rgb(0 0 0 / calc(0.05 * var(--shade))); transition: box-shadow 150ms, border-color 150ms; }
 .newtab-search:focus-within { border-color: color-mix(in srgb, var(--accent) 48%, var(--line)); box-shadow: 0 10px 30px rgb(44 37 65 / calc(0.13 * var(--shade))), 0 0 0 3px color-mix(in srgb, var(--accent) 13%, transparent); }
 .newtab-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--fg); font: inherit; font-size: 16px; }
 .newtab-search input::placeholder { color: var(--muted); opacity: 0.86; }
 .newtab-search-clear { display: grid; width: 28px; height: 28px; flex: none; place-items: center; border-radius: 50%; color: var(--muted); font-size: 20px; line-height: 1; }
 .newtab-search-clear:hover { background: var(--row-hover); color: var(--fg); }
 .newtab-tableau-wrap { display: flex; width: 100%; flex-direction: column; align-items: center; }
-.newtab-tableau { display: grid; width: min(900px, 100%); grid-template-columns: repeat(6, minmax(0, 1fr)); justify-content: center; gap: 8px; margin-top: 24px; }
-.newtab-tile { position: relative; display: flex; min-width: 0; min-height: 88px; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 9px 7px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 17px; background: color-mix(in srgb, var(--surface) 93%, transparent); color: var(--secondary); text-align: center; box-shadow: 0 1px 2px rgb(0 0 0 / calc(0.025 * var(--shade))); transition: transform 140ms, border-color 140ms, box-shadow 140ms, color 140ms; }
+.newtab-tableau { display: grid; width: min(930px, 100%); grid-template-columns: repeat(6, minmax(0, 1fr)); justify-content: center; gap: 8px; margin-top: 21px; }
+.newtab-tile { position: relative; display: flex; min-width: 0; min-height: 88px; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 9px 7px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--surface) 93%, transparent); color: var(--secondary); text-align: center; box-shadow: 0 1px 2px rgb(0 0 0 / calc(0.025 * var(--shade))); transition: transform 140ms, border-color 140ms, box-shadow 140ms, color 140ms; }
 .newtab-tile[data-dragging] { opacity: 0.42; }
 .newtab-tile[data-drop-before]::before, .newtab-tile[data-drop-after]::after { content: ""; position: absolute; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: var(--accent); pointer-events: none; }
 .newtab-tile[data-drop-before]::before { left: -2px; }
@@ -401,7 +411,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .newtab-customize:hover, .newtab-customize[aria-expanded="true"] { border-color: var(--line); background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--fg); }
 .newtab-customize span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .newtab-tableau[data-width="narrow"] { width: min(680px, 100%); }
-.newtab-tableau[data-width="standard"] { width: min(900px, 100%); }
+.newtab-tableau[data-width="standard"] { width: min(930px, 100%); }
 .newtab-tableau[data-width="wide"] { width: min(1120px, 100%); }
 .newtab-tableau[data-size="small"] .newtab-tile { min-height: 82px; gap: 6px; }
 .newtab-tableau[data-size="large"] .newtab-tile { min-height: 116px; gap: 10px; }
