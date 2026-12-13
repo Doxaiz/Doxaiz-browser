@@ -168,7 +168,12 @@
     "tableau_width": "Tableau-Breite",
     "width_narrow": "Schmal",
     "width_standard": "Standard",
-    "width_wide": "Breit"
+    "width_wide": "Breit",
+    "background": "Hintergrund",
+    "backdrop_bloom": "Rosa und Violett",
+    "backdrop_sky": "Himmel",
+    "backdrop_sand": "Warmer Sand",
+    "backdrop_plain": "Einfarbig"
   },
   "empty": {
     "hint": "Drücke {keys}, um einen Tab zu öffnen",

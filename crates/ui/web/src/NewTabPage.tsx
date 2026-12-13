@@ -9,9 +9,10 @@ import { t } from "./i18n";
 
 type TableauSize = "small" | "medium" | "large";
 type TableauWidth = "narrow" | "standard" | "wide";
-type TableauLayout = { size: TableauSize; width: TableauWidth };
+type TableauBackdrop = "bloom" | "sky" | "sand" | "plain";
+type TableauLayout = { size: TableauSize; width: TableauWidth; backdrop: TableauBackdrop };
 const TABLEAU_LAYOUT_KEY = "doxaiz-newtab-layout-v1";
-const DEFAULT_LAYOUT: TableauLayout = { size: "medium", width: "standard" };
+const DEFAULT_LAYOUT: TableauLayout = { size: "medium", width: "standard", backdrop: "bloom" };
 
 function savedLayout(): TableauLayout {
   try {
@@ -19,6 +20,7 @@ function savedLayout(): TableauLayout {
     return {
       size: saved?.size === "small" || saved?.size === "large" ? saved.size : "medium",
       width: saved?.width === "narrow" || saved?.width === "wide" ? saved.width : "standard",
+      backdrop: saved?.backdrop === "sky" || saved?.backdrop === "sand" || saved?.backdrop === "plain" ? saved.backdrop : "bloom",
     };
   } catch {
     return DEFAULT_LAYOUT;
@@ -61,7 +63,7 @@ export function NewTabPage() {
   };
 
   return (
-    <main className="newtab-page" aria-label={t("page.new_tab.title")}>
+    <main className="newtab-page" data-backdrop={layout.backdrop} aria-label={t("page.new_tab.title")}>
       <div className="newtab-atmosphere" aria-hidden="true" />
       <div className="newtab-content">
         <div className="newtab-brand" aria-label="Doxaiz">
@@ -116,6 +118,14 @@ export function NewTabPage() {
                     <button key={width} aria-pressed={layout.width === width} data-active={layout.width === width || undefined} onClick={() => updateLayout({ width })}>
                       {t(`page.new_tab.width_${width}`)}
                     </button>
+                  ))}
+                </div>
+              </div>
+              <div className="newtab-setting">
+                <span>{t("page.new_tab.background")}</span>
+                <div className="newtab-backdrops" role="group" aria-label={t("page.new_tab.background")}>
+                  {(["bloom", "sky", "sand", "plain"] as const).map((backdrop) => (
+                    <button key={backdrop} className="newtab-backdrop" data-backdrop={backdrop} data-active={layout.backdrop === backdrop || undefined} aria-label={t(`page.new_tab.backdrop_${backdrop}`)} aria-pressed={layout.backdrop === backdrop} title={t(`page.new_tab.backdrop_${backdrop}`)} onClick={() => updateLayout({ backdrop })} />
                   ))}
                 </div>
               </div>

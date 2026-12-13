@@ -156,7 +156,12 @@
     "tableau_width": "Ширина Табло",
     "width_narrow": "Узкая",
     "width_standard": "Обычная",
-    "width_wide": "Широкая"
+    "width_wide": "Широкая",
+    "background": "Фон",
+    "backdrop_bloom": "Розово-фиолетовый",
+    "backdrop_sky": "Небо",
+    "backdrop_sand": "Тёплый песок",
+    "backdrop_plain": "Однотонный"
   },
   "empty": {
     "close_panel": "Закрыть панель",

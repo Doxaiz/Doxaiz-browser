@@ -168,7 +168,12 @@
     "tableau_width": "Tableau width",
     "width_narrow": "Narrow",
     "width_standard": "Standard",
-    "width_wide": "Wide"
+    "width_wide": "Wide",
+    "background": "Background",
+    "backdrop_bloom": "Pink and violet",
+    "backdrop_sky": "Sky",
+    "backdrop_sand": "Warm sand",
+    "backdrop_plain": "Solid"
   },
   "empty": {
     "hint": "Press {keys} to open a tab",
