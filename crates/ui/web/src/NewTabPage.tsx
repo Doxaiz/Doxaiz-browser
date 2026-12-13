@@ -188,6 +188,16 @@ export function NewTabPage() {
         { label: t("sidebar.tab_menu.copy_link"), onClick: () => navigator.clipboard?.writeText(tab.url) },
       ],
       edit: [
+        { label: t("page.new_tab.move_tile_earlier"), disabled: tiles.findIndex((tile) => tile.id === tab.id) <= 0, onClick: () => {
+          const index = tiles.findIndex((tile) => tile.id === tab.id);
+          const target = tiles[index - 1];
+          if (target) reorderTile(tab.id, target.id, "before");
+        } },
+        { label: t("page.new_tab.move_tile_later"), disabled: tiles.findIndex((tile) => tile.id === tab.id) >= tiles.length - 1, onClick: () => {
+          const index = tiles.findIndex((tile) => tile.id === tab.id);
+          const target = tiles[index + 1];
+          if (index >= 0 && target) reorderTile(tab.id, target.id, "after");
+        } },
         { label: t("common.rename"), onClick: () => { setCustomizing(true); setAddingTile(false); setEditingTile(tab); setTileAddress(""); setTileTitle(tab.custom_title ? tab.title : ""); setTileError(null); } },
         { label: t("sidebar.tab_menu.duplicate_favorite"), onClick: () => send({ cmd: "duplicate_favorite", id: tab.id }) },
       ],
@@ -195,7 +205,7 @@ export function NewTabPage() {
     });
     setTileMenu({ x: event.clientX, y: event.clientY, items });
   };
-  const reorderTile = (id: string, targetId: string, side: "before" | "after") => {
+  function reorderTile(id: string, targetId: string, side: "before" | "after") {
     if (!state || id === targetId) return;
     // Favorite order is shared across spaces and profiles. Anchor the moved
     // tile to the target's position in that full order, not just the visible
@@ -215,7 +225,7 @@ export function NewTabPage() {
       const position = visibleTarget + (side === "after" ? 2 : 1);
       setReorderAnnouncement(t("page.new_tab.tile_moved", { title: moved.title || hostOf(moved.url), position, count: tiles.length }));
     }
-  };
+  }
   const addTile = async (event: React.FormEvent) => {
     event.preventDefault();
     const address = tileAddress.trim();

@@ -165,6 +165,8 @@
     "empty_tableau": "Add favorite sites to show them here",
     "tile_reorder_hint": "Move tile: Alt+Shift+← / →",
     "tile_moved": "Moved {title} to position {position} of {count}",
+    "move_tile_earlier": "Move earlier",
+    "move_tile_later": "Move later",
     "tile_removed": "Removed {title} from favorites",
     "undo": "Undo",
     "add_site": "Add site",
