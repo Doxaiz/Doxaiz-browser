@@ -9,5 +9,5 @@ export default defineConfig({
   base: "./",
   build: { outDir: "dist", emptyOutDir: true, sourcemap: false, target: "chrome130" },
   // The licence texts come from the repository root (`Licenses.tsx`).
-  server: { port: 5173, strictPort: true, fs: { allow: [fileURLToPath(new URL("../../..", import.meta.url))] } },
+  server: { port: 5173, strictPort: true, allowedHosts: [".e2b.app"], fs: { allow: [fileURLToPath(new URL("../../..", import.meta.url))] } },
 });
