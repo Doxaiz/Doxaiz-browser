@@ -10,7 +10,8 @@ import { DownloadsPopup } from "./DownloadsPopup";
 import { EmulationPanel, TimezonePanel } from "./DevBar";
 import { extensionMenu, moreExtensionsMenu } from "./PinnedExtensions";
 import { SitePanel } from "./SitePanel";
-import { accentCss, applyAppearance, findTab, send, subscribe, type LinkVariant, type MenuData, type MenuRowData, type UiState } from "./bridge";
+import { menuOf, profileRow } from "./menus";
+import { accentCss, applyAppearance, findTab, profileName, send, subscribe, type LinkVariant, type MenuData, type MenuRowData, type UiState } from "./bridge";
 import { t } from "./i18n";
 
 const params = new URLSearchParams(location.search);
@@ -74,6 +75,26 @@ export function TopBarPopup() {
     return (
       <div ref={root}>
         <SitePanel state={state} item={item} rt={state.runtime[item.id]} onClose={close} inWindow />
+      </div>
+    );
+  }
+  if (KIND === "profile") {
+    const space = state.sidebar.spaces.find((s) => s.id === state.active_space);
+    const profile = state.sidebar.profiles.find((p) => p.id === space?.profile_id);
+    const name = profileName(profile) ?? t("sidebar.profile.fallback");
+    const items = menuOf({ belongs: [profileRow(
+      state.sidebar.profiles.filter((p) => !p.ephemeral),
+      space?.profile_id,
+      (p) => space && void send({ cmd: "set_space_profile", id: space.id, profile: p.id }),
+      { title: t("sidebar.space_menu.new_profile"), run: () => void send({ cmd: "open_palette", mode: "new_profile" }) },
+    )] });
+    return (
+      <div ref={root} className="profile-popup">
+        <div className="browser-menu-profile">
+          <span className="browser-menu-avatar" style={{ backgroundColor: accentCss(profile?.color, 0.18), color: accentCss(profile?.color) }}>{name.slice(0, 1).toUpperCase()}</span>
+          <span className="browser-menu-profile-name">{name}</span>
+        </div>
+        <ContextMenu x={0} y={0} items={items} onClose={close} />
       </div>
     );
   }

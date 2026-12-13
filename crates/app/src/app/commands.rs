@@ -241,6 +241,8 @@ pub(super) enum TopBarPopup {
     BrowserMenu,
     /// Recent downloads in a compact top-bar pop-up.
     Downloads,
+    /// The active space's profile selector.
+    Profile,
 }
 
 impl TopBarPopup {
@@ -254,6 +256,7 @@ impl TopBarPopup {
             Self::Timezone => "timezone",
             Self::BrowserMenu => "browser_menu",
             Self::Downloads => "downloads",
+            Self::Profile => "profile",
         }
     }
 }

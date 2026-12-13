@@ -7,11 +7,11 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { AddressRow } from "./AddressRow";
 import { Favicon } from "./Favicon";
 import { record } from "./recorder";
-import { Back, Close, DownloadIcon, Forward, Maximize, MenuIcon, Minus, Reload, SidebarIcon, Speaker, SpeakerOff, SplitIcon } from "./Icons";
+import { Back, Close, DownloadIcon, Forward, Maximize, MenuIcon, Minus, Reload, SidebarIcon, Speaker, SpeakerOff, SplitIcon, UserIcon } from "./Icons";
 import { UnreadCount } from "./UnreadCount";
 import { PinnedExtensions, SLOT } from "./PinnedExtensions";
 import { windowBackground } from "./backgrounds";
-import { IS_LINUX, IS_MAC, accentCss, applyAppearance, dockedSide, findTab, hostOf, keyLabel, lookOf, onRecord, send, splitGroup, splitIds, subscribe, type SidebarNode, type TabItem, type UiState } from "./bridge";
+import { IS_LINUX, IS_MAC, accentCss, applyAppearance, dockedSide, findTab, hostOf, keyLabel, lookOf, onRecord, profileName, send, splitGroup, splitIds, subscribe, type SidebarNode, type TabItem, type UiState } from "./bridge";
 import { rich, t } from "./i18n";
 import { keysHint } from "./settings/shortcutKeys";
 import { dragging, dropTab, endDrag, indexAfterTaking, movedIds, startDrag } from "./dnd";
@@ -21,7 +21,7 @@ import { useSidebarShortcuts } from "./useSidebarShortcuts";
 const ADDRESS_MIN = 240;
 /** What the navigation row holds besides the address and extensions: the
  * sidebar and navigation buttons, their gaps and the row's side padding. */
-const RESERVED = 8 + 4 * SLOT + 2 * SLOT + 3 * 8 + 8;
+const RESERVED = 8 + 4 * SLOT + 3 * SLOT + 3 * 8 + 8;
 
 export function TopBar() {
   const [state, setState] = useState<UiState | null>(null);
@@ -37,6 +37,7 @@ export function TopBar() {
   const tabListRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const downloadsButtonRef = useRef<HTMLButtonElement>(null);
+  const profileButtonRef = useRef<HTMLButtonElement>(null);
   const [tabScroll, setTabScroll] = useState({ left: false, right: false });
   const updateTabScroll = useCallback(() => {
     const list = tabListRef.current;
@@ -84,6 +85,8 @@ export function TopBar() {
   const activeItem = state.active_tab ? findTab(state, state.active_tab) : null;
   // Focus rings take the active space's colour, as in the sidebar.
   const space = state.sidebar.spaces.find((s) => s.id === state.active_space);
+  const currentProfile = state.sidebar.profiles.find((p) => p.id === space?.profile_id);
+  const currentProfileName = profileName(currentProfile) ?? t("sidebar.profile.fallback");
   const flattenTabs = (nodes: SidebarNode[]): TabItem[] => nodes.flatMap((node) => node.kind === "tab" ? [node] : flattenTabs(node.children));
   const pinnedTabs = space ? flattenTabs(space.pinned) : [];
   const todayTabs = space?.today ?? [];
@@ -144,6 +147,20 @@ export function TopBar() {
       y: Math.round(rect.bottom + 4),
       width: popupWidth,
       height: 420,
+    });
+  };
+  const openProfilePopup = () => {
+    const button = profileButtonRef.current;
+    if (!button) return;
+    const rect = button.getBoundingClientRect();
+    const popupWidth = 300;
+    void send({
+      cmd: "top_bar_popup",
+      popup: "profile",
+      x: Math.max(0, Math.round(rect.right - popupWidth)),
+      y: Math.round(rect.bottom + 4),
+      width: popupWidth,
+      height: 220,
     });
   };
   const scrollTabs = (direction: -1 | 1) => {
@@ -281,6 +298,17 @@ export function TopBar() {
 
         <div className="flex shrink-0 items-center gap-0.5 pr-2">
           <PinnedExtensions state={state} openMenu={openMenu} room={room} />
+          <button
+            ref={profileButtonRef}
+            className="topbar-profile no-drag"
+            aria-label={currentProfileName}
+            aria-haspopup="menu"
+            title={currentProfileName}
+            onClick={openProfilePopup}
+            style={{ backgroundColor: accentCss(currentProfile?.color, 0.18), color: accentCss(currentProfile?.color) }}
+          >
+            {currentProfile ? currentProfileName.slice(0, 1).toUpperCase() : <UserIcon width={16} height={16} />}
+          </button>
           <button ref={downloadsButtonRef} className="ib no-drag" aria-label={t("sidebar.library_button.downloads")} title={t("sidebar.library_button.downloads")} onClick={openDownloadsPopup}><DownloadIcon /></button>
           <button ref={menuButtonRef} className="ib no-drag" aria-label={t("page.top_bar.menu")} title={t("page.top_bar.menu")} onClick={openBrowserMenu}><MenuIcon /></button>
         </div>

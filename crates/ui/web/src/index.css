@@ -359,6 +359,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .topbar-controls { display: flex; align-items: center; gap: 8px; height: 38px; min-height: 38px; background: var(--bg); }
 .topbar-address { flex: 1; min-width: 0; max-width: 1200px; margin: 0 auto; }
 .topbar-address .addr, .topbar-address .urlbar { height: 32px; border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.topbar-profile { display: grid; width: 27px; height: 27px; flex: none; place-items: center; border: 1px solid color-mix(in srgb, currentColor 12%, transparent); border-radius: 50%; font-size: 11.5px; font-weight: 650; line-height: 1; }
+.topbar-profile:hover { filter: brightness(0.96); box-shadow: 0 0 0 2px color-mix(in srgb, var(--space) 20%, transparent); }
 .topbar .window-close:hover:not(:disabled) { background: rgba(232, 17, 35, 0.9); color: #fff; }
 
 /* New tab: centered search and a restrained Tableau, following the broad
@@ -415,6 +417,8 @@ html[data-window] body { background: var(--surface); }
 html[data-window] .site-panel { position: static; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
 html[data-window] .menu { position: static; width: auto; max-width: none; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
 .browser-menu-popup { width: 288px; padding: 8px; background: var(--surface); }
+.profile-popup { width: 300px; padding: 8px; background: var(--surface); }
+.profile-popup .menu { width: 100%; min-width: 0; padding: 4px 0; }
 .browser-menu-profile { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 2px 5px 8px; border-bottom: 1px solid var(--line); color: var(--fg); }
 .browser-menu-avatar { display: grid; width: 30px; height: 30px; flex: none; place-items: center; border-radius: 50%; background: var(--space-soft); color: var(--space, var(--accent)); font-size: 13px; font-weight: 650; }
 .browser-menu-profile-name { min-width: 0; overflow: hidden; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
