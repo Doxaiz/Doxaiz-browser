@@ -284,7 +284,18 @@ export function AppearanceSection({ info, update, open }: { info: Info; update: 
       <Field side label={t("settings.appearance.layout.label")} hint={t("settings.appearance.layout.hint")}>
         <div className="seg">
           {LAYOUT_CHOICES.map(([label, layout]) => (
-            <button key={layout} data-on={layoutOf(draft) === layout || undefined} aria-pressed={layoutOf(draft) === layout} onClick={() => set(LAYOUTS[layout], true)}>{label}</button>
+            <button key={layout} className="layout-choice" data-on={layoutOf(draft) === layout || undefined} aria-pressed={layoutOf(draft) === layout} onClick={() => set(LAYOUTS[layout], true)}>
+              <span className="layout-preview" data-layout={layout} aria-hidden="true">
+                <i className="layout-preview-tabs" />
+                <i className="layout-preview-controls" />
+                <span className="layout-preview-body">
+                  <i className="layout-preview-sidebar" />
+                  <i className="layout-preview-page" />
+                  <i className="layout-preview-right-sidebar" />
+                </span>
+              </span>
+              <span>{label}</span>
+            </button>
           ))}
         </div>
       </Field>
