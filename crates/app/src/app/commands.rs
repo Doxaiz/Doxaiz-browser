@@ -243,6 +243,8 @@ pub(super) enum TopBarPopup {
     Downloads,
     /// The active space's profile selector.
     Profile,
+    /// A tab's context menu in the top bar.
+    TabMenu,
 }
 
 impl TopBarPopup {
@@ -257,6 +259,7 @@ impl TopBarPopup {
             Self::BrowserMenu => "browser_menu",
             Self::Downloads => "downloads",
             Self::Profile => "profile",
+            Self::TabMenu => "tab_menu",
         }
     }
 }

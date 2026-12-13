@@ -149,6 +149,19 @@ export function TopBar() {
       height: 420,
     });
   };
+  const openTabMenu = (event: React.MouseEvent, tab: TabItem) => {
+    event.preventDefault();
+    const popupWidth = 300;
+    void send({
+      cmd: "top_bar_popup",
+      popup: "tab_menu",
+      id: tab.id,
+      x: Math.max(0, Math.round(event.clientX - popupWidth / 2)),
+      y: Math.round(event.clientY),
+      width: popupWidth,
+      height: 460,
+    });
+  };
   const openProfilePopup = () => {
     const button = profileButtonRef.current;
     if (!button) return;
@@ -217,6 +230,7 @@ export function TopBar() {
                 setDropTarget({ id: tab.id, side: e.clientX < rect.left + rect.width / 2 ? "left" : "right" });
               }}
               onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setDropTarget(null)}
+              onContextMenu={(e) => openTabMenu(e, tab)}
               onDrop={(e) => {
                 if (index < pinnedTabs.length || splitTabIds.has(tab.id)) return;
                 e.preventDefault();

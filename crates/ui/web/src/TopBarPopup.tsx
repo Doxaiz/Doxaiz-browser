@@ -10,8 +10,10 @@ import { DownloadsPopup } from "./DownloadsPopup";
 import { EmulationPanel, TimezonePanel } from "./DevBar";
 import { extensionMenu, moreExtensionsMenu } from "./PinnedExtensions";
 import { SitePanel } from "./SitePanel";
-import { menuOf, profileRow } from "./menus";
-import { accentCss, applyAppearance, findTab, profileName, send, subscribe, type LinkVariant, type MenuData, type MenuRowData, type UiState } from "./bridge";
+import { menuOf, profileRow, tabMenu } from "./menus";
+import type { RowContext, Section } from "./Rows";
+import { treePlaces } from "./trees";
+import { accentCss, applyAppearance, findTab, profileName, send, splitIds, subscribe, type LinkVariant, type MenuData, type MenuRowData, type SidebarNode, type UiState } from "./bridge";
 import { t } from "./i18n";
 
 const params = new URLSearchParams(location.search);
@@ -36,6 +38,10 @@ function menuItems({ token, rows }: MenuData): MenuItem[] {
 /** What every row shows, its picture from markup. */
 function shown(r: MenuRowData) {
   return { label: r.label ?? "", dot: r.dot, title: r.title, hint: r.hint, icon: r.icon ? <span style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: r.icon }} /> : undefined };
+}
+
+function hasTab(nodes: SidebarNode[], id: string): boolean {
+  return nodes.some((node) => node.kind === "tab" ? node.id === id : hasTab(node.children, id));
 }
 
 export function TopBarPopup() {
@@ -94,6 +100,34 @@ export function TopBarPopup() {
           <span className="browser-menu-avatar" style={{ backgroundColor: accentCss(profile?.color, 0.18), color: accentCss(profile?.color) }}>{name.slice(0, 1).toUpperCase()}</span>
           <span className="browser-menu-profile-name">{name}</span>
         </div>
+        <ContextMenu x={0} y={0} items={items} onClose={close} />
+      </div>
+    );
+  }
+  if (KIND === "tab_menu") {
+    const space = state.sidebar.spaces.find((s) => s.id === state.active_space);
+    const tab = findTab(state, ID ?? undefined);
+    if (!space || !tab || (!space.today.some((item) => item.id === tab.id) && !hasTab(space.pinned, tab.id))) return null;
+    const section: Section = hasTab(space.pinned, tab.id) ? "pinned" : "today";
+    const onScreen = new Set(state.panes.length > 1 ? state.panes : state.active_tab ? [state.active_tab] : []);
+    const inSplit = new Set(state.splits.flatMap(splitIds));
+    const ctx: RowContext = {
+      state,
+      spaceId: space.id,
+      openMenu: () => {},
+      renaming: null,
+      setRenaming: () => {},
+      newProfileFor: (tabId) => void send({ cmd: "open_palette", mode: "new_profile", tab: tabId }),
+      splitAt: new Map(),
+      inSplit,
+      pickIcon: () => {},
+      slim: false,
+      selection: { ids: new Set(), toggle: () => {}, extend: () => {}, clear: () => {}, click: () => false },
+      trees: treePlaces(space.today, onScreen),
+    };
+    const items = tabMenu(ctx, tab, section, { x: 0, y: 0 }).filter((item) => "separator" in item || item.label !== t("common.rename"));
+    return (
+      <div ref={root}>
         <ContextMenu x={0} y={0} items={items} onClose={close} />
       </div>
     );
