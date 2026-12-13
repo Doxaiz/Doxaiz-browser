@@ -48,7 +48,7 @@ function savedLayout(): TableauLayout {
 export function NewTabPage() {
   const [state, setState] = useState<UiState | null>(null);
   const [query, setQuery] = useState("");
-  const [layout, setLayout] = useState<TableauLayout>(DEFAULT_LAYOUT);
+  const [layout, setLayout] = useState<TableauLayout>(savedLayout);
   const [customizing, setCustomizing] = useState(false);
   const [addingTile, setAddingTile] = useState(false);
   const [tileAddress, setTileAddress] = useState("");
@@ -73,7 +73,6 @@ export function NewTabPage() {
     if (restoreFocus) customizeButtonRef.current?.focus();
   }, []);
   useEffect(() => subscribe(setState), []);
-  useEffect(() => setLayout(savedLayout()), []);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(timer);
