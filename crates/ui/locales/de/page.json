@@ -163,6 +163,8 @@
     "clear_search": "Suche löschen",
     "tableau": "Favoriten",
     "empty_tableau": "Füge Favoriten hinzu, damit sie hier erscheinen",
+    "tile_reorder_hint": "Kachel verschieben: Alt+Umschalt+← / →",
+    "tile_moved": "Kachel {title} an Position {position} von {count} verschoben",
     "add_site": "Website hinzufügen",
     "site_address": "Website-Adresse",
     "site_name": "Name (optional)",

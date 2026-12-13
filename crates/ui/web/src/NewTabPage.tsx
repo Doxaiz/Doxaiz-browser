@@ -37,6 +37,9 @@ export function NewTabPage() {
   const [tileTitle, setTileTitle] = useState("");
   const [tileError, setTileError] = useState<string | null>(null);
   const [tileSaving, setTileSaving] = useState(false);
+  const [draggedTile, setDraggedTile] = useState<string | null>(null);
+  const [tileDrop, setTileDrop] = useState<{ id: string; side: "before" | "after" } | null>(null);
+  const [reorderAnnouncement, setReorderAnnouncement] = useState("");
   const customizePanelRef = useRef<HTMLDivElement>(null);
   const customizeButtonRef = useRef<HTMLButtonElement>(null);
   const addTileButtonRef = useRef<HTMLButtonElement>(null);
@@ -88,6 +91,27 @@ export function NewTabPage() {
     void send({ cmd: "navigate", url: value });
   };
   const openTile = (tab: TabItem) => void send({ cmd: "navigate", url: tab.url });
+  const reorderTile = (id: string, targetId: string, side: "before" | "after") => {
+    if (!state || id === targetId) return;
+    // Favorite order is shared across spaces and profiles. Anchor the moved
+    // tile to the target's position in that full order, not just the visible
+    // subset on this Tableau.
+    const fullOrder = state.sidebar.favorite_list.map((tab) => tab.id);
+    const originalIndex = fullOrder.indexOf(id);
+    const order = fullOrder.filter((tileId) => tileId !== id);
+    const targetIndex = order.indexOf(targetId);
+    if (originalIndex < 0 || targetIndex < 0) return;
+    const index = targetIndex + (side === "after" ? 1 : 0);
+    if (index === originalIndex) return;
+    const visibleOrder = tiles.filter((tile) => tile.id !== id);
+    const visibleTarget = visibleOrder.findIndex((tile) => tile.id === targetId);
+    const moved = tiles.find((tile) => tile.id === id);
+    void send({ cmd: "move_favorite", id, index });
+    if (visibleTarget >= 0 && moved) {
+      const position = visibleTarget + (side === "after" ? 2 : 1);
+      setReorderAnnouncement(t("page.new_tab.tile_moved", { title: moved.title || hostOf(moved.url), position, count: tiles.length }));
+    }
+  };
   const addTile = async (event: React.FormEvent) => {
     event.preventDefault();
     const address = tileAddress.trim();
@@ -125,6 +149,7 @@ export function NewTabPage() {
     setTileAddress("");
     setTileTitle("");
     setTileError(null);
+    setReorderAnnouncement("");
   }, [isPrivate]);
   const updateLayout = (patch: Partial<TableauLayout>) => {
     setLayout((current) => {
@@ -157,10 +182,55 @@ export function NewTabPage() {
 
         {!isPrivate && (
           <section className="newtab-tableau-wrap" aria-label={t("page.new_tab.tableau")}>
+            <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{reorderAnnouncement}</span>
             {tiles.length === 0 && <div className="newtab-empty">{t("page.new_tab.empty_tableau")}</div>}
             <div className="newtab-tableau" data-size={layout.size} data-width={layout.width}>
               {tiles.map((tab) => (
-                <button key={tab.id} className="newtab-tile" onClick={() => openTile(tab)} title={tab.title || hostOf(tab.url)}>
+                <button
+                  key={tab.id}
+                  className="newtab-tile"
+                  draggable
+                  aria-keyshortcuts="Alt+Shift+ArrowLeft Alt+Shift+ArrowRight"
+                  data-dragging={draggedTile === tab.id || undefined}
+                  data-drop-before={tileDrop?.id === tab.id && tileDrop.side === "before" || undefined}
+                  data-drop-after={tileDrop?.id === tab.id && tileDrop.side === "after" || undefined}
+                  onClick={() => openTile(tab)}
+                  onKeyDown={(event) => {
+                    if (!event.altKey || !event.shiftKey || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+                    const index = tiles.findIndex((tile) => tile.id === tab.id);
+                    const direction = event.key === "ArrowLeft" ? -1 : 1;
+                    const target = tiles[index + direction];
+                    event.preventDefault();
+                    if (target) reorderTile(tab.id, target.id, direction < 0 ? "before" : "after");
+                  }}
+                  onDragStart={(event) => {
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", tab.id);
+                    setDraggedTile(tab.id);
+                  }}
+                  onDragOver={(event) => {
+                    if (!draggedTile || draggedTile === tab.id) return;
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = "move";
+                    const rect = event.currentTarget.getBoundingClientRect();
+                    const side = event.clientX < rect.left + rect.width / 2 ? "before" : "after";
+                    setTileDrop((current) => current?.id === tab.id && current.side === side ? current : { id: tab.id, side });
+                  }}
+                  onDragLeave={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node)) setTileDrop(null);
+                  }}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    const id = event.dataTransfer.getData("text/plain") || draggedTile;
+                    const rect = event.currentTarget.getBoundingClientRect();
+                    const side = event.clientX < rect.left + rect.width / 2 ? "before" : "after";
+                    if (id) reorderTile(id, tab.id, side);
+                    setDraggedTile(null);
+                    setTileDrop(null);
+                  }}
+                  onDragEnd={() => { setDraggedTile(null); setTileDrop(null); }}
+                  title={`${tab.title || hostOf(tab.url)} · ${t("page.new_tab.tile_reorder_hint")}`}
+                >
                   <Favicon url={tab.url} />
                   <span>{tab.title || hostOf(tab.url)}</span>
                 </button>

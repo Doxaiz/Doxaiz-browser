@@ -163,6 +163,8 @@
     "clear_search": "Clear search",
     "tableau": "Favorite sites",
     "empty_tableau": "Add favorite sites to show them here",
+    "tile_reorder_hint": "Move tile: Alt+Shift+← / →",
+    "tile_moved": "Moved {title} to position {position} of {count}",
     "add_site": "Add site",
     "site_address": "Website address",
     "site_name": "Name (optional)",

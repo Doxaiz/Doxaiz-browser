@@ -381,7 +381,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .newtab-search-clear:hover { background: var(--row-hover); color: var(--fg); }
 .newtab-tableau-wrap { display: flex; width: 100%; flex-direction: column; align-items: center; }
 .newtab-tableau { display: grid; width: min(900px, 100%); grid-template-columns: repeat(6, minmax(0, 1fr)); justify-content: center; gap: 8px; margin-top: 24px; }
-.newtab-tile { display: flex; min-width: 0; min-height: 88px; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 9px 7px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 17px; background: color-mix(in srgb, var(--surface) 93%, transparent); color: var(--secondary); text-align: center; box-shadow: 0 1px 2px rgb(0 0 0 / calc(0.025 * var(--shade))); transition: transform 140ms, border-color 140ms, box-shadow 140ms, color 140ms; }
+.newtab-tile { position: relative; display: flex; min-width: 0; min-height: 88px; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 9px 7px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 17px; background: color-mix(in srgb, var(--surface) 93%, transparent); color: var(--secondary); text-align: center; box-shadow: 0 1px 2px rgb(0 0 0 / calc(0.025 * var(--shade))); transition: transform 140ms, border-color 140ms, box-shadow 140ms, color 140ms; }
+.newtab-tile[data-dragging] { opacity: 0.42; }
+.newtab-tile[data-drop-before]::before, .newtab-tile[data-drop-after]::after { content: ""; position: absolute; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: var(--accent); pointer-events: none; }
+.newtab-tile[data-drop-before]::before { left: -2px; }
+.newtab-tile[data-drop-after]::after { right: -2px; }
 .newtab-tile:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); color: var(--fg); box-shadow: 0 5px 14px rgb(0 0 0 / calc(0.07 * var(--shade))); }
 .newtab-tile-add { border-style: dashed; background: color-mix(in srgb, var(--surface) 66%, transparent); color: var(--muted); }
 .newtab-tile-add:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 48%, var(--line)); }
