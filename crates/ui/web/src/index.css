@@ -320,19 +320,19 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 /* The top bar (TopBar.tsx): horizontal tabs in the first row, navigation
    and address in the second. */
 .topbar { display: flex; flex-direction: column; align-items: stretch; height: 100%; padding: 0; gap: 0; }
-.topbar-tabs { display: flex; align-items: center; gap: 5px; height: 40px; min-height: 40px; padding-top: 3px; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--bg); }
-.topbar-tab-list { display: flex; align-items: center; gap: 3px; min-width: 0; flex: 1; height: 100%; overflow-x: auto; scrollbar-width: none; }
+.topbar-tabs { display: flex; align-items: center; gap: 5px; height: 42px; min-height: 42px; padding-top: 4px; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--bg); }
+.topbar-tab-list { display: flex; align-items: center; gap: 2px; min-width: 0; flex: 1; height: 100%; overflow-x: auto; scrollbar-width: none; }
 .topbar-tab-list::-webkit-scrollbar { display: none; }
 .topbar-tab-scroll { display: grid; place-items: center; flex: 0 0 24px; width: 24px; height: 24px; border-radius: 7px; color: var(--muted); }
 .topbar-tab-scroll:hover { color: var(--fg); background: rgb(var(--ink) / 0.09); }
-.topbar-tab { position: relative; display: flex; flex: 1 1 150px; align-items: center; min-width: 88px; max-width: 220px; height: 32px; border: 1px solid transparent; border-bottom: 0; border-radius: 9px 9px 5px 5px; color: var(--secondary); background: rgb(var(--ink) / 0.035); transition: background-color 120ms, color 120ms; }
+.topbar-tab { position: relative; display: flex; flex: 1 1 164px; align-items: center; min-width: 88px; max-width: 240px; height: 34px; border: 1px solid transparent; border-bottom: 0; border-radius: 10px 10px 5px 5px; color: var(--secondary); background: rgb(var(--ink) / 0.025); transition: background-color 120ms, color 120ms, box-shadow 120ms; }
 /* A quiet separator distinguishes persistent pinned pages from this session's
    tabs without adding a second row of group controls. */
 .topbar-tab[data-section-start] { margin-left: 5px; }
 .topbar-tab[data-section-start]::before { content: ""; position: absolute; left: -5px; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
 /* Persistent pages use a favicon-sized footprint, with their full names kept
    in the tooltip and accessible button label. */
-.topbar-tab[data-pinned] { flex: 0 0 64px; min-width: 64px; max-width: 64px; }
+.topbar-tab[data-pinned] { flex: 0 0 52px; min-width: 52px; max-width: 52px; }
 .topbar-tab[data-pinned] .topbar-tab-title { justify-content: center; gap: 3px; padding: 0; }
 .topbar-tab[data-split]:not([data-active]) { border-top-color: color-mix(in srgb, var(--space) 38%, transparent); }
 .topbar-tab-group-count { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 14px; height: 15px; padding: 0 4px; border-radius: 4px; background: rgb(var(--ink) / 0.09); color: var(--secondary); font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
@@ -341,7 +341,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .topbar-tab[data-drop-before]::after { left: -2px; }
 .topbar-tab[data-drop-after]::after { right: -2px; }
 .topbar-tab:hover:not([data-active]) { color: var(--fg); background: rgb(var(--ink) / 0.055); }
-.topbar-tab[data-active] { color: var(--fg); background: var(--surface); border-color: color-mix(in srgb, var(--line) 75%, transparent); border-top-color: color-mix(in srgb, var(--space) 62%, var(--line)); box-shadow: 0 1px 3px rgb(0 0 0 / calc(0.06 * var(--shade))); }
+.topbar-tab[data-active] { z-index: 1; color: var(--fg); background: var(--surface); border-color: color-mix(in srgb, var(--line) 75%, transparent); box-shadow: inset 0 -2px color-mix(in srgb, var(--space) 75%, transparent), 0 1px 3px rgb(0 0 0 / calc(0.06 * var(--shade))); }
 .topbar-tab-title { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; height: 100%; padding: 0 6px 0 9px; text-align: left; font-size: 12.5px; }
 .topbar-tab-title .favicon { width: 17px; height: 17px; flex: 0 0 17px; border-radius: 5px; font-size: 10px; }
 .topbar-tab-label { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -356,9 +356,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .topbar-tab-new { flex-basis: 27px; width: 27px; height: 27px; margin: 0 2px; font-size: 19px; color: var(--secondary); background: rgb(var(--ink) / 0.055); }
 .topbar-tab-new:hover { background: var(--space-soft); color: var(--fg); }
 .topbar-window-buttons { display: flex; align-items: center; gap: 1px; margin-left: 6px; padding-left: 5px; border-left: 1px solid var(--line); flex: 0 0 auto; }
-.topbar-controls { display: flex; align-items: center; gap: 8px; height: 38px; min-height: 38px; background: var(--bg); }
+.topbar-controls { display: flex; align-items: center; gap: 8px; height: 40px; min-height: 40px; background: var(--bg); }
 .topbar-address { flex: 1; min-width: 0; max-width: 1200px; margin: 0 auto; }
-.topbar-address .addr, .topbar-address .urlbar { height: 32px; border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.topbar-address .addr, .topbar-address .urlbar { height: 34px; border-radius: 18px; background: color-mix(in srgb, var(--surface) 94%, var(--bg)); box-shadow: inset 0 0 0 1px var(--line); }
 .topbar-profile { display: grid; width: 27px; height: 27px; flex: none; place-items: center; border: 1px solid color-mix(in srgb, currentColor 12%, transparent); border-radius: 50%; font-size: 11.5px; font-weight: 650; line-height: 1; }
 .topbar-profile:hover { filter: brightness(0.96); box-shadow: 0 0 0 2px color-mix(in srgb, var(--space) 20%, transparent); }
 .topbar .window-close:hover:not(:disabled) { background: rgba(232, 17, 35, 0.9); color: #fff; }
