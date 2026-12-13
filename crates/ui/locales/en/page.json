@@ -153,6 +153,15 @@
     "recording_saved": "Recording saved to Downloads",
     "copy_file": "Copy file"
   },
+  "new_tab": {
+    "title": "New tab",
+    "search_label": "Search or enter an address",
+    "search_placeholder": "Search or enter an address",
+    "clear_search": "Clear search",
+    "tableau": "Favorite sites",
+    "empty_tableau": "Add favorite sites to show them here",
+    "customize": "Customize Tableau"
+  },
   "empty": {
     "hint": "Press {keys} to open a tab",
     "close_panel": "Close the panel"

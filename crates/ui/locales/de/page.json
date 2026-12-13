@@ -153,6 +153,15 @@
     "recording_saved": "Aufnahme in Downloads gespeichert",
     "copy_file": "Datei kopieren"
   },
+  "new_tab": {
+    "title": "Neuer Tab",
+    "search_label": "Suchen oder Adresse eingeben",
+    "search_placeholder": "Suchbegriff oder Adresse eingeben",
+    "clear_search": "Suche löschen",
+    "tableau": "Favoriten",
+    "empty_tableau": "Füge Favoriten hinzu, damit sie hier erscheinen",
+    "customize": "Tableau anpassen"
+  },
   "empty": {
     "hint": "Drücke {keys}, um einen Tab zu öffnen",
     "close_panel": "Panel schließen"

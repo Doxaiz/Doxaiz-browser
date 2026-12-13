@@ -218,7 +218,7 @@ export function TopBar() {
             <Forward width={14} height={14} />
           </button>
         )}
-        <button className="topbar-tab-new no-drag" title={t("common.new_tab")} aria-label={t("common.new_tab")} onClick={() => send({ cmd: "open_palette", mode: "new" })}>+</button>
+        <button className="topbar-tab-new no-drag" title={t("common.new_tab")} aria-label={t("common.new_tab")} onClick={() => send({ cmd: "shortcut", shortcut: "new_tab" })}>+</button>
         {!IS_MAC && (
           <div className="topbar-window-buttons no-drag">
             <button className="ib no-drag" onClick={() => send({ cmd: "window_minimize" })} title={t("page.top_bar.minimize")} aria-label={t("page.top_bar.minimize")}><Minus /></button>

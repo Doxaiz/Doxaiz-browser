@@ -10,6 +10,7 @@ import { Empty } from "./Empty";
 import { FindBar } from "./FindBar";
 import { Licenses } from "./Licenses";
 import { Notifications } from "./Notifications";
+import { NewTabPage } from "./NewTabPage";
 import { PanelGrip } from "./PanelGrip";
 import { SplitDrop } from "./SplitDrop";
 import { SettingsPage } from "./SettingsPage";
@@ -27,6 +28,7 @@ export function Route() {
   if (path.startsWith("/settings")) return <SettingsPage />;
   if (path.startsWith("/shared")) return <Shared />;
   if (path.startsWith("/welcome")) return <Welcome />;
+  if (path.startsWith("/newtab")) return <NewTabPage />;
   if (path.startsWith("/downloads")) return <DownloadsPage />;
   if (path.startsWith("/licenses")) return <Licenses />;
   if (path.startsWith("/capture")) return <CaptureOverlay />;
