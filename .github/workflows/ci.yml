@@ -176,3 +176,14 @@ jobs:
           verified="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,assets \
             --jq 'if .isDraft and (.assets | length) == 3 then "true" else "false" end')"
           [[ $verified == true ]] || { echo "Draft release or asset verification failed." >&2; exit 1; }
+          # GitHub may give an unpublished draft an `untagged-*` URL. Surface
+          # the URL returned by the API instead of guessing it from the tag.
+          release_url="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url --jq .url)"
+          {
+            echo "## Internal test draft (Windows x64)"
+            echo
+            echo "[Open the collaborator-only draft release]($release_url)"
+            echo
+            echo "Tag: $tag — assets are attached; do not publish or redistribute."
+          } >>"$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Internal test draft release::$release_url"
