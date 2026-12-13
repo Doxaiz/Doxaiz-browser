@@ -18,6 +18,7 @@ type TableauLayout = {
   backdrop: TableauBackdrop;
   clockFormat: ClockFormat;
   showClock: boolean;
+  showDate: boolean;
   showQuickActions: boolean;
   showTableau: boolean;
 };
@@ -28,6 +29,7 @@ const DEFAULT_LAYOUT: TableauLayout = {
   backdrop: "bloom",
   clockFormat: "locale",
   showClock: true,
+  showDate: true,
   showQuickActions: true,
   showTableau: true,
 };
@@ -41,6 +43,7 @@ function savedLayout(): TableauLayout {
       backdrop: saved?.backdrop === "sky" || saved?.backdrop === "sand" || saved?.backdrop === "plain" ? saved.backdrop : "bloom",
       clockFormat: saved?.clockFormat === "12h" || saved?.clockFormat === "24h" ? saved.clockFormat : "locale",
       showClock: saved?.showClock !== false,
+      showDate: saved?.showDate !== false,
       showQuickActions: saved?.showQuickActions !== false,
       showTableau: saved?.showTableau !== false,
     };
@@ -262,6 +265,7 @@ export function NewTabPage() {
   ] as const;
   const visibilityOptions = [
     { label: t("page.new_tab.show_clock"), enabled: layout.showClock, toggle: () => updateLayout({ showClock: !layout.showClock }) },
+    { label: t("page.new_tab.show_date"), enabled: layout.showDate, toggle: () => updateLayout({ showDate: !layout.showDate }) },
     { label: t("page.new_tab.show_quick_actions"), enabled: layout.showQuickActions, toggle: () => updateLayout({ showQuickActions: !layout.showQuickActions }) },
     { label: t("page.new_tab.show_tableau"), enabled: layout.showTableau, toggle: () => {
       if (layout.showTableau) {
@@ -278,10 +282,10 @@ export function NewTabPage() {
     <main className="newtab-page" data-backdrop={layout.backdrop} aria-label={t("page.new_tab.title")}>
       <div className="newtab-atmosphere" aria-hidden="true" />
       <div className="newtab-content">
-        {layout.showClock && (
+        {(layout.showClock || layout.showDate) && (
           <div className="newtab-clock">
-            <time dateTime={now.toISOString()}>{timeLabel}</time>
-            <span>{dateLabel}</span>
+            {layout.showClock && <time dateTime={now.toISOString()}>{timeLabel}</time>}
+            {layout.showDate && <span>{dateLabel}</span>}
           </div>
         )}
         <form className="newtab-search" role="search" onSubmit={submit}>
