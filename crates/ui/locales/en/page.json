@@ -30,6 +30,8 @@
     "site_controls_with": "Site controls: {states}",
     "label": "Address: {url}. Edit{keys}",
     "copy_link_label": "Copy link{keys}. Right-click for more.",
+    "add_bookmark": "Add to bookmarks",
+    "remove_bookmark": "Remove from bookmarks",
     "copy_original_short": "Copy original"
   },
   "copy_menu": {

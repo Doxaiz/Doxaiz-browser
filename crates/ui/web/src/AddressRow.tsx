@@ -3,11 +3,11 @@
 // notification panel, as every message does.
 import { useEffect, useRef, useState } from "react";
 import type { MenuItem } from "./ContextMenu";
-import { Check, LinkIcon, LockAlert, SiteIcon, SpeakerOff } from "./Icons";
+import { BookmarkIcon, Check, LinkIcon, LockAlert, SiteIcon, SpeakerOff } from "./Icons";
 import { SitePanel } from "./SitePanel";
 import { t } from "./i18n";
 import { keysHint } from "./settings/shortcutKeys";
-import { hostOf, onOpenSitePanel, send, type LinkVariant, type TabItem, type TabRuntime, type UiState } from "./bridge";
+import { hostOf, onOpenSitePanel, send, type LinkVariant, type SidebarNode, type TabItem, type TabRuntime, type UiState } from "./bridge";
 
 /** Every non-default state of a page, most important first. */
 export function siteStates(rt: TabRuntime | undefined): { key: string; label: string }[] {
@@ -36,6 +36,18 @@ function ChipIcon({ state }: { state?: string }) {
 /** `url` without what every address has: `https://`, `www.` and a lone `/`. */
 export function shownAddress(url: string): string {
   return url.replace(/^https:\/\//, "").replace(/^www\./, "").replace(/^([^/?#]+)\/$/, "$1");
+}
+
+/** Find this page in the active space's saved bookmarks, including folders. */
+function findBookmarkId(nodes: SidebarNode[], url: string): string | undefined {
+  for (const node of nodes) {
+    if (node.kind === "tab" && node.url === url) return node.id;
+    if (node.kind === "folder") {
+      const found = findBookmarkId(node.children, url);
+      if (found) return found;
+    }
+  }
+  return undefined;
 }
 
 /** The copy menu's size as a window (three rows of `ContextMenu`). */
@@ -81,6 +93,9 @@ export function AddressRow({ state, item, rt, onEdit, openMenu, popups = false }
   }, [hasPage, popups]);
   const states = siteStates(rt);
   const top = states[0]?.key;
+  const activeSpace = state.sidebar.spaces.find((space) => space.id === state.active_space);
+  const savedBookmark = item && activeSpace ? findBookmarkId(activeSpace.bookmarks ?? [], item.url) : undefined;
+  const canBookmark = state.private_space !== state.active_space;
 
   if (!item) {
     return (
@@ -109,6 +124,19 @@ export function AddressRow({ state, item, rt, onEdit, openMenu, popups = false }
           {/* Magnetite's own pages and extensions' pages go by their names: their hosts (`ui`, an extension's id) say nothing. A page without a name yet, or without one at all, has its address for a title. */}
           <span className="truncate">{(/^(doxaiz|chrome-extension):/.test(item.url) && item.title !== item.url && item.title) || (popups ? shownAddress(item.url) : hostOf(item.url))}</span>
         </button>
+        {canBookmark && (
+          <button
+            type="button"
+            className="addr-bookmark no-drag"
+            data-saved={savedBookmark || undefined}
+            aria-label={t(savedBookmark ? "page.address.remove_bookmark" : "page.address.add_bookmark")}
+            aria-pressed={!!savedBookmark}
+            title={t(savedBookmark ? "page.address.remove_bookmark" : "page.address.add_bookmark")}
+            onClick={() => void send(savedBookmark ? { cmd: "remove_bookmark", id: savedBookmark } : { cmd: "add_bookmark" })}
+          >
+            <BookmarkIcon width={16} height={16} />
+          </button>
+        )}
         <button
           type="button"
           className="addr-copy no-drag"

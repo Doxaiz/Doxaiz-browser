@@ -20,6 +20,8 @@
     "site_controls_with": "Настройки сайта: {states}",
     "label": "Адрес: {url}. Изменить{keys}",
     "copy_link_label": "Копировать ссылку{keys}. Щёлкните правой кнопкой для других вариантов.",
+    "add_bookmark": "Добавить в закладки",
+    "remove_bookmark": "Удалить из закладок",
     "copy_original_short": "Копировать исходную ссылку"
   },
   "site_panel": {

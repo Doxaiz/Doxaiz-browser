@@ -30,6 +30,8 @@
     "site_controls_with": "Website-Einstellungen: {states}",
     "label": "Adresse: {url}. Bearbeiten{keys}",
     "copy_link_label": "Link kopieren{keys}. Weitere Optionen mit Rechtsklick.",
+    "add_bookmark": "Zu Lesezeichen hinzufügen",
+    "remove_bookmark": "Aus Lesezeichen entfernen",
     "copy_original_short": "Original kopieren"
   },
   "copy_menu": {
