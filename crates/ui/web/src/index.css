@@ -412,6 +412,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 html[data-window] body { background: var(--surface); }
 html[data-window] .site-panel { position: static; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
 html[data-window] .menu { position: static; width: auto; max-width: none; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+.browser-menu-popup { width: 288px; padding: 8px; background: var(--surface); }
+.browser-menu-profile { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 2px 5px 8px; border-bottom: 1px solid var(--line); color: var(--fg); }
+.browser-menu-avatar { display: grid; width: 30px; height: 30px; flex: none; place-items: center; border-radius: 50%; background: var(--space-soft); color: var(--space, var(--accent)); font-size: 13px; font-weight: 650; }
+.browser-menu-profile-name { min-width: 0; overflow: hidden; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.browser-menu-popup .menu { width: 100%; min-width: 0; padding: 4px 0; }
 
 
 /* site panel */

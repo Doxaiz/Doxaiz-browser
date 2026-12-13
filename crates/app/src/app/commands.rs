@@ -237,6 +237,8 @@ pub(super) enum TopBarPopup {
     Emulate,
     /// The time zone the page in front sees.
     Timezone,
+    /// Browser navigation menu in the top bar.
+    BrowserMenu,
 }
 
 impl TopBarPopup {
@@ -248,6 +250,7 @@ impl TopBarPopup {
             Self::Extensions => "extensions",
             Self::Emulate => "emulate",
             Self::Timezone => "timezone",
+            Self::BrowserMenu => "browser_menu",
         }
     }
 }

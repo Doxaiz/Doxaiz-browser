@@ -5,6 +5,7 @@
 // it loses the keyboard.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ContextMenu, type MenuItem, type MenuLeaf } from "./ContextMenu";
+import { Archive, BookmarkIcon, DownloadIcon, HistoryIcon, Plus, SettingsIcon } from "./Icons";
 import { EmulationPanel, TimezonePanel } from "./DevBar";
 import { extensionMenu, moreExtensionsMenu } from "./PinnedExtensions";
 import { SitePanel } from "./SitePanel";
@@ -72,6 +73,30 @@ export function TopBarPopup() {
     return (
       <div ref={root}>
         <SitePanel state={state} item={item} rt={state.runtime[item.id]} onClose={close} inWindow />
+      </div>
+    );
+  }
+  if (KIND === "browser_menu") {
+    const run = (shortcut: string) => () => void send({ cmd: "shortcut", shortcut });
+    const items: MenuItem[] = [
+      { label: t("common.new_tab"), icon: <Plus width={16} height={16} />, onClick: run("new_tab") },
+      { separator: true },
+      { label: t("sidebar.library_button.bookmarks"), icon: <BookmarkIcon width={16} height={16} />, onClick: run("bookmarks") },
+      { label: t("sidebar.library_button.history"), icon: <HistoryIcon width={16} height={16} />, onClick: run("history") },
+      { label: t("sidebar.library_button.downloads"), icon: <DownloadIcon width={16} height={16} />, onClick: run("downloads") },
+      { label: t("sidebar.library_button.archive"), icon: <Archive width={16} height={16} />, onClick: run("archive") },
+      { separator: true },
+      { label: t("common.settings"), icon: <SettingsIcon width={16} height={16} />, onClick: run("settings") },
+    ];
+    const profileId = state.sidebar.spaces.find((s) => s.id === state.active_space)?.profile_id;
+    const profile = state.sidebar.profiles.find((p) => p.id === profileId);
+    return (
+      <div ref={root} className="browser-menu-popup">
+        <div className="browser-menu-profile">
+          <span className="browser-menu-avatar">{(profile?.name || "D").slice(0, 1).toUpperCase()}</span>
+          <span className="browser-menu-profile-name">{profile?.name || t("sidebar.profile.fallback")}</span>
+        </div>
+        <ContextMenu x={0} y={0} items={items} onClose={close} />
       </div>
     );
   }

@@ -11,7 +11,8 @@
     "open_split": "Open in split view",
     "close_peek": "Close (Esc)",
     "minimize": "Minimize",
-    "maximize": "Maximize"
+    "maximize": "Maximize",
+    "menu": "Browser menu"
   },
   "site_state": {
     "camera_and_microphone": "Using camera and microphone",
