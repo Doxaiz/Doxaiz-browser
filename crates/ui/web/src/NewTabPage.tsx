@@ -1,6 +1,6 @@
 // Doxaiz's built-in new-tab page: a centered search and Tableau layout
 // informed by Yandex Browser's public new-tab reference.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Favicon } from "./Favicon";
 import { BookmarkIcon, DownloadIcon, HistoryIcon, Plus, Search, SettingsIcon } from "./Icons";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
@@ -64,6 +64,14 @@ export function NewTabPage() {
   const customizeButtonRef = useRef<HTMLButtonElement>(null);
   const addTileButtonRef = useRef<HTMLButtonElement>(null);
   const addTilePanelRef = useRef<HTMLFormElement>(null);
+  const closeCustomization = useCallback((restoreFocus = false) => {
+    setCustomizing(false);
+    setAddingTile(false);
+    setTileAddress("");
+    setTileTitle("");
+    setTileError(null);
+    if (restoreFocus) customizeButtonRef.current?.focus();
+  }, []);
   useEffect(() => subscribe(setState), []);
   useEffect(() => setLayout(savedLayout()), []);
   useEffect(() => {
@@ -88,12 +96,12 @@ export function NewTabPage() {
         addTileButtonRef.current?.contains(target) ||
         addTilePanelRef.current?.contains(target)
       ) return;
-      setCustomizing(false);
+      closeCustomization();
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      setCustomizing(false);
-      customizeButtonRef.current?.focus();
+      event.preventDefault();
+      closeCustomization(true);
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -101,7 +109,7 @@ export function NewTabPage() {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [customizing]);
+  }, [customizing, closeCustomization]);
 
   const activeSpace = state?.sidebar.spaces.find((space) => space.id === state.active_space);
   const isPrivate = !!state?.private_space && state.active_space === state.private_space;
@@ -213,7 +221,15 @@ export function NewTabPage() {
   const visibilityOptions = [
     { label: t("page.new_tab.show_clock"), enabled: layout.showClock, toggle: () => updateLayout({ showClock: !layout.showClock }) },
     { label: t("page.new_tab.show_quick_actions"), enabled: layout.showQuickActions, toggle: () => updateLayout({ showQuickActions: !layout.showQuickActions }) },
-    { label: t("page.new_tab.show_tableau"), enabled: layout.showTableau, toggle: () => updateLayout({ showTableau: !layout.showTableau }) },
+    { label: t("page.new_tab.show_tableau"), enabled: layout.showTableau, toggle: () => {
+      if (layout.showTableau) {
+        setAddingTile(false);
+        setTileAddress("");
+        setTileTitle("");
+        setTileError(null);
+      }
+      updateLayout({ showTableau: !layout.showTableau });
+    } },
   ] as const;
 
   return (
@@ -393,7 +409,7 @@ export function NewTabPage() {
             aria-expanded={customizing}
             aria-controls="newtab-customize-panel"
             aria-haspopup="dialog"
-            onClick={() => setCustomizing((open) => !open)}
+            onClick={() => customizing ? closeCustomization() : setCustomizing(true)}
           >
             <SettingsIcon width={16} height={16} />
             <span>{t("page.new_tab.customize")}</span>
