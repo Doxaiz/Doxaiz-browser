@@ -146,8 +146,7 @@ export function NewTabPage() {
     if (!state || isPrivate) return [];
     return state.sidebar.favorite_list
       .filter((tab) => favoriteShows(state.sidebar, tab, state.active_space))
-      .filter((tab) => /^https?:\/\//i.test(tab.url))
-      .slice(0, 8);
+      .filter((tab) => /^https?:\/\//i.test(tab.url));
   }, [state, isPrivate]);
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
