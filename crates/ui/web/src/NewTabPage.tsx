@@ -11,9 +11,23 @@ import { t } from "./i18n";
 type TableauSize = "small" | "medium" | "large";
 type TableauWidth = "narrow" | "standard" | "wide";
 type TableauBackdrop = "bloom" | "sky" | "sand" | "plain";
-type TableauLayout = { size: TableauSize; width: TableauWidth; backdrop: TableauBackdrop };
+type TableauLayout = {
+  size: TableauSize;
+  width: TableauWidth;
+  backdrop: TableauBackdrop;
+  showClock: boolean;
+  showQuickActions: boolean;
+  showTableau: boolean;
+};
 const TABLEAU_LAYOUT_KEY = "doxaiz-newtab-layout-v1";
-const DEFAULT_LAYOUT: TableauLayout = { size: "medium", width: "standard", backdrop: "bloom" };
+const DEFAULT_LAYOUT: TableauLayout = {
+  size: "medium",
+  width: "standard",
+  backdrop: "bloom",
+  showClock: true,
+  showQuickActions: true,
+  showTableau: true,
+};
 
 function savedLayout(): TableauLayout {
   try {
@@ -22,6 +36,9 @@ function savedLayout(): TableauLayout {
       size: saved?.size === "small" || saved?.size === "large" ? saved.size : "medium",
       width: saved?.width === "narrow" || saved?.width === "wide" ? saved.width : "standard",
       backdrop: saved?.backdrop === "sky" || saved?.backdrop === "sand" || saved?.backdrop === "plain" ? saved.backdrop : "bloom",
+      showClock: saved?.showClock !== false,
+      showQuickActions: saved?.showQuickActions !== false,
+      showTableau: saved?.showTableau !== false,
     };
   } catch {
     return DEFAULT_LAYOUT;
@@ -193,15 +210,22 @@ export function NewTabPage() {
     { label: t("sidebar.library_button.bookmarks"), command: "bookmarks", Icon: BookmarkIcon },
     { label: t("sidebar.library_button.downloads"), command: "downloads", Icon: DownloadIcon },
   ] as const;
+  const visibilityOptions = [
+    { label: t("page.new_tab.show_clock"), enabled: layout.showClock, toggle: () => updateLayout({ showClock: !layout.showClock }) },
+    { label: t("page.new_tab.show_quick_actions"), enabled: layout.showQuickActions, toggle: () => updateLayout({ showQuickActions: !layout.showQuickActions }) },
+    { label: t("page.new_tab.show_tableau"), enabled: layout.showTableau, toggle: () => updateLayout({ showTableau: !layout.showTableau }) },
+  ] as const;
 
   return (
     <main className="newtab-page" data-backdrop={layout.backdrop} aria-label={t("page.new_tab.title")}>
       <div className="newtab-atmosphere" aria-hidden="true" />
       <div className="newtab-content">
-        <div className="newtab-clock">
-          <time dateTime={now.toISOString()}>{timeLabel}</time>
-          <span>{dateLabel}</span>
-        </div>
+        {layout.showClock && (
+          <div className="newtab-clock">
+            <time dateTime={now.toISOString()}>{timeLabel}</time>
+            <span>{dateLabel}</span>
+          </div>
+        )}
         <form className="newtab-search" role="search" onSubmit={submit}>
           <Search width={20} height={20} aria-hidden="true" />
           <input
@@ -214,16 +238,18 @@ export function NewTabPage() {
           />
           {query && <button className="newtab-search-clear" type="button" aria-label={t("page.new_tab.clear_search")} onClick={() => setQuery("")}>×</button>}
         </form>
-        <nav className="newtab-quick-actions" aria-label={t("sidebar.library_button.label")}>
-          {quickActions.map(({ label, command, Icon }) => (
-            <button key={command} type="button" className="newtab-quick-action" onClick={() => send({ cmd: "shortcut", shortcut: command })}>
-              <span className="newtab-quick-icon" aria-hidden="true"><Icon width={16} height={16} /></span>
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
+        {layout.showQuickActions && (
+          <nav className="newtab-quick-actions" aria-label={t("sidebar.library_button.label")}>
+            {quickActions.map(({ label, command, Icon }) => (
+              <button key={command} type="button" className="newtab-quick-action" onClick={() => send({ cmd: "shortcut", shortcut: command })}>
+                <span className="newtab-quick-icon" aria-hidden="true"><Icon width={16} height={16} /></span>
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
+        )}
 
-        {!isPrivate && (
+        {!isPrivate && layout.showTableau && (
           <section className="newtab-tableau-wrap" aria-label={t("page.new_tab.tableau")}>
             <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{reorderAnnouncement}</span>
             {tiles.length === 0 && <div className="newtab-empty">{t("page.new_tab.empty_tableau")}</div>}
@@ -318,6 +344,17 @@ export function NewTabPage() {
         <>
           {customizing && (
             <div ref={customizePanelRef} id="newtab-customize-panel" className="newtab-customize-panel" role="dialog" aria-modal="false" aria-label={t("page.new_tab.customize")}>
+              <div className="newtab-setting">
+                <span>{t("page.new_tab.visible_blocks")}</span>
+                <div className="newtab-visibility-list">
+                  {visibilityOptions.map(({ label, enabled, toggle }) => (
+                    <button key={label} type="button" className="newtab-visibility-option" aria-pressed={enabled} onClick={toggle}>
+                      <span>{label}</span>
+                      <span className="newtab-switch" data-on={enabled || undefined} aria-hidden="true"><i /></span>
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="newtab-setting">
                 <span>{t("page.new_tab.tile_size")}</span>
                 <div className="newtab-segment">
