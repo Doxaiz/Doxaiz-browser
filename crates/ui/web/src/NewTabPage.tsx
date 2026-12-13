@@ -160,6 +160,11 @@ export function NewTabPage() {
   const openTile = (tab: TabItem) => void send({ cmd: "navigate", url: tab.url });
   const removeTile = async (tab: TabItem) => {
     if (!activeSpace) return;
+    setAddingTile(false);
+    setEditingTile(null);
+    setTileAddress("");
+    setTileTitle("");
+    setTileError(null);
     addTileButtonRef.current?.focus();
     try {
       await send({ cmd: "move_tab", id: tab.id, space: activeSpace.id, section: "today", index: 0 });
@@ -411,7 +416,7 @@ export function NewTabPage() {
               ))}
               {customizing && (
                 <div className="newtab-tile-item newtab-tile-add-item">
-                  <button ref={addTileButtonRef} type="button" className="newtab-tile newtab-tile-add" title={t("page.new_tab.add_site")} onClick={() => { setEditingTile(null); setAddingTile(true); setTileError(null); }}>
+                  <button ref={addTileButtonRef} type="button" className="newtab-tile newtab-tile-add" title={t("page.new_tab.add_site")} onClick={() => { setEditingTile(null); setAddingTile(true); setTileAddress(""); setTileTitle(""); setTileError(null); }}>
                     <Plus width={22} height={22} />
                     <span>{t("page.new_tab.add_site")}</span>
                   </button>
@@ -433,8 +438,8 @@ export function NewTabPage() {
                 }}
               >
                 <strong>{editingTile ? t("common.rename") : t("page.new_tab.add_site")}</strong>
-                {!editingTile && <input className="field" value={tileAddress} onChange={(event) => setTileAddress(event.target.value)} placeholder={t("page.new_tab.site_address")} aria-label={t("page.new_tab.site_address")} autoFocus />}
-                <input className="field" value={tileTitle} onChange={(event) => setTileTitle(event.target.value)} placeholder={t("page.new_tab.site_name")} aria-label={t("page.new_tab.site_name")} autoFocus={!!editingTile} maxLength={80} />
+                {!editingTile && <input className="field" value={tileAddress} onChange={(event) => { setTileAddress(event.target.value); setTileError(null); }} placeholder={t("page.new_tab.site_address")} aria-label={t("page.new_tab.site_address")} autoFocus maxLength={2048} disabled={tileSaving} />}
+                <input className="field" value={tileTitle} onChange={(event) => { setTileTitle(event.target.value); setTileError(null); }} placeholder={t("page.new_tab.site_name")} aria-label={t("page.new_tab.site_name")} autoFocus={!!editingTile} maxLength={80} disabled={tileSaving} />
                 {tileError && <p className="newtab-add-error" role="alert">{tileError}</p>}
                 <div className="newtab-add-actions">
                   <button type="button" className="btn sm ghost" onClick={cancelAddTile}>{t("common.cancel")}</button>
