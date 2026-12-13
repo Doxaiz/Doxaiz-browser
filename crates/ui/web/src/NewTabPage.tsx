@@ -249,6 +249,7 @@ export function NewTabPage() {
             placeholder={t("page.new_tab.search_placeholder")}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            autoFocus
             autoComplete="off"
             spellCheck={false}
           />
