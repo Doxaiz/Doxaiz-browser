@@ -341,7 +341,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .topbar-tab[data-drop-before]::after { left: -2px; }
 .topbar-tab[data-drop-after]::after { right: -2px; }
 .topbar-tab:hover:not([data-active]) { color: var(--fg); background: rgb(var(--ink) / 0.055); }
-.topbar-tab[data-active] { color: var(--fg); background: var(--surface); border-color: color-mix(in srgb, var(--line) 75%, transparent); box-shadow: 0 1px 3px rgb(0 0 0 / calc(0.06 * var(--shade))); }
+.topbar-tab[data-active] { color: var(--fg); background: var(--surface); border-color: color-mix(in srgb, var(--line) 75%, transparent); border-top-color: color-mix(in srgb, var(--space) 62%, var(--line)); box-shadow: 0 1px 3px rgb(0 0 0 / calc(0.06 * var(--shade))); }
 .topbar-tab-title { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; height: 100%; padding: 0 6px 0 9px; text-align: left; font-size: 12.5px; }
 .topbar-tab-title .favicon { width: 17px; height: 17px; flex: 0 0 17px; border-radius: 5px; font-size: 10px; }
 .topbar-tab-label { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

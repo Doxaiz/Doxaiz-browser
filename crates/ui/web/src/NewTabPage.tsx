@@ -109,6 +109,12 @@ export function NewTabPage() {
       setTileSaving(false);
     }
   };
+  const cancelAddTile = () => {
+    setAddingTile(false);
+    setTileAddress("");
+    setTileTitle("");
+    setTileError(null);
+  };
   const updateLayout = (patch: Partial<TableauLayout>) => {
     setLayout((current) => {
       const next = { ...current, ...patch };
@@ -154,13 +160,23 @@ export function NewTabPage() {
               </button>
             </div>
             {addingTile && (
-              <form className="newtab-add-panel" onSubmit={(event) => void addTile(event)}>
+              <form
+                className="newtab-add-panel"
+                aria-label={t("page.new_tab.add_site")}
+                onSubmit={(event) => void addTile(event)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    event.preventDefault();
+                    cancelAddTile();
+                  }
+                }}
+              >
                 <strong>{t("page.new_tab.add_site")}</strong>
                 <input className="field" value={tileAddress} onChange={(event) => setTileAddress(event.target.value)} placeholder={t("page.new_tab.site_address")} aria-label={t("page.new_tab.site_address")} autoFocus />
                 <input className="field" value={tileTitle} onChange={(event) => setTileTitle(event.target.value)} placeholder={t("page.new_tab.site_name")} aria-label={t("page.new_tab.site_name")} />
                 {tileError && <p className="newtab-add-error" role="alert">{tileError}</p>}
                 <div className="newtab-add-actions">
-                  <button type="button" className="btn sm ghost" onClick={() => { setAddingTile(false); setTileAddress(""); setTileTitle(""); setTileError(null); }}>{t("common.cancel")}</button>
+                  <button type="button" className="btn sm ghost" onClick={cancelAddTile}>{t("common.cancel")}</button>
                   <button type="submit" className="btn sm primary" disabled={!tileAddress.trim() || tileSaving}>{tileSaving ? t("common.loading") : t("common.add")}</button>
                 </div>
               </form>
@@ -172,7 +188,7 @@ export function NewTabPage() {
       {!isPrivate && (
         <>
           {customizing && (
-            <div ref={customizePanelRef} className="newtab-customize-panel" aria-label={t("page.new_tab.customize")}>
+            <div ref={customizePanelRef} id="newtab-customize-panel" className="newtab-customize-panel" role="dialog" aria-modal="false" aria-label={t("page.new_tab.customize")}>
               <div className="newtab-setting">
                 <span>{t("page.new_tab.tile_size")}</span>
                 <div className="newtab-segment">
@@ -209,6 +225,8 @@ export function NewTabPage() {
             title={t("page.new_tab.customize")}
             aria-label={t("page.new_tab.customize")}
             aria-expanded={customizing}
+            aria-controls="newtab-customize-panel"
+            aria-haspopup="dialog"
             onClick={() => setCustomizing((open) => !open)}
           >
             <SettingsIcon width={16} height={16} />
