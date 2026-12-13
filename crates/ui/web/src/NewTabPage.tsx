@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Favicon } from "./Favicon";
 import { ProductMark } from "./ProductMark";
 import { Plus, Search, SettingsIcon } from "./Icons";
+import { ContextMenu, type MenuItem } from "./ContextMenu";
+import { menuOf } from "./menus";
 import { applyAppearance, favoriteShows, hostOf, send, subscribe, type TabItem, type UiState } from "./bridge";
 import { t } from "./i18n";
 
@@ -40,6 +42,7 @@ export function NewTabPage() {
   const [draggedTile, setDraggedTile] = useState<string | null>(null);
   const [tileDrop, setTileDrop] = useState<{ id: string; side: "before" | "after" } | null>(null);
   const [reorderAnnouncement, setReorderAnnouncement] = useState("");
+  const [tileMenu, setTileMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
   const customizePanelRef = useRef<HTMLDivElement>(null);
   const customizeButtonRef = useRef<HTMLButtonElement>(null);
   const addTileButtonRef = useRef<HTMLButtonElement>(null);
@@ -91,6 +94,19 @@ export function NewTabPage() {
     void send({ cmd: "navigate", url: value });
   };
   const openTile = (tab: TabItem) => void send({ cmd: "navigate", url: tab.url });
+  const openTileMenu = (event: React.MouseEvent, tab: TabItem) => {
+    event.preventDefault();
+    const items = menuOf({
+      page: [
+        { label: t("commandBar.hints.open_new_tab"), onClick: () => send({ cmd: "new_tab", url: tab.url }) },
+        { label: t("library.bookmarks.open_in_background"), onClick: () => send({ cmd: "new_tab", url: tab.url, background: true }) },
+        { label: t("sidebar.tab_menu.copy_link"), onClick: () => navigator.clipboard?.writeText(tab.url) },
+      ],
+      edit: [{ label: t("sidebar.tab_menu.duplicate_favorite"), onClick: () => send({ cmd: "duplicate_favorite", id: tab.id }) }],
+      remove: activeSpace && [{ label: t("sidebar.tab_menu.remove_from_favorites"), danger: true, onClick: () => send({ cmd: "move_tab", id: tab.id, space: activeSpace.id, section: "today", index: 0 }) }],
+    });
+    setTileMenu({ x: event.clientX, y: event.clientY, items });
+  };
   const reorderTile = (id: string, targetId: string, side: "before" | "after") => {
     if (!state || id === targetId) return;
     // Favorite order is shared across spaces and profiles. Anchor the moved
@@ -150,7 +166,8 @@ export function NewTabPage() {
     setTileTitle("");
     setTileError(null);
     setReorderAnnouncement("");
-  }, [isPrivate]);
+    setTileMenu(null);
+  }, [isPrivate, state?.active_space]);
   const updateLayout = (patch: Partial<TableauLayout>) => {
     setLayout((current) => {
       const next = { ...current, ...patch };
@@ -195,6 +212,7 @@ export function NewTabPage() {
                   data-drop-before={tileDrop?.id === tab.id && tileDrop.side === "before" || undefined}
                   data-drop-after={tileDrop?.id === tab.id && tileDrop.side === "after" || undefined}
                   onClick={() => openTile(tab)}
+                  onContextMenu={(event) => openTileMenu(event, tab)}
                   onKeyDown={(event) => {
                     if (!event.altKey || !event.shiftKey || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
                     const index = tiles.findIndex((tile) => tile.id === tab.id);
@@ -315,6 +333,7 @@ export function NewTabPage() {
           </button>
         </>
       )}
+      {tileMenu && <ContextMenu x={tileMenu.x} y={tileMenu.y} items={tileMenu.items} onClose={() => setTileMenu(null)} />}
     </main>
   );
 }
