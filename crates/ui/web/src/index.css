@@ -700,6 +700,11 @@ button.panel-row:disabled { opacity: 0.45; }
 .seg button { height: 28px; padding: 0 14px; border-radius: 6px; color: var(--secondary); }
 .seg button:hover { color: var(--fg); }
 .seg button[data-on] { background: var(--row-active); color: var(--fg); }
+.seg .color-mode-option { display: inline-flex; align-items: center; gap: 7px; padding: 0 9px; white-space: nowrap; }
+.color-mode-preview { display: block; width: 22px; height: 15px; flex: none; overflow: hidden; border: 1px solid rgb(0 0 0 / 0.16); border-radius: 4px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08); }
+.color-mode-preview[data-mode="light"] { background: linear-gradient(#deddd9 0 0) top / 100% 4px no-repeat, #fff; }
+.color-mode-preview[data-mode="dark"] { background: linear-gradient(#404044 0 0) top / 100% 4px no-repeat, #1b1b1e; }
+.color-mode-preview[data-mode="system"] { background: linear-gradient(90deg, #deddd9 0 50%, #404044 50%) top / 100% 4px no-repeat, linear-gradient(90deg, #fff 0 50%, #1b1b1e 50%) bottom / 100% calc(100% - 4px) no-repeat; }
 select.field { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 14px) 13px, calc(100% - 9px) 13px; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 28px; }
 .label { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--secondary); margin-bottom: 6px; display: block; }
 .hint { font-size: 13px; line-height: 18px; color: var(--muted); margin-top: 6px; }

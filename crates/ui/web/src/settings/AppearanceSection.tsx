@@ -277,7 +277,7 @@ export function AppearanceSection({ info, update, open }: { info: Info; update: 
       <Field side label={t("settings.appearance.color_mode.label")} hint={t("settings.appearance.color_mode.hint")}>
         <div className="seg">
           {COLOR_MODES.map(([label, mode]) => (
-            <button key={mode} data-on={draft.color_mode === mode || undefined} aria-pressed={draft.color_mode === mode} onClick={() => set({ color_mode: mode }, true)}>{label}</button>
+            <button key={mode} className="color-mode-option" data-color-mode={mode} data-on={draft.color_mode === mode || undefined} aria-pressed={draft.color_mode === mode} onClick={() => set({ color_mode: mode }, true)}><span className="color-mode-preview" data-mode={mode} aria-hidden="true" />{label}</button>
           ))}
         </div>
       </Field>
