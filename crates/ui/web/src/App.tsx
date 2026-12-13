@@ -344,7 +344,21 @@ export function App() {
 
       {slimView && (
         <nav className="yandex-tools" aria-label={t("sidebar.library_button.label")}>
-          <button className="yandex-tool yandex-profile" title={currentProfile?.name || t("sidebar.profile.fallback")} aria-label={currentProfile?.name || t("sidebar.profile.fallback")} onClick={() => void send({ cmd: "new_tab", url: "doxaiz://ui/settings#profiles" })}>
+          <button
+            className="yandex-tool yandex-profile"
+            title={currentProfile?.name || t("sidebar.profile.fallback")}
+            aria-label={currentProfile?.name || t("sidebar.profile.fallback")}
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              openMenu(r.right, r.top, menuOf({ belongs: [profileRow(
+                state.sidebar.profiles.filter((p) => !p.ephemeral),
+                space.profile_id,
+                (p) => void send({ cmd: "set_space_profile", id: space.id, profile: p.id }),
+                { title: t("sidebar.space_menu.new_profile"), run: () => void send({ cmd: "open_palette", mode: "new_profile" }) },
+              )] }));
+            }}
+            style={{ backgroundColor: accentCss(currentProfile?.color, 0.18), color: accentCss(currentProfile?.color) }}
+          >
             {currentProfile?.name ? currentProfile.name.slice(0, 1).toUpperCase() : <UserIcon width={18} height={18} />}
           </button>
           <button className="yandex-tool" title={t("sidebar.library_button.history")} aria-label={t("sidebar.library_button.history")} aria-pressed={panel === "history"} data-active={panel === "history" || undefined} onClick={() => setPanel("history")}><HistoryIcon width={18} height={18} /></button>
