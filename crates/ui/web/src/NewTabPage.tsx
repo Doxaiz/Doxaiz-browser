@@ -432,6 +432,9 @@ export function NewTabPage() {
                   ))}
                 </div>
               </div>
+              <div className="newtab-customize-footer">
+                <button type="button" className="btn sm primary" onClick={() => closeCustomization(true)}>{t("common.done")}</button>
+              </div>
             </div>
           )}
           <button
