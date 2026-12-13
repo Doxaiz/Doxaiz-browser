@@ -7,7 +7,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { AddressRow } from "./AddressRow";
 import { Favicon } from "./Favicon";
 import { record } from "./recorder";
-import { Back, Close, Forward, Maximize, Minus, Reload, SidebarIcon, SplitIcon } from "./Icons";
+import { Back, Close, Forward, Maximize, Minus, Reload, SidebarIcon, Speaker, SpeakerOff, SplitIcon } from "./Icons";
+import { UnreadCount } from "./UnreadCount";
 import { PinnedExtensions, SLOT } from "./PinnedExtensions";
 import { windowBackground } from "./backgrounds";
 import { IS_LINUX, IS_MAC, accentCss, applyAppearance, dockedSide, findTab, hostOf, keyLabel, lookOf, onRecord, send, splitIds, subscribe, type SidebarNode, type TabItem, type UiState } from "./bridge";
@@ -161,7 +162,18 @@ export function TopBar() {
               <button className="topbar-tab-title" aria-label={tab.title || hostOf(tab.url)} aria-pressed={state.active_tab === tab.id} title={tab.title || hostOf(tab.url)} onClick={() => send({ cmd: "activate_tab", id: tab.id })} onAuxClick={(e) => e.button === 1 && send({ cmd: "close_tab", id: tab.id })}>
                 <Favicon url={tab.url} src={state.runtime[tab.id]?.favicon} loading={state.runtime[tab.id]?.loading} />
                 <span className="topbar-tab-label">{tab.title || hostOf(tab.url)}</span>
+                <UnreadCount count={state.runtime[tab.id]?.unread_count} />
               </button>
+              {((state.runtime[tab.id]?.media?.playing && !state.runtime[tab.id]?.media?.silent) || state.runtime[tab.id]?.muted) && (
+                <button
+                  className="topbar-tab-audio no-drag"
+                  aria-label={state.runtime[tab.id]?.muted ? t("sidebar.tab_row.unmute") : t("sidebar.tab_row.mute")}
+                  title={state.runtime[tab.id]?.muted ? t("sidebar.tab_row.unmute") : t("sidebar.tab_row.mute")}
+                  onClick={() => send({ cmd: "set_muted", id: tab.id, muted: !state.runtime[tab.id]?.muted })}
+                >
+                  {state.runtime[tab.id]?.muted ? <SpeakerOff width={14} height={14} /> : <Speaker width={14} height={14} />}
+                </button>
+              )}
               <button className="topbar-tab-close" aria-label={t("sidebar.tabs_on_top.close", { title: tab.title || hostOf(tab.url) })} title={t("sidebar.tabs_on_top.close", { title: tab.title || hostOf(tab.url) })} onClick={() => send({ cmd: "close_tab", id: tab.id })}>×</button>
             </div>
           ))}

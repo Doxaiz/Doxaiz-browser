@@ -343,7 +343,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .topbar-tab-label { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .topbar-tab-close, .topbar-tab-new { display: grid; place-items: center; flex: 0 0 23px; width: 23px; height: 23px; margin-right: 3px; border-radius: 7px; color: var(--muted); font-size: 15px; line-height: 1; }
 .topbar-tab-close { opacity: 0; }
-.topbar-tab:hover .topbar-tab-close, .topbar-tab:focus-within .topbar-tab-close, .topbar-tab[data-active] .topbar-tab-close { opacity: 1; }
+.topbar-tab-audio { display: grid; place-items: center; flex: 0 0 20px; width: 20px; height: 22px; border-radius: 6px; color: var(--muted); opacity: 0; }
+.topbar-tab:hover .topbar-tab-close, .topbar-tab:focus-within .topbar-tab-close, .topbar-tab[data-active] .topbar-tab-close,
+.topbar-tab:hover .topbar-tab-audio, .topbar-tab:focus-within .topbar-tab-audio, .topbar-tab[data-active] .topbar-tab-audio,
+.topbar-tab-audio:focus-visible { opacity: 1; }
+.topbar-tab-audio:hover { color: var(--fg); background: rgb(var(--ink) / 0.1); }
 .topbar-tab-close:hover, .topbar-tab-new:hover { color: var(--fg); background: rgb(var(--ink) / 0.1); }
 .topbar-tab-new { flex-basis: 27px; width: 27px; height: 27px; margin: 0 2px; font-size: 19px; color: var(--secondary); background: rgb(var(--ink) / 0.055); }
 .topbar-tab-new:hover { background: var(--space-soft); color: var(--fg); }
