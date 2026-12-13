@@ -60,6 +60,7 @@ export function NewTabPage() {
   const [tileDrop, setTileDrop] = useState<{ id: string; side: "before" | "after" } | null>(null);
   const [reorderAnnouncement, setReorderAnnouncement] = useState("");
   const [tileMenu, setTileMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
+  const [removedTile, setRemovedTile] = useState<{ url: string; displayTitle: string; title?: string; profileId: string; favoriteIndex: number } | null>(null);
   const customizePanelRef = useRef<HTMLDivElement>(null);
   const customizeButtonRef = useRef<HTMLButtonElement>(null);
   const addTileButtonRef = useRef<HTMLButtonElement>(null);
@@ -85,6 +86,11 @@ export function NewTabPage() {
     return () => window.clearTimeout(timer);
   }, []);
   useEffect(() => {
+    if (!removedTile) return;
+    const timer = window.setTimeout(() => setRemovedTile(null), 7000);
+    return () => window.clearTimeout(timer);
+  }, [removedTile]);
+  useEffect(() => {
     document.title = t("page.new_tab.title");
     send({ cmd: "get_state" }).then((next) => {
       applyAppearance(next.settings.appearance);
@@ -101,7 +107,7 @@ export function NewTabPage() {
         customizeButtonRef.current?.contains(target) ||
         addTileButtonRef.current?.contains(target) ||
         addTilePanelRef.current?.contains(target) ||
-        (target instanceof Element && target.closest(".newtab-tile-remove"))
+        (target instanceof Element && target.closest(".newtab-tile-remove, .newtab-undo-toast"))
       ) return;
       closeCustomization();
     };
@@ -139,10 +145,26 @@ export function NewTabPage() {
     void send({ cmd: "navigate", url: value });
   };
   const openTile = (tab: TabItem) => void send({ cmd: "navigate", url: tab.url });
-  const removeTile = (tab: TabItem) => {
+  const removeTile = async (tab: TabItem) => {
     if (!activeSpace) return;
     addTileButtonRef.current?.focus();
-    void send({ cmd: "move_tab", id: tab.id, space: activeSpace.id, section: "today", index: 0 });
+    try {
+      await send({ cmd: "move_tab", id: tab.id, space: activeSpace.id, section: "today", index: 0 });
+      setRemovedTile({ url: tab.url, displayTitle: tab.title || hostOf(tab.url), title: tab.custom_title ? tab.title : undefined, profileId: activeSpace.profile_id, favoriteIndex: Math.max(0, state?.sidebar.favorite_list.findIndex((favorite) => favorite.id === tab.id) ?? 0) });
+    } catch {
+      // A failed move leaves the favorite in place; do not offer a false undo.
+    }
+  };
+  const undoRemoveTile = async () => {
+    if (!removedTile) return;
+    try {
+      const added = await send({ cmd: "add_favorite", url: removedTile.url, profile: { id: removedTile.profileId }, title: removedTile.title });
+      await send({ cmd: "move_favorite", id: added.id, index: removedTile.favoriteIndex });
+      (addTileButtonRef.current ?? customizeButtonRef.current)?.focus();
+      setRemovedTile(null);
+    } catch {
+      // Keep the undo available so the user can retry while it is still visible.
+    }
   };
   const openTileMenu = (event: React.MouseEvent, tab: TabItem) => {
     event.preventDefault();
@@ -451,6 +473,12 @@ export function NewTabPage() {
             <span>{t("page.new_tab.customize")}</span>
           </button>
         </>
+      )}
+      {removedTile && (
+        <div className="newtab-undo-toast">
+          <span role="status" aria-live="polite">{t("page.new_tab.tile_removed", { title: removedTile.displayTitle })}</span>
+          <button type="button" className="btn sm ghost" onClick={() => void undoRemoveTile()}>{t("page.new_tab.undo")}</button>
+        </div>
       )}
       {tileMenu && <ContextMenu x={tileMenu.x} y={tileMenu.y} items={tileMenu.items} onClose={() => setTileMenu(null)} />}
     </main>

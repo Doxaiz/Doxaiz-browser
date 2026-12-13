@@ -153,6 +153,8 @@
     "empty_tableau": "Добавьте сайты в избранное, чтобы они появились здесь",
     "tile_reorder_hint": "Переместить плитку: Alt+Shift+← / →",
     "tile_moved": "Плитка «{title}»: позиция {position} из {count}",
+    "tile_removed": "Сайт «{title}» убран из избранного",
+    "undo": "Отменить",
     "add_site": "Добавить сайт",
     "site_address": "Адрес сайта",
     "site_name": "Название (необязательно)",
