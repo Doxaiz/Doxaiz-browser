@@ -74,8 +74,15 @@ export function NewTabPage() {
   }, []);
   useEffect(() => subscribe(setState), []);
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 60_000);
-    return () => window.clearInterval(timer);
+    let timer = 0;
+    const updateClock = () => {
+      const current = new Date();
+      setNow(current);
+      const untilNextMinute = 60_000 - current.getSeconds() * 1_000 - current.getMilliseconds();
+      timer = window.setTimeout(updateClock, untilNextMinute);
+    };
+    updateClock();
+    return () => window.clearTimeout(timer);
   }, []);
   useEffect(() => {
     document.title = t("page.new_tab.title");
