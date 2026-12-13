@@ -95,6 +95,9 @@ export function TopBar() {
   // of their cells as though it were an independent tab from this strip.
   const splitTabIds = new Set(state.splits.flatMap((split) => splitIds(split)));
   const tabs = [...pinnedTabs, ...todayTabs];
+  // One roving tab stop for the strip: arrows switch pages, while Tab leaves
+  // the strip for the address row or the other browser controls.
+  const tabFocusId = tabs.find((tab) => tab.id === state.active_tab)?.id ?? tabs[0]?.id;
   // A compact count on the first visible cell keeps split pairs recognizable
   // in the tab strip, borrowing the glanceable group counters of Yandex tabs.
   const tabIds = new Set(tabs.map((tab) => tab.id));
@@ -199,6 +202,9 @@ export function TopBar() {
         <div
           ref={tabListRef}
           className="topbar-tab-list"
+          role="tablist"
+          aria-label={t("sidebar.tabs_on_top.label")}
+          aria-orientation="horizontal"
           onScroll={updateTabScroll}
           onWheel={(e) => {
             const list = tabListRef.current;
@@ -249,10 +255,26 @@ export function TopBar() {
             >
               <button
                 className="topbar-tab-title"
+                role="tab"
                 aria-label={splitCounts.has(tab.id) ? `${tab.title || hostOf(tab.url)}, ${t("sidebar.tabs_on_top.split_count", { count: splitCounts.get(tab.id)! })}` : tab.title || hostOf(tab.url)}
-                aria-pressed={state.active_tab === tab.id}
+                aria-selected={state.active_tab === tab.id}
+                tabIndex={tabFocusId === tab.id ? 0 : -1}
                 title={splitCounts.has(tab.id) ? `${tab.title || hostOf(tab.url)} · ${t("sidebar.tabs_on_top.split_count", { count: splitCounts.get(tab.id)! })}` : tab.title || hostOf(tab.url)}
                 onClick={() => send({ cmd: "activate_tab", id: tab.id })}
+                onKeyDown={(event) => {
+                  const index = tabs.findIndex((item) => item.id === tab.id);
+                  let next = index;
+                  if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+                  else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+                  else if (event.key === "Home") next = 0;
+                  else if (event.key === "End") next = tabs.length - 1;
+                  else return;
+                  event.preventDefault();
+                  const target = tabs[next];
+                  const button = tabListRef.current?.querySelectorAll<HTMLButtonElement>(".topbar-tab-title")[next];
+                  button?.focus();
+                  if (target && target.id !== tab.id) void send({ cmd: "activate_tab", id: target.id });
+                }}
                 onAuxClick={(e) => e.button === 1 && send({ cmd: "close_tab", id: tab.id })}
               >
                 <Favicon url={tab.url} src={state.runtime[tab.id]?.favicon} loading={state.runtime[tab.id]?.loading} />
