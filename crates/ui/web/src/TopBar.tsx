@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { AddressRow } from "./AddressRow";
 import { Favicon } from "./Favicon";
 import { record } from "./recorder";
-import { Back, Close, Forward, Maximize, MenuIcon, Minus, Reload, SidebarIcon, Speaker, SpeakerOff, SplitIcon } from "./Icons";
+import { Back, Close, DownloadIcon, Forward, Maximize, MenuIcon, Minus, Reload, SidebarIcon, Speaker, SpeakerOff, SplitIcon } from "./Icons";
 import { UnreadCount } from "./UnreadCount";
 import { PinnedExtensions, SLOT } from "./PinnedExtensions";
 import { windowBackground } from "./backgrounds";
@@ -21,7 +21,7 @@ import { useSidebarShortcuts } from "./useSidebarShortcuts";
 const ADDRESS_MIN = 240;
 /** What the navigation row holds besides the address and extensions: the
  * sidebar and navigation buttons, their gaps and the row's side padding. */
-const RESERVED = 8 + 4 * SLOT + SLOT + 3 * 8 + 8;
+const RESERVED = 8 + 4 * SLOT + 2 * SLOT + 3 * 8 + 8;
 
 export function TopBar() {
   const [state, setState] = useState<UiState | null>(null);
@@ -36,6 +36,7 @@ export function TopBar() {
   const [dropTarget, setDropTarget] = useState<{ id: string; side: "left" | "right" } | null>(null);
   const tabListRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const downloadsButtonRef = useRef<HTMLButtonElement>(null);
   const [tabScroll, setTabScroll] = useState({ left: false, right: false });
   const updateTabScroll = useCallback(() => {
     const list = tabListRef.current;
@@ -129,6 +130,20 @@ export function TopBar() {
       y: Math.round(rect.bottom + 4),
       width: menuWidth,
       height: 250,
+    });
+  };
+  const openDownloadsPopup = () => {
+    const button = downloadsButtonRef.current;
+    if (!button) return;
+    const rect = button.getBoundingClientRect();
+    const popupWidth = 360;
+    void send({
+      cmd: "top_bar_popup",
+      popup: "downloads",
+      x: Math.max(0, Math.round(rect.right - popupWidth)),
+      y: Math.round(rect.bottom + 4),
+      width: popupWidth,
+      height: 420,
     });
   };
   const scrollTabs = (direction: -1 | 1) => {
@@ -266,6 +281,7 @@ export function TopBar() {
 
         <div className="flex shrink-0 items-center gap-0.5 pr-2">
           <PinnedExtensions state={state} openMenu={openMenu} room={room} />
+          <button ref={downloadsButtonRef} className="ib no-drag" aria-label={t("sidebar.library_button.downloads")} title={t("sidebar.library_button.downloads")} onClick={openDownloadsPopup}><DownloadIcon /></button>
           <button ref={menuButtonRef} className="ib no-drag" aria-label={t("page.top_bar.menu")} title={t("page.top_bar.menu")} onClick={openBrowserMenu}><MenuIcon /></button>
         </div>
       </div>

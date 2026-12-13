@@ -239,6 +239,8 @@ pub(super) enum TopBarPopup {
     Timezone,
     /// Browser navigation menu in the top bar.
     BrowserMenu,
+    /// Recent downloads in a compact top-bar pop-up.
+    Downloads,
 }
 
 impl TopBarPopup {
@@ -251,6 +253,7 @@ impl TopBarPopup {
             Self::Emulate => "emulate",
             Self::Timezone => "timezone",
             Self::BrowserMenu => "browser_menu",
+            Self::Downloads => "downloads",
         }
     }
 }

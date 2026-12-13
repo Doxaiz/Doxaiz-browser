@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ContextMenu, type MenuItem, type MenuLeaf } from "./ContextMenu";
 import { Archive, BookmarkIcon, DownloadIcon, HistoryIcon, Plus, SettingsIcon } from "./Icons";
+import { DownloadsPopup } from "./DownloadsPopup";
 import { EmulationPanel, TimezonePanel } from "./DevBar";
 import { extensionMenu, moreExtensionsMenu } from "./PinnedExtensions";
 import { SitePanel } from "./SitePanel";
@@ -76,6 +77,7 @@ export function TopBarPopup() {
       </div>
     );
   }
+  if (KIND === "downloads") return <DownloadsPopup />;
   if (KIND === "browser_menu") {
     const run = (shortcut: string) => () => void send({ cmd: "shortcut", shortcut });
     const items: MenuItem[] = [

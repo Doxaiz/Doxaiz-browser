@@ -419,6 +419,17 @@ html[data-window] .menu { position: static; width: auto; max-width: none; max-he
 .browser-menu-avatar { display: grid; width: 30px; height: 30px; flex: none; place-items: center; border-radius: 50%; background: var(--space-soft); color: var(--space, var(--accent)); font-size: 13px; font-weight: 650; }
 .browser-menu-profile-name { min-width: 0; overflow: hidden; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .browser-menu-popup .menu { width: 100%; min-width: 0; padding: 4px 0; }
+.downloads-popup { display: flex; flex-direction: column; width: 360px; max-height: 420px; overflow: hidden; background: var(--surface); color: var(--fg); }
+.downloads-popup-head { display: flex; min-height: 44px; flex: none; align-items: center; justify-content: space-between; gap: 12px; padding: 0 13px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+.downloads-popup-head > span { display: flex; align-items: center; gap: 9px; }
+.downloads-popup-clear { padding: 4px 7px; border-radius: 6px; color: var(--muted); font-size: 12px; font-weight: 500; }
+.downloads-popup-clear:hover { background: var(--row-hover); color: var(--fg); }
+.downloads-popup-list { min-height: 74px; max-height: 310px; overflow-y: auto; padding: 4px 8px; }
+.downloads-popup-list .section { padding-top: 6px; }
+.downloads-popup-empty { display: grid; min-height: 74px; place-items: center; padding: 14px; color: var(--muted); font-size: 12.5px; text-align: center; }
+.downloads-popup-foot { flex: none; padding: 7px 8px; border-top: 1px solid var(--line); }
+.downloads-popup-foot button { width: 100%; height: 30px; border-radius: 7px; color: var(--secondary); font-size: 12px; font-weight: 550; }
+.downloads-popup-foot button:hover { background: var(--row-hover); color: var(--fg); }
 
 
 /* site panel */

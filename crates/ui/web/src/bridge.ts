@@ -1183,7 +1183,7 @@ export interface FindResult {
 }
 
 /** The top bar's pop-ups, each a window below the bar (`TopBarPopup.tsx`). */
-export type TopBarPopupKind = "site" | "copy" | "extension" | "extensions" | "emulate" | "timezone" | "browser_menu";
+export type TopBarPopupKind = "site" | "copy" | "extension" | "extensions" | "emulate" | "timezone" | "browser_menu" | "downloads";
 
 /** Run `command` in the app; resolves with its reply (see `Replies`). */
 export function send<K extends Command["cmd"]>(command: Extract<Command, { cmd: K }>): Promise<Reply<K>> {
