@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Favicon } from "./Favicon";
 import { ProductMark } from "./ProductMark";
-import { Search, SettingsIcon } from "./Icons";
-import { applyAppearance, hostOf, send, subscribe, type TabItem, type UiState } from "./bridge";
+import { Plus, Search, SettingsIcon } from "./Icons";
+import { applyAppearance, favoriteShows, hostOf, send, subscribe, type TabItem, type UiState } from "./bridge";
 import { t } from "./i18n";
 
 type TableauSize = "small" | "medium" | "large";
@@ -32,6 +32,11 @@ export function NewTabPage() {
   const [query, setQuery] = useState("");
   const [layout, setLayout] = useState<TableauLayout>(DEFAULT_LAYOUT);
   const [customizing, setCustomizing] = useState(false);
+  const [addingTile, setAddingTile] = useState(false);
+  const [tileAddress, setTileAddress] = useState("");
+  const [tileTitle, setTileTitle] = useState("");
+  const [tileError, setTileError] = useState<string | null>(null);
+  const [tileSaving, setTileSaving] = useState(false);
   useEffect(() => subscribe(setState), []);
   useEffect(() => setLayout(savedLayout()), []);
   useEffect(() => {
@@ -42,9 +47,15 @@ export function NewTabPage() {
     });
   }, []);
 
-  const tiles = useMemo(() => (state?.private_space ? [] : state?.sidebar.favorite_list ?? [])
-    .filter((tab) => /^https?:\/\//i.test(tab.url))
-    .slice(0, 8), [state?.private_space, state?.sidebar.favorite_list]);
+  const activeSpace = state?.sidebar.spaces.find((space) => space.id === state.active_space);
+  const isPrivate = !!state?.private_space && state.active_space === state.private_space;
+  const tiles = useMemo(() => {
+    if (!state || isPrivate) return [];
+    return state.sidebar.favorite_list
+      .filter((tab) => favoriteShows(state.sidebar, tab, state.active_space))
+      .filter((tab) => /^https?:\/\//i.test(tab.url))
+      .slice(0, 8);
+  }, [state, isPrivate]);
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     const value = query.trim();
@@ -54,6 +65,28 @@ export function NewTabPage() {
     void send({ cmd: "navigate", url: value });
   };
   const openTile = (tab: TabItem) => void send({ cmd: "navigate", url: tab.url });
+  const addTile = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const address = tileAddress.trim();
+    if (!address || tileSaving) return;
+    setTileSaving(true);
+    setTileError(null);
+    try {
+      await send({
+        cmd: "add_favorite",
+        url: address,
+        profile: activeSpace ? { id: activeSpace.profile_id } : undefined,
+        title: tileTitle.trim() || undefined,
+      });
+      setTileAddress("");
+      setTileTitle("");
+      setAddingTile(false);
+    } catch (error) {
+      setTileError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setTileSaving(false);
+    }
+  };
   const updateLayout = (patch: Partial<TableauLayout>) => {
     setLayout((current) => {
       const next = { ...current, ...patch };
@@ -83,21 +116,38 @@ export function NewTabPage() {
           {query && <button className="newtab-search-clear" type="button" aria-label={t("page.new_tab.clear_search")} onClick={() => setQuery("")}>×</button>}
         </form>
 
-        {tiles.length > 0 ? (
-          <section className="newtab-tableau" data-size={layout.size} data-width={layout.width} aria-label={t("page.new_tab.tableau")}>
-            {tiles.map((tab) => (
-              <button key={tab.id} className="newtab-tile" onClick={() => openTile(tab)} title={tab.title || hostOf(tab.url)}>
-                <Favicon url={tab.url} />
-                <span>{tab.title || hostOf(tab.url)}</span>
+        {!isPrivate && (
+          <section className="newtab-tableau-wrap" aria-label={t("page.new_tab.tableau")}>
+            {tiles.length === 0 && <div className="newtab-empty">{t("page.new_tab.empty_tableau")}</div>}
+            <div className="newtab-tableau" data-size={layout.size} data-width={layout.width}>
+              {tiles.map((tab) => (
+                <button key={tab.id} className="newtab-tile" onClick={() => openTile(tab)} title={tab.title || hostOf(tab.url)}>
+                  <Favicon url={tab.url} />
+                  <span>{tab.title || hostOf(tab.url)}</span>
+                </button>
+              ))}
+              <button type="button" className="newtab-tile newtab-tile-add" title={t("page.new_tab.add_site")} onClick={() => { setAddingTile(true); setTileError(null); }}>
+                <Plus width={22} height={22} />
+                <span>{t("page.new_tab.add_site")}</span>
               </button>
-            ))}
+            </div>
+            {addingTile && (
+              <form className="newtab-add-panel" onSubmit={(event) => void addTile(event)}>
+                <strong>{t("page.new_tab.add_site")}</strong>
+                <input className="field" value={tileAddress} onChange={(event) => setTileAddress(event.target.value)} placeholder={t("page.new_tab.site_address")} aria-label={t("page.new_tab.site_address")} autoFocus />
+                <input className="field" value={tileTitle} onChange={(event) => setTileTitle(event.target.value)} placeholder={t("page.new_tab.site_name")} aria-label={t("page.new_tab.site_name")} />
+                {tileError && <p className="newtab-add-error" role="alert">{tileError}</p>}
+                <div className="newtab-add-actions">
+                  <button type="button" className="btn sm ghost" onClick={() => { setAddingTile(false); setTileAddress(""); setTileTitle(""); setTileError(null); }}>{t("common.cancel")}</button>
+                  <button type="submit" className="btn sm primary" disabled={!tileAddress.trim() || tileSaving}>{tileSaving ? t("common.loading") : t("common.add")}</button>
+                </div>
+              </form>
+            )}
           </section>
-        ) : (
-          <div className="newtab-empty">{t("page.new_tab.empty_tableau")}</div>
         )}
       </div>
 
-      {!state?.private_space && (
+      {!isPrivate && (
         <>
           {customizing && (
             <div className="newtab-customize-panel" aria-label={t("page.new_tab.customize")}>
