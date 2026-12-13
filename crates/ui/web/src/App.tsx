@@ -7,7 +7,7 @@ import { LibraryButton } from "./LibraryButton";
 import { SidebarResizer } from "./SidebarResizer";
 import { ContextMenu, SEPARATOR, type MenuItem } from "./ContextMenu";
 import { menuOf, profileRow } from "./menus";
-import { Back, ChevronUp, Close, Dots, FolderIcon, Forward, IsolatedIcon, Plus, MaskIcon, PinIcon, PrivateIcon, Reload, SidebarIcon, SmartFolderIcon, SpacePlus, SplitIcon, TabPlus } from "./Icons";
+import { Back, BookmarkIcon, CameraIcon, ChevronUp, Close, Dots, DownloadIcon, FolderIcon, Forward, HistoryIcon, IsolatedIcon, Plus, MaskIcon, PinIcon, PrivateIcon, PuzzleIcon, Reload, SidebarIcon, SmartFolderIcon, SpacePlus, SplitIcon, TabPlus, UserIcon } from "./Icons";
 import { AddressRow } from "./AddressRow";
 import { CaptureToast } from "./CaptureToast";
 import { record } from "./recorder";
@@ -184,7 +184,8 @@ export function App() {
   const trees = treePlaces(space.today, onScreen);
   const ctx: RowContext = { state, spaceId: space.id, openMenu, renaming, setRenaming, newProfileFor, splitAt, inSplit, pickIcon, slim: slimView, selection, trees };
   // The space's profile shows beside its name once there is more than one to tell apart.
-  const spaceProfile = state.sidebar.profiles.filter((p) => !p.ephemeral && !p.isolated).length > 1 ? state.sidebar.profiles.find((p) => p.id === space.profile_id) : undefined;
+  const currentProfile = state.sidebar.profiles.find((p) => p.id === space.profile_id);
+  const spaceProfile = state.sidebar.profiles.filter((p) => !p.ephemeral && !p.isolated).length > 1 ? currentProfile : undefined;
   // The pinned tabs and folders can be hidden, space by space. The tab in front stays: its row (a split's: the row of the split) is the one left, at its own place for what is dropped on it.
   const hasPinned = !isPrivate && space.pinned.length > 0;
   const pinnedKey = "pinned:" + space.id;
@@ -341,6 +342,19 @@ export function App() {
 
       {media.length > 0 && <MediaBar entries={media} />}
 
+      {slimView && (
+        <nav className="yandex-tools" aria-label={t("sidebar.library_button.label")}>
+          <button className="yandex-tool yandex-profile" title={currentProfile?.name || t("sidebar.profile.fallback")} aria-label={currentProfile?.name || t("sidebar.profile.fallback")} onClick={() => void send({ cmd: "new_tab", url: "doxaiz://ui/settings#profiles" })}>
+            {currentProfile?.name ? currentProfile.name.slice(0, 1).toUpperCase() : <UserIcon width={18} height={18} />}
+          </button>
+          <button className="yandex-tool" title={t("sidebar.library_button.history")} aria-label={t("sidebar.library_button.history")} aria-pressed={panel === "history"} data-active={panel === "history" || undefined} onClick={() => setPanel("history")}><HistoryIcon width={18} height={18} /></button>
+          <button className="yandex-tool" title={t("sidebar.library_button.bookmarks")} aria-label={t("sidebar.library_button.bookmarks")} aria-pressed={panel === "bookmarks"} data-active={panel === "bookmarks" || undefined} onClick={() => setPanel("bookmarks")}><BookmarkIcon width={18} height={18} /></button>
+          <button className="yandex-tool" title={t("sidebar.library_button.downloads")} aria-label={t("sidebar.library_button.downloads")} aria-pressed={panel === "downloads"} data-active={panel === "downloads" || undefined} onClick={() => setPanel("downloads")}><DownloadIcon width={18} height={18} /></button>
+          <button className="yandex-tool" title={t("page.site_panel.tools.capture")} aria-label={t("page.site_panel.tools.capture")} onClick={() => void send({ cmd: "shortcut", shortcut: "capture" })}><CameraIcon width={18} height={18} /></button>
+          <div className="yandex-tool-separator" />
+          <button className="yandex-tool" title={t("sidebar.extensions.manage")} aria-label={t("sidebar.extensions.manage")} onClick={() => void send({ cmd: "new_tab", url: "doxaiz://ui/settings#extensions" })}><PuzzleIcon width={18} height={18} /></button>
+        </nav>
+      )}
       <FavoriteLists ctx={ctx} lists={favoriteLists} />
 
       {/* The space: its title stays in place (it says which space this is), the lists under it scroll. Both slide with a swipe. */}

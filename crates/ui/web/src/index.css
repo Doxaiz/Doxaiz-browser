@@ -1294,6 +1294,14 @@ html[data-sorting], html[data-sorting] * { cursor: grabbing !important; user-sel
 .set-glyphs button:hover { background: rgb(var(--ink) / 0.1); color: var(--fg); }
 .set-glyphs button[data-active] { background: var(--accent-soft); color: var(--accent); }
 
+.yandex-tools { display: flex; flex: none; flex-direction: column; align-items: center; gap: 3px; padding: 9px 6px 8px; border-bottom: 1px solid var(--line); }
+.yandex-tool { position: relative; display: grid; width: 34px; height: 34px; flex: none; place-items: center; border-radius: 10px; color: var(--muted); transition: background-color 100ms, color 100ms; }
+.yandex-tool:hover, .yandex-tool:focus-visible { background: var(--row-hover); color: var(--fg); }
+.yandex-tool[data-active] { background: var(--row-active); color: var(--space, var(--accent)); }
+.yandex-tool.yandex-profile { width: 30px; height: 30px; margin-bottom: 4px; border-radius: 50%; background: var(--space-soft); color: var(--space, var(--accent)); font-size: 13px; font-weight: 650; }
+.yandex-tool-separator { width: 22px; height: 1px; margin: 3px 0; background: var(--line); }
+[data-slim] .footer .library { display: none; }
+
 /* ---- The slim sidebar (Settings → Appearance → "Slim sidebar", with the top bar): only icons, `--slim-icon`
    (16, 20, 24 or 28 px, set by App.tsx) in tiles 16 px taller, and 8 px beside the tiles; the app makes it that wide
    (`Appearance::docked_width`). Names show in the system's label, menus in a window of their own (menuWindow.tsx). ---- */
