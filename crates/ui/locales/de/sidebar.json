@@ -3,7 +3,9 @@
     "label": "Tabs oben",
     "close": "Tab „{title}“ schließen",
     "scroll_left": "Tabs nach links scrollen",
-    "scroll_right": "Tabs nach rechts scrollen"
+    "scroll_right": "Tabs nach rechts scrollen",
+    "split_count_one": "Geteilte Ansicht: {count} Tab",
+    "split_count_other": "Geteilte Ansicht: {count} Tabs"
   },
   "header": {
     "keep_open": "Seitenleiste offen lassen",

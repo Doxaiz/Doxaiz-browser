@@ -42,7 +42,11 @@
     "label": "Вкладки сверху",
     "close": "Закрыть вкладку «{title}»",
     "scroll_left": "Прокрутить вкладки влево",
-    "scroll_right": "Прокрутить вкладки вправо"
+    "scroll_right": "Прокрутить вкладки вправо",
+    "split_count_one": "Разделённое окно: {count} вкладка",
+    "split_count_few": "Разделённое окно: {count} вкладки",
+    "split_count_many": "Разделённое окно: {count} вкладок",
+    "split_count_other": "Разделённое окно: {count} вкладки"
   },
   "space": {
     "change_icon": "Изменить значок",

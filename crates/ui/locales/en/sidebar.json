@@ -3,7 +3,9 @@
     "label": "Tabs across the top",
     "close": "Close tab “{title}”",
     "scroll_left": "Scroll tabs left",
-    "scroll_right": "Scroll tabs right"
+    "scroll_right": "Scroll tabs right",
+    "split_count_one": "Split view: {count} tab",
+    "split_count_other": "Split view: {count} tabs"
   },
   "header": {
     "keep_open": "Keep the sidebar open",

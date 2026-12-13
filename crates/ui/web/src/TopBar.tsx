@@ -167,7 +167,14 @@ export function TopBar() {
                 endDrag();
               }}
             >
-              <button className="topbar-tab-title" aria-label={tab.title || hostOf(tab.url)} aria-pressed={state.active_tab === tab.id} title={tab.title || hostOf(tab.url)} onClick={() => send({ cmd: "activate_tab", id: tab.id })} onAuxClick={(e) => e.button === 1 && send({ cmd: "close_tab", id: tab.id })}>
+              <button
+                className="topbar-tab-title"
+                aria-label={splitCounts.has(tab.id) ? `${tab.title || hostOf(tab.url)}, ${t("sidebar.tabs_on_top.split_count", { count: splitCounts.get(tab.id)! })}` : tab.title || hostOf(tab.url)}
+                aria-pressed={state.active_tab === tab.id}
+                title={splitCounts.has(tab.id) ? `${tab.title || hostOf(tab.url)} · ${t("sidebar.tabs_on_top.split_count", { count: splitCounts.get(tab.id)! })}` : tab.title || hostOf(tab.url)}
+                onClick={() => send({ cmd: "activate_tab", id: tab.id })}
+                onAuxClick={(e) => e.button === 1 && send({ cmd: "close_tab", id: tab.id })}
+              >
                 <Favicon url={tab.url} src={state.runtime[tab.id]?.favicon} loading={state.runtime[tab.id]?.loading} />
                 {splitCounts.has(tab.id) && <span className="topbar-tab-group-count" aria-hidden="true">{splitCounts.get(tab.id)}</span>}
                 <span className="topbar-tab-label">{tab.title || hostOf(tab.url)}</span>
