@@ -160,7 +160,15 @@
     "clear_search": "Clear search",
     "tableau": "Favorite sites",
     "empty_tableau": "Add favorite sites to show them here",
-    "customize": "Customize Tableau"
+    "customize": "Customize Tableau",
+    "tile_size": "Tile size",
+    "size_small": "Small",
+    "size_medium": "Medium",
+    "size_large": "Large",
+    "tableau_width": "Tableau width",
+    "width_narrow": "Narrow",
+    "width_standard": "Standard",
+    "width_wide": "Wide"
   },
   "empty": {
     "hint": "Press {keys} to open a tab",

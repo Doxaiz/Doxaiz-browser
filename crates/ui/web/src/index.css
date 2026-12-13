@@ -380,6 +380,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .newtab-empty { margin-top: 25px; color: var(--muted); font-size: 13px; text-align: center; }
 .newtab-customize { position: absolute; right: 18px; bottom: 16px; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 18px; background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--secondary); font-size: 12px; box-shadow: 0 2px 8px rgb(0 0 0 / calc(0.05 * var(--shade))); }
 .newtab-customize:hover { background: var(--surface); color: var(--fg); }
+.newtab-tableau[data-width="narrow"] { max-width: 680px; }
+.newtab-tableau[data-width="wide"] { max-width: 1100px; }
+.newtab-tableau[data-size="small"] .newtab-tile { min-height: 82px; gap: 6px; }
+.newtab-tableau[data-size="large"] .newtab-tile { min-height: 116px; gap: 10px; }
+.newtab-tableau[data-size="small"] .newtab-tile .favicon { width: 32px; height: 32px; flex-basis: 32px; border-radius: 11px; }
+.newtab-tableau[data-size="large"] .newtab-tile .favicon { width: 46px; height: 46px; flex-basis: 46px; border-radius: 15px; }
+.newtab-customize-panel { position: absolute; right: 18px; bottom: 62px; z-index: 2; display: grid; gap: 14px; width: min(320px, calc(100% - 32px)); padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 14px 36px rgb(0 0 0 / calc(0.18 * var(--shade))); }
+.newtab-setting { display: grid; gap: 8px; color: var(--fg); font-size: 12px; font-weight: 550; }
+.newtab-segment { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); }
+.newtab-segment button { flex: 1; min-width: 0; min-height: 28px; padding: 0 6px; border-radius: 7px; color: var(--secondary); font-size: 11px; white-space: nowrap; }
+.newtab-segment button:hover { color: var(--fg); }
+.newtab-segment button[data-active] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 3px rgb(0 0 0 / calc(0.12 * var(--shade))); }
 @media (max-width: 820px) { .newtab-tableau { grid-template-columns: repeat(4, minmax(0, 128px)); } }
 @media (max-width: 560px) { .newtab-content { padding: 72px 16px 72px; } .newtab-tableau { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .newtab-tile { min-height: 90px; } .newtab-customize span { display: none; } }
 

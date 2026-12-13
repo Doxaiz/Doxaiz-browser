@@ -160,7 +160,15 @@
     "clear_search": "Suche löschen",
     "tableau": "Favoriten",
     "empty_tableau": "Füge Favoriten hinzu, damit sie hier erscheinen",
-    "customize": "Tableau anpassen"
+    "customize": "Tableau anpassen",
+    "tile_size": "Kachelgröße",
+    "size_small": "Klein",
+    "size_medium": "Mittel",
+    "size_large": "Groß",
+    "tableau_width": "Tableau-Breite",
+    "width_narrow": "Schmal",
+    "width_standard": "Standard",
+    "width_wide": "Breit"
   },
   "empty": {
     "hint": "Drücke {keys}, um einen Tab zu öffnen",

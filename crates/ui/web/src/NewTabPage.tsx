@@ -7,10 +7,31 @@ import { Search, SettingsIcon } from "./Icons";
 import { applyAppearance, hostOf, send, subscribe, type TabItem, type UiState } from "./bridge";
 import { t } from "./i18n";
 
+type TableauSize = "small" | "medium" | "large";
+type TableauWidth = "narrow" | "standard" | "wide";
+type TableauLayout = { size: TableauSize; width: TableauWidth };
+const TABLEAU_LAYOUT_KEY = "doxaiz-newtab-layout-v1";
+const DEFAULT_LAYOUT: TableauLayout = { size: "medium", width: "standard" };
+
+function savedLayout(): TableauLayout {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TABLEAU_LAYOUT_KEY) ?? "null") as Partial<TableauLayout> | null;
+    return {
+      size: saved?.size === "small" || saved?.size === "large" ? saved.size : "medium",
+      width: saved?.width === "narrow" || saved?.width === "wide" ? saved.width : "standard",
+    };
+  } catch {
+    return DEFAULT_LAYOUT;
+  }
+}
+
 export function NewTabPage() {
   const [state, setState] = useState<UiState | null>(null);
   const [query, setQuery] = useState("");
+  const [layout, setLayout] = useState<TableauLayout>(DEFAULT_LAYOUT);
+  const [customizing, setCustomizing] = useState(false);
   useEffect(() => subscribe(setState), []);
+  useEffect(() => setLayout(savedLayout()), []);
   useEffect(() => {
     document.title = t("page.new_tab.title");
     send({ cmd: "get_state" }).then((next) => {
@@ -31,6 +52,13 @@ export function NewTabPage() {
     void send({ cmd: "navigate", url: value });
   };
   const openTile = (tab: TabItem) => void send({ cmd: "navigate", url: tab.url });
+  const updateLayout = (patch: Partial<TableauLayout>) => {
+    setLayout((current) => {
+      const next = { ...current, ...patch };
+      try { localStorage.setItem(TABLEAU_LAYOUT_KEY, JSON.stringify(next)); } catch { /* Keep the page usable if storage is unavailable. */ }
+      return next;
+    });
+  };
 
   return (
     <main className="newtab-page" aria-label={t("page.new_tab.title")}>
@@ -54,7 +82,7 @@ export function NewTabPage() {
         </form>
 
         {tiles.length > 0 ? (
-          <section className="newtab-tableau" aria-label={t("page.new_tab.tableau")}>
+          <section className="newtab-tableau" data-size={layout.size} data-width={layout.width} aria-label={t("page.new_tab.tableau")}>
             {tiles.map((tab) => (
               <button key={tab.id} className="newtab-tile" onClick={() => openTile(tab)} title={tab.title || hostOf(tab.url)}>
                 <Favicon url={tab.url} />
@@ -68,15 +96,42 @@ export function NewTabPage() {
       </div>
 
       {!state?.private_space && (
-        <button
-          className="newtab-customize"
-          title={t("page.new_tab.customize")}
-          aria-label={t("page.new_tab.customize")}
-          onClick={() => void send({ cmd: "new_tab", url: "doxaiz://ui/settings#favorites" })}
-        >
-          <SettingsIcon width={16} height={16} />
-          <span>{t("page.new_tab.customize")}</span>
-        </button>
+        <>
+          {customizing && (
+            <div className="newtab-customize-panel" aria-label={t("page.new_tab.customize")}>
+              <div className="newtab-setting">
+                <span>{t("page.new_tab.tile_size")}</span>
+                <div className="newtab-segment">
+                  {(["small", "medium", "large"] as const).map((size) => (
+                    <button key={size} aria-pressed={layout.size === size} data-active={layout.size === size || undefined} onClick={() => updateLayout({ size })}>
+                      {t(`page.new_tab.size_${size}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="newtab-setting">
+                <span>{t("page.new_tab.tableau_width")}</span>
+                <div className="newtab-segment">
+                  {(["narrow", "standard", "wide"] as const).map((width) => (
+                    <button key={width} aria-pressed={layout.width === width} data-active={layout.width === width || undefined} onClick={() => updateLayout({ width })}>
+                      {t(`page.new_tab.width_${width}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+          <button
+            className="newtab-customize"
+            title={t("page.new_tab.customize")}
+            aria-label={t("page.new_tab.customize")}
+            aria-expanded={customizing}
+            onClick={() => setCustomizing((open) => !open)}
+          >
+            <SettingsIcon width={16} height={16} />
+            <span>{t("page.new_tab.customize")}</span>
+          </button>
+        </>
       )}
     </main>
   );

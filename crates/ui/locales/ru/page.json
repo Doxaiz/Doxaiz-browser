@@ -148,7 +148,15 @@
     "clear_search": "Очистить поиск",
     "tableau": "Избранные сайты",
     "empty_tableau": "Добавьте сайты в избранное, чтобы они появились здесь",
-    "customize": "Настроить Табло"
+    "customize": "Настроить Табло",
+    "tile_size": "Размер плиток",
+    "size_small": "Маленький",
+    "size_medium": "Средний",
+    "size_large": "Большой",
+    "tableau_width": "Ширина Табло",
+    "width_narrow": "Узкая",
+    "width_standard": "Обычная",
+    "width_wide": "Широкая"
   },
   "empty": {
     "close_panel": "Закрыть панель",
