@@ -11,10 +11,12 @@ import { t } from "./i18n";
 type TableauSize = "small" | "medium" | "large";
 type TableauWidth = "narrow" | "standard" | "wide";
 type TableauBackdrop = "bloom" | "sky" | "sand" | "plain";
+type ClockFormat = "locale" | "12h" | "24h";
 type TableauLayout = {
   size: TableauSize;
   width: TableauWidth;
   backdrop: TableauBackdrop;
+  clockFormat: ClockFormat;
   showClock: boolean;
   showQuickActions: boolean;
   showTableau: boolean;
@@ -24,6 +26,7 @@ const DEFAULT_LAYOUT: TableauLayout = {
   size: "medium",
   width: "standard",
   backdrop: "bloom",
+  clockFormat: "locale",
   showClock: true,
   showQuickActions: true,
   showTableau: true,
@@ -36,6 +39,7 @@ function savedLayout(): TableauLayout {
       size: saved?.size === "small" || saved?.size === "large" ? saved.size : "medium",
       width: saved?.width === "narrow" || saved?.width === "wide" ? saved.width : "standard",
       backdrop: saved?.backdrop === "sky" || saved?.backdrop === "sand" || saved?.backdrop === "plain" ? saved.backdrop : "bloom",
+      clockFormat: saved?.clockFormat === "12h" || saved?.clockFormat === "24h" ? saved.clockFormat : "locale",
       showClock: saved?.showClock !== false,
       showQuickActions: saved?.showQuickActions !== false,
       showTableau: saved?.showTableau !== false,
@@ -127,7 +131,11 @@ export function NewTabPage() {
   const activeSpace = state?.sidebar.spaces.find((space) => space.id === state.active_space);
   const isPrivate = !!state?.private_space && state.active_space === state.private_space;
   const locale = document.documentElement.lang || undefined;
-  const timeLabel = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(now);
+  const timeLabel = new Intl.DateTimeFormat(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+    ...(layout.clockFormat === "locale" ? {} : { hourCycle: layout.clockFormat === "12h" ? "h12" : "h23" }),
+  }).format(now);
   const dateLabel = new Intl.DateTimeFormat(locale, { weekday: "short", month: "short", day: "numeric" }).format(now);
   const tiles = useMemo(() => {
     if (!state || isPrivate) return [];
@@ -427,6 +435,16 @@ export function NewTabPage() {
                 </div>
               </div>
               <div className="newtab-setting">
+                <span>{t("page.new_tab.clock_format")}</span>
+                <div className="newtab-segment">
+                  {(["locale", "12h", "24h"] as const).map((format) => (
+                    <button key={format} type="button" aria-pressed={layout.clockFormat === format} data-active={layout.clockFormat === format || undefined} onClick={() => updateLayout({ clockFormat: format })}>
+                      {t(`page.new_tab.clock_${format}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="newtab-setting">
                 <span>{t("page.new_tab.tile_size")}</span>
                 <div className="newtab-segment">
                   {(["small", "medium", "large"] as const).map((size) => (
@@ -455,6 +473,7 @@ export function NewTabPage() {
                 </div>
               </div>
               <div className="newtab-customize-footer">
+                <button type="button" className="btn sm ghost" onClick={() => updateLayout(DEFAULT_LAYOUT)}>{t("page.new_tab.reset_layout")}</button>
                 <button type="button" className="btn sm primary" onClick={() => closeCustomization(true)}>{t("common.done")}</button>
               </div>
             </div>

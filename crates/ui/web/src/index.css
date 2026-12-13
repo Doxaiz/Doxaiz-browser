@@ -445,7 +445,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .newtab-switch i { width: 14px; height: 14px; border-radius: 50%; background: var(--surface); box-shadow: var(--switch-knob-edge); transition: transform 140ms; }
 .newtab-switch[data-on] i { transform: translateX(12px); }
 .newtab-customize-panel { max-height: calc(100% - 84px); overflow-y: auto; overscroll-behavior: contain; }
-.newtab-customize-footer { display: flex; justify-content: flex-end; margin-top: 1px; padding-top: 10px; border-top: 1px solid var(--line); }
+.newtab-customize-footer { display: flex; justify-content: space-between; gap: 8px; margin-top: 1px; padding-top: 10px; border-top: 1px solid var(--line); }
 .newtab-undo-toast { position: fixed; left: 18px; bottom: 16px; z-index: 4; display: flex; align-items: center; gap: 14px; max-width: min(460px, calc(100% - 36px)); padding: 8px 10px 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); box-shadow: 0 8px 24px rgb(0 0 0 / calc(0.18 * var(--shade))); font-size: 13px; }
 .newtab-undo-toast > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 560px) { .newtab-undo-toast { left: 10px; bottom: 10px; max-width: calc(100% - 20px); } }
