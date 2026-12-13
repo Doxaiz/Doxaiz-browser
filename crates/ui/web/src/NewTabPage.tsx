@@ -249,6 +249,12 @@ export function NewTabPage() {
             placeholder={t("page.new_tab.search_placeholder")}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Escape" || !query) return;
+              event.preventDefault();
+              event.stopPropagation();
+              setQuery("");
+            }}
             autoFocus
             autoComplete="off"
             spellCheck={false}
