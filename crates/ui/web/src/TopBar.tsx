@@ -40,6 +40,29 @@ export function TopBar() {
   const downloadsButtonRef = useRef<HTMLButtonElement>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const [tabScroll, setTabScroll] = useState({ left: false, right: false });
+  const [selectedTabs, setSelectedTabs] = useState<ReadonlySet<string>>(new Set());
+  const selectionAnchor = useRef<string | null>(null);
+  const selectionSpace = useRef<string | null>(null);
+  const flattenTabs = (nodes: SidebarNode[]): TabItem[] => nodes.flatMap((node) => node.kind === "tab" ? [node] : flattenTabs(node.children));
+  const activeSpace = state?.active_space;
+  const currentSpace = state?.sidebar.spaces.find((item) => item.id === activeSpace);
+  const tabIdsKey = currentSpace ? [...flattenTabs(currentSpace.pinned), ...currentSpace.today].map((tab) => tab.id).join("\u0000") : "";
+  useEffect(() => {
+    if (!activeSpace) return;
+    const changedSpace = selectionSpace.current !== null && selectionSpace.current !== activeSpace;
+    selectionSpace.current = activeSpace;
+    if (changedSpace) {
+      selectionAnchor.current = null;
+      setSelectedTabs(new Set());
+      return;
+    }
+    const available = new Set(tabIdsKey ? tabIdsKey.split("\u0000") : []);
+    setSelectedTabs((current) => {
+      const kept = [...current].filter((id) => available.has(id));
+      if (kept.length !== current.size) selectionAnchor.current = null;
+      return kept.length === current.size ? current : new Set(kept);
+    });
+  }, [activeSpace, tabIdsKey]);
   const updateTabScroll = useCallback(() => {
     const list = tabListRef.current;
     if (!list) return;
@@ -88,7 +111,6 @@ export function TopBar() {
   const space = state.sidebar.spaces.find((s) => s.id === state.active_space);
   const currentProfile = state.sidebar.profiles.find((p) => p.id === space?.profile_id);
   const currentProfileName = profileName(currentProfile) ?? t("sidebar.profile.fallback");
-  const flattenTabs = (nodes: SidebarNode[]): TabItem[] => nodes.flatMap((node) => node.kind === "tab" ? [node] : flattenTabs(node.children));
   const pinnedTabs = space ? flattenTabs(space.pinned) : [];
   const todayTabs = space?.today ?? [];
   // Split rows have group-aware drag handling in the sidebar; don't reorder one
@@ -166,6 +188,21 @@ export function TopBar() {
       height: 460,
     });
   };
+  const openSelectedTabsMenu = (event: React.MouseEvent, ids: string[]) => {
+    event.preventDefault();
+    const popupWidth = 300;
+    setSelectedTabs(new Set());
+    selectionAnchor.current = null;
+    void send({
+      cmd: "top_bar_popup",
+      popup: "selected_tabs",
+      ids: ids.join(","),
+      x: Math.max(0, Math.round(event.clientX - popupWidth / 2)),
+      y: Math.round(event.clientY),
+      width: popupWidth,
+      height: 112,
+    });
+  };
   const openProfilePopup = () => {
     const button = profileButtonRef.current;
     if (!button) return;
@@ -221,6 +258,7 @@ export function TopBar() {
               key={tab.id}
               className="topbar-tab no-drag"
               data-active={state.active_tab === tab.id || undefined}
+              data-selected={selectedTabs.has(tab.id) || undefined}
               data-pinned={index < pinnedTabs.length || undefined}
               data-split={splitTabIds.has(tab.id) || undefined}
               data-section-start={index === pinnedTabs.length && pinnedTabs.length > 0 && todayTabs.length > 0 || undefined}
@@ -237,7 +275,15 @@ export function TopBar() {
                 setDropTarget({ id: tab.id, side: e.clientX < rect.left + rect.width / 2 ? "left" : "right" });
               }}
               onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setDropTarget(null)}
-              onContextMenu={(e) => openTabMenu(e, tab)}
+              onContextMenu={(e) => {
+                if (selectedTabs.has(tab.id) && selectedTabs.size > 1) {
+                  openSelectedTabsMenu(e, tabs.filter((item) => selectedTabs.has(item.id)).map((item) => item.id));
+                } else {
+                  setSelectedTabs(new Set());
+                  selectionAnchor.current = null;
+                  openTabMenu(e, tab);
+                }
+              }}
               onDrop={(e) => {
                 if (index < pinnedTabs.length || splitTabIds.has(tab.id)) return;
                 e.preventDefault();
@@ -256,7 +302,11 @@ export function TopBar() {
               <button
                 className="topbar-tab-title"
                 role="tab"
-                aria-label={splitCounts.has(tab.id) ? `${tab.title || hostOf(tab.url)}, ${t("sidebar.tabs_on_top.split_count", { count: splitCounts.get(tab.id)! })}` : tab.title || hostOf(tab.url)}
+                aria-label={[
+                  tab.title || hostOf(tab.url),
+                  ...(splitCounts.has(tab.id) ? [t("sidebar.tabs_on_top.split_count", { count: splitCounts.get(tab.id)! })] : []),
+                  ...(selectedTabs.has(tab.id) ? [t("sidebar.tabs_on_top.selected")] : []),
+                ].join(", ")}
                 aria-selected={state.active_tab === tab.id}
                 tabIndex={tabFocusId === tab.id ? 0 : -1}
                 title={[
@@ -264,8 +314,39 @@ export function TopBar() {
                   ...(tab.title && hostOf(tab.url) !== tab.title ? [hostOf(tab.url)] : []),
                   ...(splitCounts.has(tab.id) ? [t("sidebar.tabs_on_top.split_count", { count: splitCounts.get(tab.id)! })] : []),
                 ].join("\n")}
-                onClick={() => send({ cmd: "activate_tab", id: tab.id })}
+                onClick={(event) => {
+                  const index = tabs.findIndex((item) => item.id === tab.id);
+                  const modifier = IS_MAC ? event.metaKey : event.ctrlKey;
+                  if (modifier) {
+                    selectionAnchor.current = tab.id;
+                    setSelectedTabs((current) => {
+                      const next = new Set(current);
+                      if (!next.delete(tab.id)) next.add(tab.id);
+                      return next;
+                    });
+                    return;
+                  }
+                  if (event.shiftKey) {
+                    const anchor = tabs.findIndex((item) => item.id === (selectionAnchor.current ?? state.active_tab));
+                    const start = anchor < 0 ? index : anchor;
+                    const range = tabs.slice(Math.min(start, index), Math.max(start, index) + 1).map((item) => item.id);
+                    selectionAnchor.current = tabs[start]?.id ?? tab.id;
+                    setSelectedTabs(new Set(range));
+                    return;
+                  }
+                  if (selectedTabs.size) {
+                    setSelectedTabs(new Set());
+                    selectionAnchor.current = null;
+                  }
+                  send({ cmd: "activate_tab", id: tab.id });
+                }}
                 onKeyDown={(event) => {
+                  if (event.key === "Escape" && selectedTabs.size) {
+                    event.preventDefault();
+                    setSelectedTabs(new Set());
+                    selectionAnchor.current = null;
+                    return;
+                  }
                   const index = tabs.findIndex((item) => item.id === tab.id);
                   let next = index;
                   if (event.key === "ArrowRight") next = (index + 1) % tabs.length;

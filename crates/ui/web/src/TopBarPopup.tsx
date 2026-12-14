@@ -19,6 +19,7 @@ import { t } from "./i18n";
 const params = new URLSearchParams(location.search);
 const KIND = params.get("kind");
 const ID = params.get("id");
+const IDS = params.get("ids");
 
 const copy = (variant: LinkVariant) => () => void send({ cmd: "copy_link", variant, notify: true });
 const COPY_ITEMS: MenuItem[] = [
@@ -131,6 +132,23 @@ export function TopBarPopup() {
         <ContextMenu x={0} y={0} items={items} onClose={close} />
       </div>
     );
+  }
+  if (KIND === "selected_tabs") {
+    const space = state.sidebar.spaces.find((s) => s.id === state.active_space);
+    if (!space) return null;
+    const pinnedIds = (nodes: SidebarNode[]): string[] => nodes.flatMap((node) => node.kind === "tab" ? [node.id] : pinnedIds(node.children));
+    const available = new Set([...space.today.map((tab) => tab.id), ...pinnedIds(space.pinned)]);
+    const ids = [...new Set((IDS ?? "").split(",").filter((id) => available.has(id)))];
+    const tabs = ids.flatMap((id) => {
+      const tab = findTab(state, id);
+      return tab ? [tab] : [];
+    });
+    if (tabs.length < 2) return null;
+    const items: MenuItem[] = [
+      { label: t("sidebar.tabs_on_top.close_selected", { count: tabs.length }), danger: true, onClick: () => void send({ cmd: "close_tabs", ids: tabs.map((tab) => tab.id) }) },
+      { label: t("sidebar.tabs_on_top.copy_selected", { count: tabs.length }), onClick: () => void navigator.clipboard?.writeText(tabs.map((tab) => tab.url).join("\n")) },
+    ];
+    return <div ref={root}><ContextMenu x={0} y={0} items={items} onClose={close} /></div>;
   }
   if (KIND === "downloads") return <DownloadsPopup />;
   if (KIND === "browser_menu") {

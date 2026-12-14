@@ -46,7 +46,16 @@
     "split_count_one": "Разделённое окно: {count} вкладка",
     "split_count_few": "Разделённое окно: {count} вкладки",
     "split_count_many": "Разделённое окно: {count} вкладок",
-    "split_count_other": "Разделённое окно: {count} вкладки"
+    "split_count_other": "Разделённое окно: {count} вкладки",
+    "selected": "выбрана",
+    "close_selected_one": "Закрыть выбранную вкладку",
+    "close_selected_few": "Закрыть {count} выбранные вкладки",
+    "close_selected_many": "Закрыть {count} выбранных вкладок",
+    "close_selected_other": "Закрыть {count} выбранные вкладки",
+    "copy_selected_one": "Копировать ссылку выбранной вкладки",
+    "copy_selected_few": "Копировать ссылки {count} выбранных вкладок",
+    "copy_selected_many": "Копировать ссылки {count} выбранных вкладок",
+    "copy_selected_other": "Копировать ссылки {count} выбранных вкладок"
   },
   "space": {
     "change_icon": "Изменить значок",

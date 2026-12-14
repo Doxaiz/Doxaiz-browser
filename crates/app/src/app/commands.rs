@@ -245,6 +245,8 @@ pub(super) enum TopBarPopup {
     Profile,
     /// A tab's context menu in the top bar.
     TabMenu,
+    /// Actions for the tabs selected together in the top bar.
+    SelectedTabs,
 }
 
 impl TopBarPopup {
@@ -260,6 +262,7 @@ impl TopBarPopup {
             Self::Downloads => "downloads",
             Self::Profile => "profile",
             Self::TabMenu => "tab_menu",
+            Self::SelectedTabs => "selected_tabs",
         }
     }
 }
@@ -1095,6 +1098,9 @@ pub(super) enum UiCommand {
         /// names, separated by commas.
         #[serde(default)]
         id: Option<String>,
+        /// Selected tabs for the batch action menu, separated by commas.
+        #[serde(default)]
+        ids: Option<String>,
         x: i32,
         y: i32,
         width: i32,
@@ -2840,18 +2846,20 @@ impl MagnetiteApp {
             UiCommand::TopBarPopup {
                 popup,
                 id,
+                ids,
                 x,
                 y,
                 width,
                 height,
                 dev_bar,
             } => {
-                let id = id.map(|id| format!("&id={}", urlencode(&id)));
-                let url = format!(
-                    "doxaiz://ui/popup?kind={}{}",
-                    popup.as_str(),
-                    id.unwrap_or_default()
-                );
+                let id = id
+                    .map(|id| format!("&id={}", urlencode(&id)))
+                    .unwrap_or_default();
+                let ids = ids
+                    .map(|ids| format!("&ids={}", urlencode(&ids)))
+                    .unwrap_or_default();
+                let url = format!("doxaiz://ui/popup?kind={}{}{}", popup.as_str(), id, ids);
                 engine.open_bar_popup(dev_bar, &url, (x, y), (width, height));
             }
             UiCommand::MenuWindow {

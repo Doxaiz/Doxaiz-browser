@@ -819,7 +819,7 @@ export type Command =
   | { cmd: "window_fullscreen" }
   | { cmd: "window_close" }
   /** `dev_bar`: asked by the developer bar, and placed below it. */
-  | { cmd: "top_bar_popup"; popup: TopBarPopupKind; id?: string; x: number; y: number; width: number; height: number; dev_bar?: boolean }
+  | { cmd: "top_bar_popup"; popup: TopBarPopupKind; id?: string; ids?: string; x: number; y: number; width: number; height: number; dev_bar?: boolean }
   | { cmd: "focus_sidebar" }
   /** A press on the top bar or the developer bar (Linux only): the page gets the keyboard. */
   | { cmd: "bar_pressed" }
@@ -1187,7 +1187,7 @@ export interface FindResult {
 }
 
 /** The top bar's pop-ups, each a window below the bar (`TopBarPopup.tsx`). */
-export type TopBarPopupKind = "site" | "copy" | "extension" | "extensions" | "emulate" | "timezone" | "browser_menu" | "downloads" | "profile" | "tab_menu";
+export type TopBarPopupKind = "site" | "copy" | "extension" | "extensions" | "emulate" | "timezone" | "browser_menu" | "downloads" | "profile" | "tab_menu" | "selected_tabs";
 
 /** Run `command` in the app; resolves with its reply (see `Replies`). */
 export function send<K extends Command["cmd"]>(command: Extract<Command, { cmd: K }>): Promise<Reply<K>> {

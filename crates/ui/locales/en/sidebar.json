@@ -5,7 +5,12 @@
     "scroll_left": "Scroll tabs left",
     "scroll_right": "Scroll tabs right",
     "split_count_one": "Split view: {count} tab",
-    "split_count_other": "Split view: {count} tabs"
+    "split_count_other": "Split view: {count} tabs",
+    "selected": "selected",
+    "close_selected_one": "Close 1 selected tab",
+    "close_selected_other": "Close {count} selected tabs",
+    "copy_selected_one": "Copy the link from 1 selected tab",
+    "copy_selected_other": "Copy links from {count} selected tabs"
   },
   "header": {
     "keep_open": "Keep the sidebar open",
