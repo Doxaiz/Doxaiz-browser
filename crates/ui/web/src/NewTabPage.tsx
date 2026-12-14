@@ -82,6 +82,7 @@ export function NewTabPage() {
   const [removedTile, setRemovedTile] = useState<{ url: string; displayTitle: string; title?: string; profileId: string; favoriteIndex: number } | null>(null);
   const customizePanelRef = useRef<HTMLDivElement>(null);
   const customizeButtonRef = useRef<HTMLButtonElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const addTileButtonRef = useRef<HTMLButtonElement>(null);
   const addTilePanelRef = useRef<HTMLFormElement>(null);
   const customizationWasOpenRef = useRef(false);
@@ -171,6 +172,10 @@ export function NewTabPage() {
       .filter((tab) => favoriteShows(state.sidebar, tab, state.active_space))
       .filter((tab) => /^https?:\/\//i.test(tab.url));
   }, [state, isPrivate]);
+  const clearSearch = () => {
+    setQuery("");
+    searchInputRef.current?.focus();
+  };
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     const value = query.trim();
@@ -321,6 +326,11 @@ export function NewTabPage() {
     { label: t("sidebar.library_button.downloads"), command: "downloads", Icon: DownloadIcon, enabled: layout.showDownloads, toggle: () => updateLayout({ showDownloads: !layout.showDownloads }) },
   ] as const;
   const quickActions = quickActionOptions.filter(({ enabled }) => enabled);
+  const allQuickLinksVisible = quickActionOptions.every(({ enabled }) => enabled);
+  const toggleAllQuickLinks = () => {
+    const show = !allQuickLinksVisible;
+    updateLayout({ showHistory: show, showBookmarks: show, showDownloads: show });
+  };
   const visibilityOptions = [
     { label: t("page.new_tab.show_clock"), enabled: layout.showClock, toggle: () => updateLayout({ showClock: !layout.showClock }) },
     { label: t("page.new_tab.show_date"), enabled: layout.showDate, toggle: () => updateLayout({ showDate: !layout.showDate }) },
@@ -350,6 +360,7 @@ export function NewTabPage() {
         <form className="newtab-search" role="search" onSubmit={submit}>
           <Search width={20} height={20} aria-hidden="true" />
           <input
+            ref={searchInputRef}
             aria-label={t("page.new_tab.search_label")}
             placeholder={t("page.new_tab.search_placeholder")}
             value={query}
@@ -358,13 +369,13 @@ export function NewTabPage() {
               if (event.key !== "Escape" || !query) return;
               event.preventDefault();
               event.stopPropagation();
-              setQuery("");
+              clearSearch();
             }}
             autoFocus
             autoComplete="off"
             spellCheck={false}
           />
-          {query && <button className="newtab-search-clear" type="button" aria-label={t("page.new_tab.clear_search")} onClick={() => setQuery("")}>×</button>}
+          {query && <button className="newtab-search-clear" type="button" aria-label={t("page.new_tab.clear_search")} onClick={clearSearch}>×</button>}
         </form>
         {quickActions.length > 0 && (
           <nav className="newtab-quick-actions" aria-label={t("sidebar.library_button.label")}>
@@ -508,7 +519,12 @@ export function NewTabPage() {
                 </div>
               </div>
               <div className="newtab-setting">
-                <span>{t("page.new_tab.show_quick_actions")}</span>
+                <div className="newtab-setting-heading">
+                  <span>{t("page.new_tab.show_quick_actions")}</span>
+                  <button type="button" className="newtab-setting-action" onClick={toggleAllQuickLinks}>
+                    {allQuickLinksVisible ? t("page.new_tab.hide_all_quick_links") : t("page.new_tab.show_all_quick_links")}
+                  </button>
+                </div>
                 <div className="newtab-visibility-list">
                   {quickActionOptions.map(({ label, enabled, toggle }) => (
                     <button key={label} type="button" className="newtab-visibility-option" aria-pressed={enabled} onClick={toggle}>

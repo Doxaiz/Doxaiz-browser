@@ -173,6 +173,8 @@
     "show_clock": "Часы",
     "show_date": "Дата",
     "show_quick_actions": "Быстрые ссылки",
+    "show_all_quick_links": "Показать все",
+    "hide_all_quick_links": "Скрыть все",
     "show_tableau": "Избранные сайты",
     "tile_size": "Размер плиток",
     "size_small": "Маленький",

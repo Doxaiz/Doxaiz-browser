@@ -185,6 +185,8 @@
     "show_clock": "Clock",
     "show_date": "Date",
     "show_quick_actions": "Quick links",
+    "show_all_quick_links": "Show all",
+    "hide_all_quick_links": "Hide all",
     "show_tableau": "Favorite sites",
     "tile_size": "Tile size",
     "size_small": "Small",
