@@ -399,7 +399,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .newtab-tile[data-drop-after]::after { right: -2px; }
 .newtab-tile:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); color: var(--fg); box-shadow: 0 5px 14px rgb(0 0 0 / calc(0.07 * var(--shade))); }
 .newtab-tile-item[data-editing] .newtab-tile { border-color: color-mix(in srgb, var(--accent) 26%, var(--line)); }
-.newtab-tile-remove { position: absolute; top: 6px; right: 6px; z-index: 1; display: grid; width: 24px; height: 24px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: color-mix(in srgb, var(--surface) 92%, transparent); color: var(--secondary); box-shadow: 0 1px 3px rgb(0 0 0 / calc(0.12 * var(--shade))); }
+.newtab-tile-menu, .newtab-tile-remove { position: absolute; top: 6px; z-index: 1; display: grid; width: 24px; height: 24px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: color-mix(in srgb, var(--surface) 92%, transparent); color: var(--secondary); box-shadow: 0 1px 3px rgb(0 0 0 / calc(0.12 * var(--shade))); }
+.newtab-tile-menu { left: 6px; }
+.newtab-tile-remove { right: 6px; }
+.newtab-tile-menu:hover { border-color: color-mix(in srgb, var(--accent) 36%, var(--line)); color: var(--accent); }
 .newtab-tile-remove:hover { border-color: color-mix(in srgb, var(--danger) 36%, var(--line)); background: color-mix(in srgb, var(--danger) 18%, var(--surface)); color: var(--danger-fg); }
 .newtab-tile-add {  border-style: dashed; background: color-mix(in srgb, var(--surface) 66%, transparent); color: var(--muted); }
 .newtab-tile-add:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 48%, var(--line)); }

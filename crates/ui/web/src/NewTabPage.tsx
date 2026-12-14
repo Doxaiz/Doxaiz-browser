@@ -2,7 +2,7 @@
 // informed by Yandex Browser's public new-tab reference.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Favicon } from "./Favicon";
-import { BookmarkIcon, Close, DownloadIcon, HistoryIcon, Plus, Search, SettingsIcon } from "./Icons";
+import { BookmarkIcon, Close, Dots, DownloadIcon, HistoryIcon, Plus, Search, SettingsIcon } from "./Icons";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { menuOf } from "./menus";
 import { applyAppearance, favoriteShows, hostOf, send, subscribe, type TabItem, type UiState } from "./bridge";
@@ -138,7 +138,7 @@ export function NewTabPage() {
         customizeButtonRef.current?.contains(target) ||
         addTileButtonRef.current?.contains(target) ||
         addTilePanelRef.current?.contains(target) ||
-        (target instanceof Element && target.closest(".newtab-tile-remove, .newtab-undo-toast"))
+        (target instanceof Element && target.closest(".newtab-tile-menu, .newtab-tile-remove, .newtab-undo-toast, .menu"))
       ) return;
       closeCustomization();
     };
@@ -235,7 +235,8 @@ export function NewTabPage() {
       ],
       remove: activeSpace && [{ label: t("sidebar.tab_menu.remove_from_favorites"), danger: true, onClick: () => removeTile(tab) }],
     });
-    setTileMenu({ x: event.clientX, y: event.clientY, items });
+    const rect = event.currentTarget.getBoundingClientRect();
+    setTileMenu({ x: event.clientX || rect.right, y: event.clientY || rect.top, items });
   };
   function reorderTile(id: string, targetId: string, side: "before" | "after") {
     if (!state || id === targetId) return;
@@ -454,6 +455,16 @@ export function NewTabPage() {
                   <span>{tab.title || hostOf(tab.url)}</span>
                 </button>
                 {customizing && activeSpace && (
+                  <>
+                  <button
+                    type="button"
+                    className="newtab-tile-menu"
+                    aria-label={`${t("common.more")}: ${tab.title || hostOf(tab.url)}`}
+                    title={t("common.more")}
+                    onClick={(event) => openTileMenu(event, tab)}
+                  >
+                    <Dots width={13} height={13} aria-hidden="true" />
+                  </button>
                   <button
                     type="button"
                     className="newtab-tile-remove"
@@ -463,6 +474,7 @@ export function NewTabPage() {
                   >
                     <Close width={13} height={13} aria-hidden="true" />
                   </button>
+                  </>
                 )}
                 </div>
               ))}
