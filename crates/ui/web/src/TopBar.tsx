@@ -259,7 +259,11 @@ export function TopBar() {
                 aria-label={splitCounts.has(tab.id) ? `${tab.title || hostOf(tab.url)}, ${t("sidebar.tabs_on_top.split_count", { count: splitCounts.get(tab.id)! })}` : tab.title || hostOf(tab.url)}
                 aria-selected={state.active_tab === tab.id}
                 tabIndex={tabFocusId === tab.id ? 0 : -1}
-                title={splitCounts.has(tab.id) ? `${tab.title || hostOf(tab.url)} · ${t("sidebar.tabs_on_top.split_count", { count: splitCounts.get(tab.id)! })}` : tab.title || hostOf(tab.url)}
+                title={[
+                  tab.title || hostOf(tab.url),
+                  ...(tab.title && hostOf(tab.url) !== tab.title ? [hostOf(tab.url)] : []),
+                  ...(splitCounts.has(tab.id) ? [t("sidebar.tabs_on_top.split_count", { count: splitCounts.get(tab.id)! })] : []),
+                ].join("\n")}
                 onClick={() => send({ cmd: "activate_tab", id: tab.id })}
                 onKeyDown={(event) => {
                   const index = tabs.findIndex((item) => item.id === tab.id);
@@ -282,6 +286,7 @@ export function TopBar() {
                 <span className="topbar-tab-label">{tab.title || hostOf(tab.url)}</span>
                 <UnreadCount count={state.runtime[tab.id]?.unread_count} />
               </button>
+              {state.runtime[tab.id]?.loading && <span className="topbar-tab-progress" aria-hidden="true" />}
               {((state.runtime[tab.id]?.media?.playing && !state.runtime[tab.id]?.media?.silent) || state.runtime[tab.id]?.muted) && (
                 <button
                   className="topbar-tab-audio no-drag"

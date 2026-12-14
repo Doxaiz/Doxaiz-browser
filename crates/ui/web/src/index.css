@@ -340,6 +340,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .topbar-tab[data-drop-before]::after, .topbar-tab[data-drop-after]::after { content: ""; position: absolute; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--space); pointer-events: none; }
 .topbar-tab[data-drop-before]::after { left: -2px; }
 .topbar-tab[data-drop-after]::after { right: -2px; }
+.topbar-tab-progress { position: absolute; right: 9px; bottom: 0; left: 9px; height: 2px; overflow: hidden; border-radius: 2px; background: color-mix(in srgb, var(--space) 18%, transparent); pointer-events: none; }
+.topbar-tab-progress::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 42%; border-radius: inherit; background: var(--space); animation: topbar-tab-progress 1.15s ease-in-out infinite; }
+.topbar-tabs[data-tab-style="pills"] .topbar-tab-progress { right: 14px; bottom: 4px; left: 14px; }
+@keyframes topbar-tab-progress { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
+@media (prefers-reduced-motion: reduce) { .topbar-tab-progress::after { animation: none; left: 28%; width: 44%; } }
 .topbar-tab:hover:not([data-active]) { color: var(--fg); background: rgb(var(--ink) / 0.055); }
 .topbar-tab[data-active] { z-index: 1; color: var(--fg); background: var(--surface); border-color: color-mix(in srgb, var(--line) 75%, transparent); box-shadow: inset 0 -2px color-mix(in srgb, var(--space) 75%, transparent), 0 1px 3px rgb(0 0 0 / calc(0.06 * var(--shade))); }
 .topbar-tabs[data-tab-style="underline"] .topbar-tab { border-color: transparent; border-radius: 5px 5px 0 0; background: transparent; box-shadow: none; }
