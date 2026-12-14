@@ -12,11 +12,13 @@ type TableauSize = "small" | "medium" | "large";
 type TableauWidth = "narrow" | "standard" | "wide";
 type TableauBackdrop = "bloom" | "sky" | "sand" | "plain";
 type ClockFormat = "locale" | "12h" | "24h";
+type DateFormat = "short" | "long";
 type TableauLayout = {
   size: TableauSize;
   width: TableauWidth;
   backdrop: TableauBackdrop;
   clockFormat: ClockFormat;
+  dateFormat: DateFormat;
   showClock: boolean;
   showDate: boolean;
   showQuickActions: boolean;
@@ -28,6 +30,7 @@ const DEFAULT_LAYOUT: TableauLayout = {
   width: "standard",
   backdrop: "bloom",
   clockFormat: "locale",
+  dateFormat: "short",
   showClock: true,
   showDate: true,
   showQuickActions: true,
@@ -42,6 +45,7 @@ function savedLayout(): TableauLayout {
       width: saved?.width === "narrow" || saved?.width === "wide" ? saved.width : "standard",
       backdrop: saved?.backdrop === "sky" || saved?.backdrop === "sand" || saved?.backdrop === "plain" ? saved.backdrop : "bloom",
       clockFormat: saved?.clockFormat === "12h" || saved?.clockFormat === "24h" ? saved.clockFormat : "locale",
+      dateFormat: saved?.dateFormat === "long" ? "long" : "short",
       showClock: saved?.showClock !== false,
       showDate: saved?.showDate !== false,
       showQuickActions: saved?.showQuickActions !== false,
@@ -141,7 +145,9 @@ export function NewTabPage() {
     minute: "2-digit",
     ...(layout.clockFormat === "locale" ? {} : { hourCycle: layout.clockFormat === "12h" ? "h12" : "h23" }),
   }).format(now);
-  const dateLabel = new Intl.DateTimeFormat(locale, { weekday: "short", month: "short", day: "numeric" }).format(now);
+  const dateLabel = new Intl.DateTimeFormat(locale, layout.dateFormat === "long"
+    ? { weekday: "long", year: "numeric", month: "long", day: "numeric" }
+    : { weekday: "short", month: "short", day: "numeric" }).format(now);
   const tiles = useMemo(() => {
     if (!state || isPrivate) return [];
     return state.sidebar.favorite_list
@@ -471,6 +477,16 @@ export function NewTabPage() {
                   {(["locale", "12h", "24h"] as const).map((format) => (
                     <button key={format} type="button" aria-pressed={layout.clockFormat === format} data-active={layout.clockFormat === format || undefined} onClick={() => updateLayout({ clockFormat: format })}>
                       {t(`page.new_tab.clock_${format}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="newtab-setting">
+                <span>{t("page.new_tab.date_format")}</span>
+                <div className="newtab-segment">
+                  {(["short", "long"] as const).map((format) => (
+                    <button key={format} type="button" aria-pressed={layout.dateFormat === format} data-active={layout.dateFormat === format || undefined} onClick={() => updateLayout({ dateFormat: format })}>
+                      {t(`page.new_tab.date_${format}`)}
                     </button>
                   ))}
                 </div>
