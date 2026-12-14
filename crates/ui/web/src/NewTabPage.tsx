@@ -84,6 +84,7 @@ export function NewTabPage() {
   const customizeButtonRef = useRef<HTMLButtonElement>(null);
   const addTileButtonRef = useRef<HTMLButtonElement>(null);
   const addTilePanelRef = useRef<HTMLFormElement>(null);
+  const customizationWasOpenRef = useRef(false);
   const closeCustomization = useCallback((restoreFocus = false) => {
     setCustomizing(false);
     setAddingTile(false);
@@ -110,6 +111,15 @@ export function NewTabPage() {
     const timer = window.setTimeout(() => setRemovedTile(null), 7000);
     return () => window.clearTimeout(timer);
   }, [removedTile]);
+  useEffect(() => {
+    const justOpened = customizing && !customizationWasOpenRef.current;
+    customizationWasOpenRef.current = customizing;
+    if (!justOpened || addingTile || editingTile) return;
+    const frame = window.requestAnimationFrame(() => {
+      customizePanelRef.current?.querySelector<HTMLElement>("button:not(:disabled)")?.focus();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [customizing, addingTile, editingTile]);
   useEffect(() => {
     document.title = t("page.new_tab.title");
     send({ cmd: "get_state" }).then((next) => {
