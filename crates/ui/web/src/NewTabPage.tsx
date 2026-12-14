@@ -205,7 +205,7 @@ export function NewTabPage() {
         { label: t("common.rename"), onClick: () => { setCustomizing(true); setAddingTile(false); setEditingTile(tab); setTileAddress(""); setTileTitle(tab.custom_title ? tab.title : ""); setTileError(null); } },
         { label: t("sidebar.tab_menu.duplicate_favorite"), onClick: () => send({ cmd: "duplicate_favorite", id: tab.id }) },
       ],
-      remove: activeSpace && [{ label: t("sidebar.tab_menu.remove_from_favorites"), danger: true, onClick: () => send({ cmd: "move_tab", id: tab.id, space: activeSpace.id, section: "today", index: 0 }) }],
+      remove: activeSpace && [{ label: t("sidebar.tab_menu.remove_from_favorites"), danger: true, onClick: () => removeTile(tab) }],
     });
     setTileMenu({ x: event.clientX, y: event.clientY, items });
   };
