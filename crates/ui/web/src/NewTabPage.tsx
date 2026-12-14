@@ -78,7 +78,7 @@ export function NewTabPage() {
   const [draggedTile, setDraggedTile] = useState<string | null>(null);
   const [tileDrop, setTileDrop] = useState<{ id: string; side: "before" | "after" } | null>(null);
   const [reorderAnnouncement, setReorderAnnouncement] = useState("");
-  const [tileMenu, setTileMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
+  const [tileMenu, setTileMenu] = useState<{ id: string; x: number; y: number; items: MenuItem[] } | null>(null);
   const [removedTile, setRemovedTile] = useState<{ url: string; displayTitle: string; title?: string; profileId: string; favoriteIndex: number } | null>(null);
   const customizePanelRef = useRef<HTMLDivElement>(null);
   const customizeButtonRef = useRef<HTMLButtonElement>(null);
@@ -236,7 +236,7 @@ export function NewTabPage() {
       remove: activeSpace && [{ label: t("sidebar.tab_menu.remove_from_favorites"), danger: true, onClick: () => removeTile(tab) }],
     });
     const rect = event.currentTarget.getBoundingClientRect();
-    setTileMenu({ x: event.clientX || rect.right, y: event.clientY || rect.top, items });
+    setTileMenu({ id: tab.id, x: event.clientX || rect.right, y: event.clientY || rect.top, items });
   };
   function reorderTile(id: string, targetId: string, side: "before" | "after") {
     if (!state || id === targetId) return;
@@ -460,6 +460,8 @@ export function NewTabPage() {
                     type="button"
                     className="newtab-tile-menu"
                     aria-label={`${t("common.more")}: ${tab.title || hostOf(tab.url)}`}
+                    aria-haspopup="menu"
+                    aria-expanded={tileMenu?.id === tab.id}
                     title={t("common.more")}
                     onClick={(event) => openTileMenu(event, tab)}
                   >
