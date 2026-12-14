@@ -494,6 +494,10 @@ export interface Appearance {
   sidebar_width: number;
   /** Navigation, address and window buttons in a bar across the top. */
   top_bar: boolean;
+  /** Visual treatment of tabs in the top bar. */
+  top_bar_tab_style: "classic" | "underline" | "pills";
+  /** Horizontal width balance of unpinned tabs in the top bar. */
+  top_bar_tab_width: "compact" | "standard" | "wide";
   /** The side the sidebar is docked on; the right counts only with the top bar (`dockedSide`). */
   sidebar_side: SidebarSide;
   /** A row of extension icons below the sidebar's address, in place of the icons in its title band. */

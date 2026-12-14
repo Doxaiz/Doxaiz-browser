@@ -230,6 +230,20 @@ const LAYOUT_CHOICES = [
   [t("settings.appearance.layout.sidebar"), "sidebar"], [t("settings.appearance.layout.top_bar"), "top_bar"], [t("settings.appearance.layout.top_bar_right"), "top_bar_right"],
 ] as const satisfies readonly (readonly [string, Layout])[];
 
+/** Visual treatments for the top-bar tab strip. */
+const TOP_BAR_TAB_STYLES = [
+  [t("settings.appearance.top_bar_tabs.classic"), "classic"],
+  [t("settings.appearance.top_bar_tabs.underline"), "underline"],
+  [t("settings.appearance.top_bar_tabs.pills"), "pills"],
+] as const satisfies readonly (readonly [string, Appearance["top_bar_tab_style"]])[];
+
+/** Width balances for the top-bar tab strip. */
+const TOP_BAR_TAB_WIDTHS = [
+  [t("settings.appearance.top_bar_tab_width.compact"), "compact"],
+  [t("settings.appearance.top_bar_tab_width.standard"), "standard"],
+  [t("settings.appearance.top_bar_tab_width.wide"), "wide"],
+] as const satisfies readonly (readonly [string, Appearance["top_bar_tab_width"]])[];
+
 /** The choices for the frame around the page. */
 const PAGE_FRAMES = [
   [t("settings.appearance.frame.always"), "always"], [t("settings.appearance.frame.windowed"), "windowed"], [t("settings.appearance.frame.never"), "never"],
@@ -303,7 +317,26 @@ export function AppearanceSection({ info, update, open }: { info: Info; update: 
         <Toggle label={t("settings.appearance.extension_bar.label")} hint={t("settings.appearance.extension_bar.hint")} checked={draft.extension_bar} onChange={(on) => set({ extension_bar: on }, true)} />
       )}
       {draft.top_bar && (
-        <Toggle label={t("settings.appearance.slim_sidebar.label")} hint={t("settings.appearance.slim_sidebar.hint")} checked={draft.slim_sidebar} onChange={(on) => set({ slim_sidebar: on }, true)} />
+        <>
+          <Toggle label={t("settings.appearance.slim_sidebar.label")} hint={t("settings.appearance.slim_sidebar.hint")} checked={draft.slim_sidebar} onChange={(on) => set({ slim_sidebar: on }, true)} />
+          <Field side label={t("settings.appearance.top_bar_tabs.label")} hint={t("settings.appearance.top_bar_tabs.hint")}>
+            <div className="seg">
+              {TOP_BAR_TAB_STYLES.map(([label, style]) => (
+                <button key={style} className="topbar-tab-style-choice" data-on={draft.top_bar_tab_style === style || undefined} aria-pressed={draft.top_bar_tab_style === style} onClick={() => set({ top_bar_tab_style: style }, true)}>
+                  <span className="topbar-tab-style-preview" data-tab-style={style} aria-hidden="true"><i /><i data-active /><i /></span>
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          </Field>
+          <Field side label={t("settings.appearance.top_bar_tab_width.label")} hint={t("settings.appearance.top_bar_tab_width.hint")}>
+            <div className="seg">
+              {TOP_BAR_TAB_WIDTHS.map(([label, width]) => (
+                <button key={width} data-on={draft.top_bar_tab_width === width || undefined} aria-pressed={draft.top_bar_tab_width === width} onClick={() => set({ top_bar_tab_width: width }, true)}>{label}</button>
+              ))}
+            </div>
+          </Field>
+        </>
       )}
       {draft.top_bar && draft.slim_sidebar && (
         <Field side label={t("settings.appearance.slim_icons.label")} hint={t("settings.appearance.slim_icons.hint")}>

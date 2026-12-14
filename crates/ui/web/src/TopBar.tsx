@@ -193,7 +193,7 @@ export function TopBar() {
       onPointerDownCapture={() => IS_LINUX && send({ cmd: "bar_pressed" })}
     >
       {/* Yandex-style order: tabs above the navigation and address row. */}
-      <div className="topbar-tabs titlebar-drag" style={{ paddingLeft: IS_MAC ? 86 : 8, paddingRight: IS_MAC ? 0 : 8 }} role="toolbar" aria-label={t("sidebar.tabs_on_top.label")}>
+      <div className="topbar-tabs titlebar-drag" data-tab-style={appearance?.top_bar_tab_style ?? "classic"} data-tab-width={appearance?.top_bar_tab_width ?? "standard"} style={{ paddingLeft: IS_MAC ? 86 : 8, paddingRight: IS_MAC ? 0 : 8 }} role="toolbar" aria-label={t("sidebar.tabs_on_top.label")}>
         {tabScroll.left && (
           <button className="topbar-tab-scroll no-drag" aria-label={t("sidebar.tabs_on_top.scroll_left")} title={t("sidebar.tabs_on_top.scroll_left")} onClick={() => scrollTabs(-1)}>
             <Back width={14} height={14} />

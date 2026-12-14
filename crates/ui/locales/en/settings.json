@@ -591,6 +591,20 @@
       "top_bar": "Tabs on top",
       "top_bar_right": "Tabs on top, sidebar right"
     },
+    "top_bar_tabs": {
+      "label": "Tab style",
+      "hint": "Choose the active-tab treatment in the horizontal strip.",
+      "classic": "Classic",
+      "underline": "Underline",
+      "pills": "Pills"
+    },
+    "top_bar_tab_width": {
+      "label": "Tab width",
+      "hint": "Compact fits more tabs; wide gives titles more room.",
+      "compact": "Compact",
+      "standard": "Standard",
+      "wide": "Wide"
+    },
     "slim_icons": {
       "label": "Icon size",
       "hint": "How big the icons are; the sidebar is as wide as they need.",
