@@ -30,7 +30,7 @@ pub fn language() -> &'static str {
     LANGUAGES[active()].0
 }
 
-/// The languages Magnetite has texts in, as language tags (`de`, `en`).
+/// The languages Magnetite has texts in, as language tags (`en`, `ru`).
 pub fn languages() -> impl Iterator<Item = &'static str> {
     LANGUAGES.iter().map(|(tag, _)| *tag)
 }
@@ -42,7 +42,7 @@ fn active() -> usize {
 /// The language to show: `chosen` when Magnetite has it, else the first of
 /// the system's languages (`system`, most preferred first) it has, else
 /// English. A system language matches the same tag or a shorter one
-/// (`de-AT` and `de_AT.UTF-8` match `de`), as in RFC 4647's lookup.
+/// (`ru-RU` and `ru_RU.UTF-8` match `ru`), as in RFC 4647's lookup.
 pub fn resolve<S: AsRef<str>>(
     chosen: Option<&str>,
     system: impl IntoIterator<Item = S>,
@@ -101,16 +101,18 @@ mod tests {
 
     #[test]
     fn a_chosen_language_counts_when_there_is_one() {
-        assert_eq!(resolve(Some("de"), ["en-US"]), "de");
-        assert_eq!(resolve(Some("xx"), ["de-DE"]), "de");
-        assert_eq!(resolve(None, ["en-DE", "de-DE"]), "en");
+        assert_eq!(resolve(Some("ru"), ["en-US"]), "ru");
+        assert_eq!(resolve(Some("de"), ["en-US"]), "en");
+        assert_eq!(resolve(Some("xx"), ["ru-RU"]), "ru");
+        assert_eq!(resolve(None, ["en-GB", "ru-RU"]), "en");
     }
 
     #[test]
     fn system_languages_match_by_their_language() {
-        assert_eq!(resolve(None, ["fr-FR", "de-AT"]), "de");
-        assert_eq!(resolve(None, ["de_CH.UTF-8"]), "de");
-        assert_eq!(resolve(None, ["DE"]), "de");
+        assert_eq!(resolve(None, ["fr-FR", "ru-RU"]), "ru");
+        assert_eq!(resolve(None, ["ru_RU.UTF-8"]), "ru");
+        assert_eq!(resolve(None, ["RU"]), "ru");
+        assert_eq!(resolve(None, ["de-DE"]), "en");
         assert_eq!(resolve(None, ["fr", "ja-JP"]), "en");
         assert_eq!(resolve::<&str>(None, []), "en");
     }
@@ -121,15 +123,16 @@ mod tests {
             assert!(LANGUAGES[ENGLISH].1[index].is_some());
         }
         assert!(languages().any(|l| l == "en"));
-        assert!(languages().any(|l| l == "de"));
+        assert!(languages().any(|l| l == "ru"));
+        assert!(!languages().any(|l| l == "de"));
     }
 
     #[test]
     fn placeholders_are_filled_in() {
         assert_eq!(t!("common.cancel"), "Cancel");
         assert_eq!(
-            t!("settings.language.system", language = "Deutsch"),
-            "Same as the system (Deutsch)"
+            t!("settings.language.system", language = "Русский"),
+            "Same as the system (Русский)"
         );
     }
 }

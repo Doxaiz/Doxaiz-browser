@@ -6,7 +6,7 @@
 // before any module that shows text runs, so `t` works at module level too.
 //
 //   t("common.cancel")                      a text
-//   t("settings.language.system", { language: "Deutsch" })   placeholders: {language}
+//   t("settings.language.system", { language: "Русский" })   placeholders: {language}
 //   t("sidebar.tabs", { count: 3 })         plural texts: tabs_one, tabs_other, … by count
 //   rich("welcome.import", { b: (s) => <b>{s}</b> })   <b>tags</b> and placeholders become React nodes
 
@@ -22,7 +22,7 @@ function flatten(value: unknown, prefix: string, into: Texts): Texts {
   return into;
 }
 
-/** "../../locales/de/sidebar.json" → ["de", "sidebar"]. */
+/** "../../locales/ru/sidebar.json" → ["ru", "sidebar"]. */
 function placeOf(path: string): [language: string, area: string] {
   const [language = "", file = ""] = path.split("/").slice(-2);
   return [language, file.replace(/\.json$/, "")];
@@ -63,7 +63,7 @@ export async function loadLanguage(tag: string): Promise<void> {
   loaded = true;
 }
 
-/** A language's name in that language, capitalised: "Deutsch", "English". */
+/** A language's name in that language, capitalised: "Русский", "English". */
 export function languageName(tag: string): string {
   const name = new Intl.DisplayNames([tag], { type: "language" }).of(tag) ?? tag;
   return name.charAt(0).toLocaleUpperCase(tag) + name.slice(1);

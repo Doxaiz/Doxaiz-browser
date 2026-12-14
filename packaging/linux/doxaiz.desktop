@@ -2,9 +2,7 @@
 Type=Application
 Name=Doxaiz
 GenericName=Web Browser
-GenericName[de]=Webbrowser
 Comment=Browse the web with sidebar tabs and spaces
-Comment[de]=Im Web surfen mit Tabs und Spaces in der Seitenleiste
 Exec=doxaiz %U
 Icon=doxaiz
 Terminal=false

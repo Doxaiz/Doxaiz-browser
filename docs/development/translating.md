@@ -14,7 +14,7 @@ crates/ui/locales/
     app.json          other texts of the app: windows, names, messages
     macos.json        what macOS shows for Magnetite: permission prompts
     …
-  de/                 German, the same files
+  ru/                 Russian, the same files
 ```
 
 A text's key is its file and its place in it: `sidebar.tab_menu.keep_active`
@@ -54,7 +54,7 @@ In the web UI (`crates/ui/web/src/i18n.tsx`):
 
 ```tsx
 t("common.cancel")
-t("settings.language.system", { language: "Deutsch" })
+t("settings.language.system", { language: "Русский" })
 t("sidebar.tabs", { count: 3 })            // tabs_one, tabs_other, …
 rich("welcome.hint", { b: (s) => <b>{s}</b> })   // a text with <b>…</b>
 new Date(at).toLocaleString(language)      // dates and numbers
@@ -85,13 +85,3 @@ starts and holds until it quits: Rust reads it from `magnetite_ui::language()`,
 Chromium gets it as its locale, and every Magnetite page is served with it in
 `<html lang>`, from which it loads that language's files before it shows
 anything.
-
-## German
-
-German speaks to the user as "du" (lowercase), like macOS. Buttons and menu
-items are infinitives ("Tab schließen"). It follows macOS's terms and
-typography: "Einstellungen …" with a space before the ellipsis, „…“ as
-quotes. Names of Magnetite's things stay as they are where German has no
-better word (Space, Tab, Split View, Web-Panel); otherwise: Seitenleiste,
-Befehlsleiste, Favoriten, Archiv, Lesezeichen, Verlauf, Vorschau (peek),
-Mini-Fenster, Profil, Mitteilungen.

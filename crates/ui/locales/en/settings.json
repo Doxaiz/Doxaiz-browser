@@ -178,7 +178,7 @@
       },
       "web": {
         "label": "Languages websites are asked for",
-        "hint": "Language codes in the order you prefer them: de, en-US, en. Empty: the languages of your system.",
+        "hint": "Language codes in the order you prefer them: ru, en-US, en. Empty: the languages of your system.",
         "hint_help": "A website with several languages can choose by them. A change counts from the next start of Doxaiz.",
         "not_codes_one": "Not saved: {codes} is no language code.",
         "not_codes_other": "Not saved: {codes} are no language codes.",
