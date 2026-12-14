@@ -21,7 +21,9 @@ type TableauLayout = {
   dateFormat: DateFormat;
   showClock: boolean;
   showDate: boolean;
-  showQuickActions: boolean;
+  showHistory: boolean;
+  showBookmarks: boolean;
+  showDownloads: boolean;
   showTableau: boolean;
 };
 const TABLEAU_LAYOUT_KEY = "doxaiz-newtab-layout-v1";
@@ -33,13 +35,16 @@ const DEFAULT_LAYOUT: TableauLayout = {
   dateFormat: "short",
   showClock: true,
   showDate: true,
-  showQuickActions: true,
+  showHistory: true,
+  showBookmarks: true,
+  showDownloads: true,
   showTableau: true,
 };
 
 function savedLayout(): TableauLayout {
   try {
-    const saved = JSON.parse(localStorage.getItem(TABLEAU_LAYOUT_KEY) ?? "null") as Partial<TableauLayout> | null;
+    const saved = JSON.parse(localStorage.getItem(TABLEAU_LAYOUT_KEY) ?? "null") as (Partial<TableauLayout> & { showQuickActions?: boolean }) | null;
+    const legacyQuickActions = saved?.showQuickActions !== false;
     return {
       size: saved?.size === "small" || saved?.size === "large" ? saved.size : "medium",
       width: saved?.width === "narrow" || saved?.width === "wide" ? saved.width : "standard",
@@ -48,7 +53,9 @@ function savedLayout(): TableauLayout {
       dateFormat: saved?.dateFormat === "long" ? "long" : "short",
       showClock: saved?.showClock !== false,
       showDate: saved?.showDate !== false,
-      showQuickActions: saved?.showQuickActions !== false,
+      showHistory: typeof saved?.showHistory === "boolean" ? saved.showHistory : legacyQuickActions,
+      showBookmarks: typeof saved?.showBookmarks === "boolean" ? saved.showBookmarks : legacyQuickActions,
+      showDownloads: typeof saved?.showDownloads === "boolean" ? saved.showDownloads : legacyQuickActions,
       showTableau: saved?.showTableau !== false,
     };
   } catch {
@@ -298,15 +305,16 @@ export function NewTabPage() {
       return next;
     });
   };
-  const quickActions = [
-    { label: t("sidebar.library_button.history"), command: "history", Icon: HistoryIcon },
-    { label: t("sidebar.library_button.bookmarks"), command: "bookmarks", Icon: BookmarkIcon },
-    { label: t("sidebar.library_button.downloads"), command: "downloads", Icon: DownloadIcon },
+  const quickActionOptions = [
+    { label: t("sidebar.library_button.history"), command: "history", Icon: HistoryIcon, enabled: layout.showHistory, toggle: () => updateLayout({ showHistory: !layout.showHistory }) },
+    { label: t("sidebar.library_button.bookmarks"), command: "bookmarks", Icon: BookmarkIcon, enabled: layout.showBookmarks, toggle: () => updateLayout({ showBookmarks: !layout.showBookmarks }) },
+    { label: t("sidebar.library_button.downloads"), command: "downloads", Icon: DownloadIcon, enabled: layout.showDownloads, toggle: () => updateLayout({ showDownloads: !layout.showDownloads }) },
   ] as const;
+  const quickActions = quickActionOptions.filter(({ enabled }) => enabled);
   const visibilityOptions = [
     { label: t("page.new_tab.show_clock"), enabled: layout.showClock, toggle: () => updateLayout({ showClock: !layout.showClock }) },
     { label: t("page.new_tab.show_date"), enabled: layout.showDate, toggle: () => updateLayout({ showDate: !layout.showDate }) },
-    { label: t("page.new_tab.show_quick_actions"), enabled: layout.showQuickActions, toggle: () => updateLayout({ showQuickActions: !layout.showQuickActions }) },
+
     { label: t("page.new_tab.show_tableau"), enabled: layout.showTableau, toggle: () => {
       if (layout.showTableau) {
         setAddingTile(false);
@@ -348,7 +356,7 @@ export function NewTabPage() {
           />
           {query && <button className="newtab-search-clear" type="button" aria-label={t("page.new_tab.clear_search")} onClick={() => setQuery("")}>×</button>}
         </form>
-        {layout.showQuickActions && (
+        {quickActions.length > 0 && (
           <nav className="newtab-quick-actions" aria-label={t("sidebar.library_button.label")}>
             {quickActions.map(({ label, command, Icon }) => (
               <button key={command} type="button" className="newtab-quick-action" onClick={() => send({ cmd: "shortcut", shortcut: command })}>
@@ -482,6 +490,17 @@ export function NewTabPage() {
                 <span>{t("page.new_tab.visible_blocks")}</span>
                 <div className="newtab-visibility-list">
                   {visibilityOptions.map(({ label, enabled, toggle }) => (
+                    <button key={label} type="button" className="newtab-visibility-option" aria-pressed={enabled} onClick={toggle}>
+                      <span>{label}</span>
+                      <span className="newtab-switch" data-on={enabled || undefined} aria-hidden="true"><i /></span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="newtab-setting">
+                <span>{t("page.new_tab.show_quick_actions")}</span>
+                <div className="newtab-visibility-list">
+                  {quickActionOptions.map(({ label, enabled, toggle }) => (
                     <button key={label} type="button" className="newtab-visibility-option" aria-pressed={enabled} onClick={toggle}>
                       <span>{label}</span>
                       <span className="newtab-switch" data-on={enabled || undefined} aria-hidden="true"><i /></span>
