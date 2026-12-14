@@ -406,7 +406,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .newtab-tile .favicon { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 12px; font-size: 14px; }
 .newtab-tile .favicon img { width: 22px; height: 22px; }
 .newtab-tile > span:last-child { width: 100%; overflow: hidden; font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
-.newtab-empty { margin-top: 25px; color: var(--muted); font-size: 13px; text-align: center; }
+.newtab-empty { display: grid; justify-items: center; gap: 9px; margin-top: 25px; color: var(--muted); font-size: 13px; text-align: center; }
+.newtab-empty-action { display: inline-flex; min-height: 34px; align-items: center; gap: 7px; padding: 0 12px; border: 1px solid var(--line); border-radius: 18px; background: color-mix(in srgb, var(--surface) 90%, transparent); color: var(--secondary); font-size: 12px; }
+.newtab-empty-action:hover { border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); color: var(--accent); }
 .newtab-add-panel { display: grid; gap: 9px; width: min(420px, 100%); margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: 0 12px 32px rgb(0 0 0 / calc(0.14 * var(--shade))); }
 .newtab-add-panel > strong { font-size: 13px; font-weight: 600; }
 .newtab-add-error { color: var(--danger-fg); font-size: 12px; }

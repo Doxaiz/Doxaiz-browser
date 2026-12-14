@@ -272,6 +272,14 @@ export function NewTabPage() {
     setTileError(null);
     (addTileButtonRef.current ?? customizeButtonRef.current)?.focus();
   };
+  const beginAddTile = () => {
+    setCustomizing(true);
+    setEditingTile(null);
+    setAddingTile(true);
+    setTileAddress("");
+    setTileTitle("");
+    setTileError(null);
+  };
   useEffect(() => {
     if (!isPrivate) return;
     setCustomizing(false);
@@ -354,7 +362,17 @@ export function NewTabPage() {
         {!isPrivate && layout.showTableau && (
           <section className="newtab-tableau-wrap" aria-label={t("page.new_tab.tableau")}>
             <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{reorderAnnouncement}</span>
-            {tiles.length === 0 && <div className="newtab-empty">{t("page.new_tab.empty_tableau")}</div>}
+            {tiles.length === 0 && (
+              <div className="newtab-empty">
+                <span>{t("page.new_tab.empty_tableau")}</span>
+                {!customizing && (
+                  <button type="button" className="newtab-empty-action" onClick={beginAddTile}>
+                    <Plus width={15} height={15} aria-hidden="true" />
+                    {t("page.new_tab.add_site")}
+                  </button>
+                )}
+              </div>
+            )}
             <div className="newtab-tableau" data-size={layout.size} data-width={layout.width}>
               {tiles.map((tab) => (
                 <div key={tab.id} className="newtab-tile-item" data-editing={customizing || undefined}>
@@ -421,7 +439,7 @@ export function NewTabPage() {
               ))}
               {customizing && (
                 <div className="newtab-tile-item newtab-tile-add-item">
-                  <button ref={addTileButtonRef} type="button" className="newtab-tile newtab-tile-add" title={t("page.new_tab.add_site")} onClick={() => { setEditingTile(null); setAddingTile(true); setTileAddress(""); setTileTitle(""); setTileError(null); }}>
+                  <button ref={addTileButtonRef} type="button" className="newtab-tile newtab-tile-add" title={t("page.new_tab.add_site")} onClick={beginAddTile}>
                     <Plus width={22} height={22} />
                     <span>{t("page.new_tab.add_site")}</span>
                   </button>
