@@ -1,7 +1,7 @@
 // Full-page settings, opened as its own tab (doxaiz://ui/settings).
 import { DeveloperSection } from "./settings/DeveloperSection";
 import { ProtectedVideoSection } from "./settings/ProtectedVideoSection";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { AdblockIcon, Archive, Back, BookmarkIcon, BracesIcon, CameraIcon, Close, CodeIcon, CookieIcon, DevicesIcon, InfoIcon, IsolatedIcon, NetworkIcon, PaletteIcon, PrivacyIcon, PuzzleIcon, Search, SettingsIcon, SharedIcon, SmartFolderIcon, StarIcon, type IconComponent, KeyIcon, KeyboardIcon, LinkIcon, VideoIcon } from "./Icons";
 import { SEARCH_ENGINES } from "./settings/searchEngines";
 import { EXTERNAL_LINKS } from "./settings/externalLinks";
@@ -134,14 +134,44 @@ export function SettingsPage() {
   // The section's name takes the keyboard when a result opens it: the
   // button that was pressed is gone with the results.
   const heading = useRef<HTMLHeadingElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   // Back at the results, the keyboard is in the search field again: the
   // button that led back is gone with the section.
   const searchField = useRef<HTMLInputElement>(null);
   const toHeading = useRef(false);
+  // A slash is a quick way into settings search, unless the user is already
+  // typing into an editable control. Keep the shortcut local to this page.
+  useEffect(() => {
+    const focusSearch = (event: KeyboardEvent) => {
+      const target = event.target;
+      const editing = target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+      if ((event.key !== "/" && event.code !== "Slash") || event.altKey || event.ctrlKey || event.metaKey || editing) return;
+      event.preventDefault();
+      searchField.current?.focus();
+      searchField.current?.select();
+    };
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, []);
   useEffect(() => {
     if (toHeading.current && picked) heading.current?.focus();
     toHeading.current = false;
   }, [picked, sectionId]);
+  // When Back, a search result, or a space's own page changes the section,
+  // keep its place in the long navigation list in view without taking focus.
+  useEffect(() => {
+    const active = navRef.current?.querySelector<HTMLElement>(".set-nav-list [data-active]");
+    if (active && active.offsetParent !== null) active.scrollIntoView({ block: "nearest" });
+  }, [sectionId, searching, picked]);
+  const moveNavFocus = (event: ReactKeyboardEvent<HTMLElement>) => {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    const buttons = [...(navRef.current?.querySelectorAll<HTMLButtonElement>(".set-nav-list button") ?? [])];
+    const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (current < 0 || buttons.length === 0) return;
+    event.preventDefault();
+    const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (current + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
+    buttons[next]?.focus();
+  };
   // `item`: what in the section to show (a space's own page).
   const openSection = (id: string, item?: string) => {
     toHeading.current = searching && !picked;
@@ -505,11 +535,12 @@ export function SettingsPage() {
   return (
     <div className="set-page" style={{ background: "var(--bg)" }}>
       <div className="set-layout">
-      <nav className="set-nav scroll w-[232px] shrink-0 border-r border-[var(--line)] p-3">
+      <nav ref={navRef} onKeyDown={moveNavFocus} className="set-nav scroll w-[232px] shrink-0 border-r border-[var(--line)] p-3">
         <div className="set-nav-title px-2 pb-2 pt-1 text-[16px] font-semibold">{t("common.settings")}</div>
         <label className="set-search">
           <Search width={14} height={14} />
-          <input ref={searchField} type="search" className="field" placeholder={t("settings.page.search")} aria-label={t("settings.page.search")} value={query} onChange={(e) => type(e.target.value)} onKeyDown={(e) => e.key === "Escape" && type("")} spellCheck={false} />
+          <input ref={searchField} type="search" className="field" placeholder={t("settings.page.search")} aria-label={t("settings.page.search")} aria-keyshortcuts="/" value={query} onChange={(e) => type(e.target.value)} onKeyDown={(e) => e.key === "Escape" && type("")} spellCheck={false} />
+          <kbd className="set-search-shortcut" aria-hidden="true">/</kbd>
         </label>
         {/* The sections as one list, for a page too narrow for them at its side. */}
         <span className="set-nav-pick">
@@ -526,7 +557,7 @@ export function SettingsPage() {
           <div key={g.label} className="mt-3">
             {g.label && <div className="set-nav-label">{g.label}</div>}
             {g.sections.map((s) => (
-              <button key={s.id} className="row w-full" data-dim={(searching && !found.includes(s.id)) || undefined} data-active={(shown && sectionId === s.id) || undefined} onClick={() => openSection(s.id)}>
+              <button key={s.id} className="row w-full" aria-current={shown && sectionId === s.id ? "page" : undefined} data-dim={(searching && !found.includes(s.id)) || undefined} data-active={(shown && sectionId === s.id) || undefined} onClick={() => openSection(s.id)}>
                 <span className="icon-slot" style={{ color: shown && sectionId === s.id ? "var(--accent)" : "var(--muted)" }}><s.Icon width={16} height={16} /></span>
                 <span className="title text-left">{s.label}</span>
               </button>

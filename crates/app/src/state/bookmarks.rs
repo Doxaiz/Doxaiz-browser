@@ -26,6 +26,27 @@ fn node_mut<'a>(nodes: &'a mut [SidebarNode], id: &str) -> Option<&'a mut Sideba
     None
 }
 
+fn bookmark_node_title(node: &SidebarNode) -> &str {
+    match node {
+        SidebarNode::Tab(tab) => &tab.title,
+        SidebarNode::Folder(folder) => &folder.title,
+    }
+}
+
+fn sort_bookmark_list_by_title(nodes: &mut [SidebarNode]) {
+    nodes.sort_by_cached_key(|node| bookmark_node_title(node).to_lowercase());
+}
+
+/// Sort every sibling list in a bookmark tree, from its leaves to its root.
+fn sort_bookmark_tree_by_title(nodes: &mut [SidebarNode]) {
+    for node in nodes.iter_mut() {
+        if let SidebarNode::Folder(folder) = node {
+            sort_bookmark_tree_by_title(&mut folder.children);
+        }
+    }
+    sort_bookmark_list_by_title(nodes);
+}
+
 /// What `AppState::pinned_item_to_bookmarks` did.
 #[derive(Debug, PartialEq)]
 pub struct ToBookmarks {
@@ -256,6 +277,34 @@ impl AppState {
             .any(|space| remove_from_tree(&mut space.bookmarks, id).is_some())
     }
 
+    /// Sort the bookmarks and folders in a space or one of its folders by title.
+    pub fn sort_bookmarks(&mut self, space_id: &str, folder_id: Option<&str>) -> bool {
+        let Some(space) = self.space_mut(space_id) else {
+            return false;
+        };
+        let list = match folder_id {
+            Some(id) => match folder_in_tree_mut(&mut space.bookmarks, id) {
+                Some(folder) => &mut folder.children,
+                None => return false,
+            },
+            None => &mut space.bookmarks,
+        };
+        sort_bookmark_list_by_title(list);
+        true
+    }
+
+    /// Sort every space's entire bookmark tree by title.
+    pub fn sort_all_bookmarks(&mut self) -> bool {
+        let mut sorted_any = false;
+        for space in &mut self.sidebar.spaces {
+            if !space.bookmarks.is_empty() {
+                sort_bookmark_tree_by_title(&mut space.bookmarks);
+                sorted_any = true;
+            }
+        }
+        sorted_any
+    }
+
     /// Give bookmark or bookmark folder `id` the name `title`; an empty one
     /// is refused.
     pub fn rename_bookmark(&mut self, id: &str, title: &str) -> bool {
@@ -448,6 +497,80 @@ mod tests {
             0
         );
         assert_eq!(outline(&s, 0), "Dev[Docs], Top, a");
+    }
+
+    #[test]
+    fn bookmarks_and_folders_sort_by_title_at_each_level() {
+        let mut s = state();
+        let space = s.sidebar.spaces[0].id.clone();
+        let first = s.add_bookmark("a").unwrap();
+        let second = s.add_bookmark("b").unwrap();
+        let third = s.add_bookmark("c").unwrap();
+        let folder = s.new_bookmark_folder(&space, None, "Middle").unwrap();
+        assert!(s.rename_bookmark(&first, "Zulu"));
+        assert!(s.rename_bookmark(&second, "apricot"));
+        assert!(s.rename_bookmark(&third, "alpha"));
+        assert!(s.rename_bookmark(&folder, "Beta"));
+        assert!(s.move_bookmark(&first, &space, Some(&folder), 0));
+        assert!(s.move_bookmark(&second, &space, Some(&folder), 1));
+        // Sorting the space affects only its direct children, not nested folders.
+        assert!(s.sort_bookmarks(&space, None));
+        assert_eq!(outline(&s, 0), "alpha, Beta[Zulu, apricot]");
+        assert!(s.sort_bookmarks(&space, Some(&folder)));
+        assert_eq!(outline(&s, 0), "alpha, Beta[apricot, Zulu]");
+        assert!(!s.sort_bookmarks("missing", None));
+        assert!(!s.sort_bookmarks(&space, Some("missing")));
+    }
+
+    #[test]
+    fn sort_all_bookmarks_sorts_each_space_and_every_folder_recursively() {
+        let mut s = state();
+        assert!(
+            !s.sort_all_bookmarks(),
+            "no bookmarks means nothing was sorted"
+        );
+        let tab = |id: &str, title: &str| {
+            SidebarNode::Tab(TabItem::new(id, format!("https://example.org/{id}"), title))
+        };
+        let folder = |id: &str, title: &str, children: Vec<SidebarNode>| {
+            SidebarNode::Folder(Folder {
+                id: id.into(),
+                title: title.into(),
+                icon: None,
+                children,
+                smart: None,
+                other: magnetite_core::Other::new(),
+            })
+        };
+
+        s.sidebar.spaces[0].bookmarks = vec![
+            folder(
+                "first-folder",
+                "Beta",
+                vec![tab("nested-z", "Zulu"), tab("nested-a", "alpha")],
+            ),
+            tab("root-z", "Zulu"),
+            tab("root-a", "alpha"),
+        ];
+        let mut second_space = s.sidebar.spaces[0].clone();
+        second_space.id = "second-space".into();
+        second_space.title = "Second".into();
+        second_space.bookmarks = vec![
+            tab("other-z", "Charlie"),
+            folder(
+                "second-folder",
+                "Alpha",
+                vec![
+                    tab("other-nested-z", "Zulu"),
+                    tab("other-nested-a", "apricot"),
+                ],
+            ),
+        ];
+        s.sidebar.spaces.push(second_space);
+
+        assert!(s.sort_all_bookmarks());
+        assert_eq!(outline(&s, 0), "alpha, Beta[alpha, Zulu], Zulu");
+        assert_eq!(outline(&s, 1), "Alpha[apricot, Zulu], Charlie");
     }
 
     #[test]

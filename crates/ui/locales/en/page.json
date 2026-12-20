@@ -188,6 +188,11 @@
     "show_all_quick_links": "Show all",
     "hide_all_quick_links": "Hide all",
     "show_tableau": "Favorite sites",
+    "tableau_view": "Tableau view",
+    "view_full": "Full",
+    "view_compact": "Compact",
+    "show_all_tiles": "Show all {count} sites",
+    "show_fewer_tiles": "Show fewer",
     "tile_size": "Tile size",
     "size_small": "Small",
     "size_medium": "Medium",
@@ -200,7 +205,12 @@
     "backdrop_bloom": "Pink and violet",
     "backdrop_sky": "Sky",
     "backdrop_sand": "Warm sand",
-    "backdrop_plain": "Solid"
+    "backdrop_plain": "Solid",
+    "backdrop_space": "Space photo",
+    "choose_background": "Choose a photo…",
+    "change_background": "Change photo…",
+    "remove_background": "Remove photo",
+    "background_error": "The photo could not be saved"
   },
   "empty": {
     "hint": "Press {keys} to open a tab",

@@ -1291,6 +1291,14 @@ pub(super) enum UiCommand {
         folder: Option<String>,
         index: usize,
     },
+    /// Sort one space's bookmarks, or the children of one of its folders, by title.
+    SortBookmarks {
+        space: String,
+        #[serde(default)]
+        folder: Option<String>,
+    },
+    /// Sort every space's bookmarks, recursively through all folders.
+    SortAllBookmarks,
     /// The notification panel's page needs this height (0: hide it).
     NotificationsResize {
         height: i32,
@@ -3189,6 +3197,16 @@ impl MagnetiteApp {
                     self.push_state(engine);
                 }
             }
+            UiCommand::SortBookmarks { space, folder } => {
+                if self.with_state(|s| s.sort_bookmarks(&space, folder.as_deref())) {
+                    self.push_state(engine);
+                }
+            }
+            UiCommand::SortAllBookmarks => {
+                if self.with_state(|s| s.sort_all_bookmarks()) {
+                    self.push_state(engine);
+                }
+            }
             UiCommand::NotificationsResize { height } => engine.set_notifications_height(height),
             UiCommand::FindQuery => return Ok(json!(engine.find_query())),
             UiCommand::Find {
@@ -3558,5 +3576,34 @@ impl MagnetiteApp {
             }
         }
         Ok(json!({"ok": true}))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::UiCommand;
+
+    #[test]
+    fn sort_bookmarks_command_accepts_a_space_and_optional_folder() {
+        let top_level: UiCommand =
+            serde_json::from_str(r#"{"cmd":"sort_bookmarks","space":"space"}"#)
+                .expect("sort command for a space");
+        assert!(matches!(
+            top_level,
+            UiCommand::SortBookmarks { space, folder: None } if space == "space"
+        ));
+
+        let folder: UiCommand =
+            serde_json::from_str(r#"{"cmd":"sort_bookmarks","space":"space","folder":"folder"}"#)
+                .expect("sort command for a folder");
+        assert!(matches!(
+            folder,
+            UiCommand::SortBookmarks { space, folder: Some(folder) }
+                if space == "space" && folder == "folder"
+        ));
+
+        let all: UiCommand = serde_json::from_str(r#"{"cmd":"sort_all_bookmarks"}"#)
+            .expect("sort command for every space");
+        assert!(matches!(all, UiCommand::SortAllBookmarks));
     }
 }

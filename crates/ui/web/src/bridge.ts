@@ -891,6 +891,10 @@ export type Command =
   | { cmd: "new_bookmark_folder"; space: Id; parent?: Id; title?: string }
   /** `index` counts the list without the moved item (`indexAfterTaking`). */
   | { cmd: "move_bookmark"; id: Id; space: Id; folder?: Id; index: number }
+  /** Sort one space's bookmarks, or one folder's children, by title. */
+  | { cmd: "sort_bookmarks"; space: Id; folder?: Id }
+  /** Sort all spaces' bookmark trees, including every folder. */
+  | { cmd: "sort_all_bookmarks" }
   | { cmd: "notifications_resize"; height: number }
   /** The find bar: what was searched last, a search, closing the bar. */
   | { cmd: "find_query" }

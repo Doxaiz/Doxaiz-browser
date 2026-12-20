@@ -363,7 +363,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .topbar-tab-close, .topbar-tab-new { display: grid; place-items: center; flex: 0 0 23px; width: 23px; height: 23px; margin-right: 3px; border-radius: 7px; color: var(--muted); font-size: 15px; line-height: 1; }
 .topbar-tab-close { opacity: 0; visibility: hidden; transition: opacity 120ms, visibility 0s linear 120ms; }
 .topbar-tab-audio { display: grid; place-items: center; flex: 0 0 20px; width: 20px; height: 22px; border-radius: 6px; color: var(--muted); opacity: 0; visibility: hidden; transition: opacity 120ms, visibility 0s linear 120ms; }
-.topbar-tab:hover .topbar-tab-close, .topbar-tab:focus-within .topbar-tab-close, .topbar-tab[data-active] .topbar-tab-close,
+.topbar-tab:hover .topbar-tab-close, .topbar-tab:focus-within .topbar-tab-close,
 .topbar-tab:hover .topbar-tab-audio, .topbar-tab:focus-within .topbar-tab-audio, .topbar-tab[data-active] .topbar-tab-audio,
 .topbar-tab-audio:focus-visible { opacity: 1; visibility: visible; transition-delay: 0s; }
 .topbar-tab-audio:hover { color: var(--fg); background: rgb(var(--ink) / 0.1); }
@@ -405,6 +405,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .newtab-search-clear { display: grid; width: 28px; height: 28px; flex: none; place-items: center; border-radius: 50%; color: var(--muted); font-size: 20px; line-height: 1; }
 .newtab-search-clear:hover { background: var(--row-hover); color: var(--fg); }
 .newtab-tableau-wrap { display: flex; width: 100%; flex-direction: column; align-items: center; }
+.newtab-tableau-toggle { display: inline-flex; min-height: 32px; align-items: center; justify-content: center; margin-top: 12px; padding: 0 14px; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--surface) 86%, transparent); color: var(--secondary); font-size: 12px; transition: border-color 140ms, color 140ms, background-color 140ms; }
+.newtab-tableau-toggle:hover { border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); background: var(--surface); color: var(--fg); }
 .newtab-tableau { display: flex; width: min(930px, 100%); flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 8px; margin-top: 21px; }
 .newtab-tile-item { position: relative; display: flex; flex: 0 1 calc((100% - 40px) / 6); min-width: 0; }
 .newtab-tile { position: relative; display: flex; width: 100%; min-width: 0; min-height: 88px; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 9px 7px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--surface) 93%, transparent); color: var(--secondary); text-align: center; box-shadow: 0 1px 2px rgb(0 0 0 / calc(0.025 * var(--shade))); transition: transform 140ms, border-color 140ms, box-shadow 140ms, color 140ms; }
@@ -976,10 +978,19 @@ button:disabled, select:disabled, [aria-disabled="true"] { cursor: default; }
 .set-page { height: 100%; container-type: inline-size; overflow-x: auto; }
 .set-layout { display: flex; height: 100%; min-width: 320px; }
 .set-nav-pick { display: none; }
+/* Settings navigation keeps its search and title in place while the long
+   section list scrolls independently, like a browser settings rail. */
+.set-nav { display: flex; flex-direction: column; overflow: hidden; background: color-mix(in srgb, var(--surface) 38%, var(--bg)); }
+.set-nav-title, .set-search { flex: none; }
+.set-nav-list { min-height: 0; flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(var(--ink) / 0.12) transparent; }
+.set-nav .row { border-radius: 9px; }
+.set-nav .row[data-active] { background: var(--accent-soft); box-shadow: none; color: var(--accent); }
+.set-nav .row[data-active] .icon-slot { color: var(--accent) !important; }
+.set-nav-label { margin-top: 8px; text-transform: uppercase; letter-spacing: 0.055em; }
 /* Without room for the sections at the side: search and a list of them on top. */
 @container (max-width: 720px) {
   .set-layout { flex-direction: column; }
-  .set-nav { display: flex; gap: 8px; width: auto; overflow: visible; padding: 10px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .set-nav { display: flex; flex-direction: row; gap: 8px; width: auto; overflow: visible; padding: 10px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
   .set-nav-title, .set-nav-list { display: none; }
   .set-search { flex: 1 0 160px; margin: 0; }
   .set-nav-pick { display: block; flex: 1 1 120px; min-width: 0; }
@@ -995,7 +1006,8 @@ button:disabled, select:disabled, [aria-disabled="true"] { cursor: default; }
    and what it did not find, greyed out (`data-dim`). */
 .set-search { position: relative; display: block; margin: 2px 0 4px; color: var(--muted); }
 .set-search svg { position: absolute; left: 9px; top: 9px; pointer-events: none; }
-.set-search .field { padding-left: 29px; }
+.set-search .field { padding-left: 29px; padding-right: 34px; }
+.set-search-shortcut { position: absolute; top: 7px; right: 8px; padding: 0 5px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--muted); font-family: inherit; font-size: 11px; line-height: 18px; pointer-events: none; }
 .set-found { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .set-found:hover { color: var(--fg); }
 [data-miss] { display: none !important; }

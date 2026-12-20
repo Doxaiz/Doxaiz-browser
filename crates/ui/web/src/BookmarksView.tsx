@@ -4,9 +4,9 @@
 import { useState, type ReactNode } from "react";
 import { ContextMenu, SEPARATOR, type MenuItem } from "./ContextMenu";
 import { Favicon } from "./Favicon";
-import { Back, ChevronDown, FolderIcon, Plus } from "./Icons";
+import { Back, ChevronDown, FolderIcon, Plus, SortAZ } from "./Icons";
 import { ProfileBadge, RenameInput } from "./Rows";
-import { hostOf, send, type Folder, type SidebarNode, type Space, type TabItem, type UiState } from "./bridge";
+import { hostOf, IS_MAC, send, type Folder, type SidebarNode, type Space, type TabItem, type UiState } from "./bridge";
 import { dropIndex, indexAfterTaking } from "./dnd";
 import { t } from "./i18n";
 
@@ -57,6 +57,7 @@ function dropAt(place: Place, index: number) {
 
 export function BookmarksView({ state, onClose }: { state: UiState; onClose: () => void }) {
   const [query, setQuery] = useState("");
+  const [view, setView] = useState<"folders" | "recent">("folders");
   const [renaming, setRenaming] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
   const ctx: Ctx = {
@@ -78,12 +79,23 @@ export function BookmarksView({ state, onClose }: { state: UiState; onClose: () 
   };
   const q = query.trim().toLowerCase();
   const total = spaces.reduce((n, sp) => n + countBookmarks(sp.bookmarks ?? []), 0);
+  const recent = spaces.flatMap((space) => flatten(space.bookmarks ?? []).map(({ bookmark, path }) => ({ space, bookmark, path })))
+    .filter(({ bookmark }) => !q || matches(bookmark, q))
+    .sort((a, b) => (b.bookmark.created_at ?? 0) - (a.bookmark.created_at ?? 0));
+  const hasMatch = spaces.some((space) => flatten(space.bookmarks ?? []).some(({ bookmark }) => matches(bookmark, q)));
   return (
     <div className="flex flex-col h-full">
       <div className="titlebar-drag h-[38px] shrink-0" />
       <div className="flex h-9 shrink-0 items-center gap-1 px-2">
         <button className="ib no-drag" onClick={onClose} title={t("common.back")}><Back /></button>
         <div className="flex-1 font-semibold">{t("library.bookmarks.title")}</div>
+        <button
+          type="button"
+          className="ib no-drag"
+          title={t("library.bookmarks.sort_all_by_title")}
+          aria-label={t("library.bookmarks.sort_all_by_title")}
+          onClick={() => send({ cmd: "sort_all_bookmarks" })}
+        ><SortAZ /></button>
         {state.active_tab && (
           <button className="ib no-drag" title={t("library.bookmarks.add")} aria-label={t("library.bookmarks.add")} onClick={() => send({ cmd: "add_bookmark" })}><Plus /></button>
         )}
@@ -91,16 +103,41 @@ export function BookmarksView({ state, onClose }: { state: UiState; onClose: () 
       <div className="shrink-0 px-2 pb-1 no-drag">
         <input className="field" placeholder={t("library.bookmarks.search")} value={query} onChange={(e) => setQuery(e.target.value)} autoFocus aria-label={t("library.bookmarks.search")} />
       </div>
+      <div className="shrink-0 px-2 pb-2 no-drag">
+        <div className="seg" role="group" aria-label={t("library.bookmarks.title")}>
+          <button
+            type="button"
+            data-on={view === "folders" || undefined}
+            aria-pressed={view === "folders"}
+            onClick={() => setView("folders")}
+            onDragOver={(event) => dragged && event.preventDefault()}
+            onDrop={(event) => {
+              if (!dragged) return;
+              event.preventDefault();
+              const id = dragged;
+              dragged = null;
+              const target = spaces.find((space) => space.id === state.active_space);
+              if (target) {
+                const list = target.bookmarks ?? [];
+                void send({ cmd: "move_bookmark", id, space: target.id, index: indexAfterTaking(list, [id], list.length) });
+              }
+              setView("folders");
+            }}
+          >{t("library.bookmarks.folders")}</button>
+          <button type="button" data-on={view === "recent" || undefined} aria-pressed={view === "recent"} onClick={() => setView("recent")}>{t("library.bookmarks.recent")}</button>
+        </div>
+      </div>
       <div className="scroll flex-1 min-h-0 px-2 pb-3 no-drag">
-        {spaces.map((space) => (q ? <Found key={space.id} space={space} badge={badge(space)} query={q} /> : <SpaceSection key={space.id} space={space} badge={badge(space)} ctx={ctx} />))}
+        {view === "folders" && spaces.map((space) => (q ? <Found key={space.id} space={space} badge={badge(space)} query={q} /> : <SpaceSection key={space.id} space={space} badge={badge(space)} ctx={ctx} />))}
+        {view === "recent" && recent.map(({ space, bookmark, path }) => (
+          <RecentBookmarkRow key={bookmark.id} bookmark={bookmark} space={space} path={path} badge={badge(space)} ctx={ctx} />
+        ))}
         {total === 0 && (
           <div className="px-2 py-6 text-[var(--muted)]">
             {t("library.bookmarks.empty", { item: t("sidebar.tab_menu.add_to_bookmarks") })}
           </div>
         )}
-        {total > 0 && q && !spaces.some((sp) => flatten(sp.bookmarks ?? []).some(({ bookmark }) => matches(bookmark, q))) && (
-          <div className="px-2 py-6 text-[var(--muted)]">{t("library.bookmarks.no_match")}</div>
-        )}
+        {total > 0 && q && !hasMatch && <div className="px-2 py-6 text-[var(--muted)]">{t("library.bookmarks.no_match")}</div>}
       </div>
       {menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={() => setMenu(null)} takeFocus />}
     </div>
@@ -108,6 +145,55 @@ export function BookmarksView({ state, onClose }: { state: UiState; onClose: () 
 }
 
 const matches = (b: TabItem, q: string) => b.title.toLowerCase().includes(q) || b.url.toLowerCase().includes(q);
+
+/** A bookmark in the recent view: still openable, editable or removable like one in its folder. */
+function RecentBookmarkRow({ bookmark, space, path, badge, ctx }: { bookmark: TabItem; space: Space; path: string[]; badge?: ReactNode; ctx: Ctx }) {
+  const renaming = ctx.renaming === bookmark.id;
+  const open = (background: boolean) => send({ cmd: "open_bookmark", id: bookmark.id, background });
+  return (
+    <div
+      className="row w-full"
+      role="button"
+      tabIndex={0}
+      title={bookmark.url}
+      draggable={!renaming}
+      onDragStart={(event) => {
+        dragged = bookmark.id;
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", bookmark.url);
+      }}
+      onDragEnd={() => (dragged = null)}
+      onClick={(e) => !renaming && open(IS_MAC ? e.metaKey : e.ctrlKey)}
+      onAuxClick={(e) => e.button === 1 && !renaming && open(true)}
+      onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && open(false)}
+      onContextMenu={(e) => ctx.openMenu(e, [
+        { label: t("library.bookmarks.open_in", { space: space.title }), onClick: () => open(false) },
+        { label: t("library.bookmarks.open_in_background"), onClick: () => open(true) },
+        { label: t("sidebar.tab_menu.copy_link"), onClick: () => navigator.clipboard?.writeText(bookmark.url) },
+        SEPARATOR,
+        { label: t("common.rename"), onClick: () => ctx.setRenaming(bookmark.id) },
+        { label: t("library.bookmarks.remove"), danger: true, onClick: () => send({ cmd: "remove_bookmark", id: bookmark.id }) },
+      ])}
+    >
+      <Favicon url={bookmark.url} />
+      {renaming ? (
+        <RenameInput
+          value={bookmark.title}
+          onCommit={(title) => {
+            if (title.trim() && title !== bookmark.title) send({ cmd: "rename_bookmark", id: bookmark.id, title });
+            ctx.setRenaming(null);
+          }}
+          onCancel={() => ctx.setRenaming(null)}
+        />
+      ) : (
+        <span className="title text-left">{bookmark.title || hostOf(bookmark.url)}</span>
+      )}
+      <span className="meta max-w-[180px] truncate">{[space.title, ...path].join(" / ")}</span>
+      {badge}
+      {bookmark.created_at != null && <span className="meta shrink-0">{new Date(bookmark.created_at * 1000).toLocaleString(document.documentElement.lang || undefined, { dateStyle: "short", timeStyle: "short" })}</span>}
+    </div>
+  );
+}
 
 /** A space's name over what it holds; `badge`: its profile, where there is more than one. */
 function SpaceHead({ space, badge, open, count, toggle, onContextMenu, onDrop }: { space: Space; badge?: ReactNode; open: boolean; count: number; toggle?: () => void; onContextMenu?: (e: React.MouseEvent) => void; onDrop?: () => void }) {
@@ -156,7 +242,11 @@ function SpaceSection({ space, badge, ctx }: { space: Space; badge?: ReactNode; 
         open={open}
         count={countBookmarks(list)}
         toggle={toggle}
-        onContextMenu={(e) => ctx.openMenu(e, [{ label: t("library.bookmarks.new_folder"), onClick: newFolder }])}
+        onContextMenu={(e) => ctx.openMenu(e, [
+          { label: t("library.bookmarks.new_folder"), onClick: newFolder },
+          SEPARATOR,
+          { label: t("library.bookmarks.sort_by_title"), onClick: () => send({ cmd: "sort_bookmarks", space: space.id }) },
+        ])}
         onDrop={() => dropAt(place, list.length)}
       />
       {open && <Nodes place={place} depth={0} ctx={ctx} />}
@@ -172,7 +262,7 @@ function Found({ space, badge, query }: { space: Space; badge?: ReactNode; query
     <section>
       <SpaceHead space={space} badge={badge} open count={found.length} />
       {found.map(({ bookmark, path }) => (
-        <div key={bookmark.id} className="row w-full" role="button" tabIndex={0} title={bookmark.url} onClick={(e) => send({ cmd: "open_bookmark", id: bookmark.id, background: e.metaKey })} onKeyDown={(e) => e.key === "Enter" && send({ cmd: "open_bookmark", id: bookmark.id })}>
+        <div key={bookmark.id} className="row w-full" role="button" tabIndex={0} title={bookmark.url} onClick={(e) => send({ cmd: "open_bookmark", id: bookmark.id, background: IS_MAC ? e.metaKey : e.ctrlKey })} onAuxClick={(e) => e.button === 1 && send({ cmd: "open_bookmark", id: bookmark.id, background: true })} onKeyDown={(e) => e.key === "Enter" && send({ cmd: "open_bookmark", id: bookmark.id })}>
           <Favicon url={bookmark.url} />
           <span className="title text-left">{bookmark.title || hostOf(bookmark.url)}</span>
           {path.length > 0 && <span className="meta max-w-[96px] truncate">{path.join(" / ")}</span>}
@@ -217,12 +307,14 @@ function BookmarkRow({ bookmark, index, place, ctx }: { bookmark: TabItem; index
         e.preventDefault();
         dropAt(place, dropIndex(e, index));
       }}
-      onClick={(e) => !renaming && open(e.metaKey)}
+      onClick={(e) => !renaming && open(IS_MAC ? e.metaKey : e.ctrlKey)}
+      onAuxClick={(e) => e.button === 1 && !renaming && open(true)}
       onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && open(false)}
       onContextMenu={(e) =>
         ctx.openMenu(e, [
           { label: t("library.bookmarks.open_in", { space: place.space.title }), onClick: () => open(false) },
           { label: t("library.bookmarks.open_in_background"), onClick: () => open(true) },
+          { label: t("sidebar.tab_menu.copy_link"), onClick: () => navigator.clipboard?.writeText(bookmark.url) },
           SEPARATOR,
           { label: t("common.rename"), onClick: () => ctx.setRenaming(bookmark.id) },
           { label: t("library.bookmarks.remove"), danger: true, onClick: () => send({ cmd: "remove_bookmark", id: bookmark.id }) },
@@ -286,6 +378,8 @@ function FolderRow({ folder, place, depth, ctx }: { folder: Folder; place: Place
         onContextMenu={(e) =>
           ctx.openMenu(e, [
             { label: t("library.bookmarks.new_folder_inside"), onClick: newFolder },
+            { label: t("library.bookmarks.sort_by_title"), onClick: () => send({ cmd: "sort_bookmarks", space: place.space.id, folder: folder.id }) },
+            SEPARATOR,
             { label: t("library.bookmarks.rename_folder"), onClick: () => ctx.setRenaming(folder.id) },
             SEPARATOR,
             { label: count ? t("library.bookmarks.remove_folder_with", { count }) : t("library.bookmarks.remove_folder"), danger: true, confirm: count ? t("library.bookmarks.remove_folder_confirm") : undefined, onClick: () => send({ cmd: "remove_bookmark", id: folder.id }) },

@@ -176,6 +176,11 @@
     "show_all_quick_links": "Показать все",
     "hide_all_quick_links": "Скрыть все",
     "show_tableau": "Избранные сайты",
+    "tableau_view": "Вид Табло",
+    "view_full": "Полное",
+    "view_compact": "Компактное",
+    "show_all_tiles": "Показать все сайты ({count})",
+    "show_fewer_tiles": "Свернуть список",
     "tile_size": "Размер плиток",
     "size_small": "Маленький",
     "size_medium": "Средний",
@@ -188,7 +193,12 @@
     "backdrop_bloom": "Розово-фиолетовый",
     "backdrop_sky": "Небо",
     "backdrop_sand": "Тёплый песок",
-    "backdrop_plain": "Однотонный"
+    "backdrop_plain": "Однотонный",
+    "backdrop_space": "Фон пространства",
+    "choose_background": "Выбрать фото…",
+    "change_background": "Изменить фото…",
+    "remove_background": "Удалить фото",
+    "background_error": "Не удалось сохранить фото"
   },
   "empty": {
     "close_panel": "Закрыть панель",

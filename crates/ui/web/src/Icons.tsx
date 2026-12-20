@@ -62,6 +62,7 @@ export const Search = icon(L.Search);
 export const Arrow = icon(L.ArrowUpRight);
 export const Command = icon(L.Command);
 export const Dots = icon(L.Ellipsis);
+export const SortAZ = icon(L.ArrowDownAZ);
 export const MenuIcon = icon(L.Menu);
 export const UserIcon = icon(L.UserRound);
 export const StarIcon = icon(L.Star);

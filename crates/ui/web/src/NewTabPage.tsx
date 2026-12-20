@@ -2,20 +2,24 @@
 // informed by Yandex Browser's public new-tab reference.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Favicon } from "./Favicon";
+import { storeImage, userImageUrl } from "./backgrounds";
 import { BookmarkIcon, Close, Dots, DownloadIcon, HistoryIcon, Plus, Search, SettingsIcon } from "./Icons";
 import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { menuOf } from "./menus";
-import { applyAppearance, favoriteShows, hostOf, send, subscribe, type TabItem, type UiState } from "./bridge";
+import { applyAppearance, favoriteShows, hostOf, lookOf, send, subscribe, type TabItem, type UiState } from "./bridge";
 import { t } from "./i18n";
 
 type TableauSize = "small" | "medium" | "large";
 type TableauWidth = "narrow" | "standard" | "wide";
-type TableauBackdrop = "bloom" | "sky" | "sand" | "plain";
+type TableauView = "full" | "compact";
+const COMPACT_TABLEAU_TILES = 6;
+type TableauBackdrop = "bloom" | "sky" | "sand" | "plain" | "space";
 type ClockFormat = "locale" | "12h" | "24h";
 type DateFormat = "short" | "long";
 type TableauLayout = {
   size: TableauSize;
   width: TableauWidth;
+  view: TableauView;
   backdrop: TableauBackdrop;
   clockFormat: ClockFormat;
   dateFormat: DateFormat;
@@ -30,6 +34,7 @@ const TABLEAU_LAYOUT_KEY = "doxaiz-newtab-layout-v1";
 const DEFAULT_LAYOUT: TableauLayout = {
   size: "medium",
   width: "standard",
+  view: "full",
   backdrop: "bloom",
   clockFormat: "locale",
   dateFormat: "short",
@@ -48,7 +53,8 @@ function savedLayout(): TableauLayout {
     return {
       size: saved?.size === "small" || saved?.size === "large" ? saved.size : "medium",
       width: saved?.width === "narrow" || saved?.width === "wide" ? saved.width : "standard",
-      backdrop: saved?.backdrop === "sky" || saved?.backdrop === "sand" || saved?.backdrop === "plain" ? saved.backdrop : "bloom",
+      view: saved?.view === "compact" ? "compact" : "full",
+      backdrop: saved?.backdrop === "sky" || saved?.backdrop === "sand" || saved?.backdrop === "plain" || saved?.backdrop === "space" ? saved.backdrop : "bloom",
       clockFormat: saved?.clockFormat === "12h" || saved?.clockFormat === "24h" ? saved.clockFormat : "locale",
       dateFormat: saved?.dateFormat === "long" ? "long" : "short",
       showClock: saved?.showClock !== false,
@@ -68,6 +74,8 @@ export function NewTabPage() {
   const [query, setQuery] = useState("");
   const [layout, setLayout] = useState<TableauLayout>(savedLayout);
   const [customizing, setCustomizing] = useState(false);
+  const [tableauExpanded, setTableauExpanded] = useState(false);
+  const [backgroundError, setBackgroundError] = useState<string | null>(null);
   const [addingTile, setAddingTile] = useState(false);
   const [editingTile, setEditingTile] = useState<TabItem | null>(null);
   const [tileAddress, setTileAddress] = useState("");
@@ -83,6 +91,7 @@ export function NewTabPage() {
   const customizePanelRef = useRef<HTMLDivElement>(null);
   const customizeButtonRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const backgroundInputRef = useRef<HTMLInputElement>(null);
   const addTileButtonRef = useRef<HTMLButtonElement>(null);
   const addTilePanelRef = useRef<HTMLFormElement>(null);
   const customizationWasOpenRef = useRef(false);
@@ -93,6 +102,7 @@ export function NewTabPage() {
     setTileAddress("");
     setTileTitle("");
     setTileError(null);
+    setBackgroundError(null);
     if (restoreFocus) customizeButtonRef.current?.focus();
   }, []);
   useEffect(() => subscribe(setState), []);
@@ -156,6 +166,11 @@ export function NewTabPage() {
   }, [customizing, closeCustomization]);
 
   const activeSpace = state?.sidebar.spaces.find((space) => space.id === state.active_space);
+  const spaceLook = state ? lookOf(state.settings.appearance, state.active_space) : undefined;
+  const spaceBackgroundUrl = activeSpace && spaceLook?.empty_image != null
+    ? userImageUrl("empty", activeSpace.id, spaceLook.empty_image)
+    : null;
+  const activeBackdrop: TableauBackdrop = layout.backdrop === "space" && !spaceBackgroundUrl ? "bloom" : layout.backdrop;
   const isPrivate = !!state?.private_space && state.active_space === state.private_space;
   const locale = document.documentElement.lang || undefined;
   const timeLabel = new Intl.DateTimeFormat(locale, {
@@ -304,6 +319,9 @@ export function NewTabPage() {
     setTileError(null);
   };
   useEffect(() => {
+    setTableauExpanded(false);
+  }, [state?.active_space]);
+  useEffect(() => {
     if (!isPrivate) return;
     setCustomizing(false);
     setAddingTile(false);
@@ -321,6 +339,13 @@ export function NewTabPage() {
       return next;
     });
   };
+  const setTableauView = (view: TableauView) => {
+    setTableauExpanded(false);
+    updateLayout({ view });
+  };
+  const visibleTiles = layout.view === "compact" && !tableauExpanded && !customizing
+    ? tiles.slice(0, COMPACT_TABLEAU_TILES)
+    : tiles;
   const quickActionOptions = [
     { label: t("sidebar.library_button.history"), command: "history", Icon: HistoryIcon, enabled: layout.showHistory, toggle: () => updateLayout({ showHistory: !layout.showHistory }) },
     { label: t("sidebar.library_button.bookmarks"), command: "bookmarks", Icon: BookmarkIcon, enabled: layout.showBookmarks, toggle: () => updateLayout({ showBookmarks: !layout.showBookmarks }) },
@@ -349,8 +374,17 @@ export function NewTabPage() {
   ] as const;
 
   return (
-    <main className="newtab-page" data-backdrop={layout.backdrop} aria-label={t("page.new_tab.title")}>
-      <div className="newtab-atmosphere" aria-hidden="true" />
+    <main className="newtab-page" data-backdrop={activeBackdrop} aria-label={t("page.new_tab.title")}>
+      <div
+        className="newtab-atmosphere"
+        aria-hidden="true"
+        style={activeBackdrop === "space" && spaceBackgroundUrl ? {
+          backgroundImage: `linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 12%, transparent), color-mix(in srgb, var(--surface-2) 38%, transparent)), url("${spaceBackgroundUrl}")`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        } : undefined}
+      />
       <div className="newtab-content">
         {(layout.showClock || layout.showDate) && (
           <div className="newtab-clock">
@@ -403,8 +437,21 @@ export function NewTabPage() {
                 )}
               </div>
             )}
-            <div className="newtab-tableau" data-size={layout.size} data-width={layout.width}>
-              {tiles.map((tab) => (
+            <div
+              className="newtab-tableau"
+              data-size={layout.size}
+              data-width={layout.width}
+              onWheel={(event) => {
+                // Yandex's compact Tableau reveals the remaining tiles by
+                // scrolling up; keep the explicit button as a discoverable
+                // alternative for touch and keyboard users.
+                if (layout.view === "compact" && !tableauExpanded && !customizing && tiles.length > COMPACT_TABLEAU_TILES && event.deltaY < -4) {
+                  event.preventDefault();
+                  setTableauExpanded(true);
+                }
+              }}
+            >
+              {visibleTiles.map((tab) => (
                 <div key={tab.id} className="newtab-tile-item" data-editing={customizing || undefined}>
                 <button
                   className="newtab-tile"
@@ -489,6 +536,11 @@ export function NewTabPage() {
                 </div>
               )}
             </div>
+            {layout.view === "compact" && tiles.length > COMPACT_TABLEAU_TILES && !customizing && (
+              <button type="button" className="newtab-tableau-toggle" aria-expanded={tableauExpanded} onClick={() => setTableauExpanded((expanded) => !expanded)}>
+                {tableauExpanded ? t("page.new_tab.show_fewer_tiles") : t("page.new_tab.show_all_tiles", { count: tiles.length })}
+              </button>
+            )}
             {(addingTile || editingTile) && (
               <form
                 ref={addTilePanelRef}
@@ -569,6 +621,16 @@ export function NewTabPage() {
                 </div>
               </div>
               <div className="newtab-setting">
+                <span>{t("page.new_tab.tableau_view")}</span>
+                <div className="newtab-segment">
+                  {(["full", "compact"] as const).map((view) => (
+                    <button key={view} type="button" aria-pressed={layout.view === view} data-active={layout.view === view || undefined} onClick={() => setTableauView(view)}>
+                      {t(`page.new_tab.view_${view}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="newtab-setting">
                 <span>{t("page.new_tab.tile_size")}</span>
                 <div className="newtab-segment">
                   {(["small", "medium", "large"] as const).map((size) => (
@@ -592,9 +654,53 @@ export function NewTabPage() {
                 <span>{t("page.new_tab.background")}</span>
                 <div className="newtab-backdrops" role="group" aria-label={t("page.new_tab.background")}>
                   {(["bloom", "sky", "sand", "plain"] as const).map((backdrop) => (
-                    <button key={backdrop} className="newtab-backdrop" data-backdrop={backdrop} data-active={layout.backdrop === backdrop || undefined} aria-label={t(`page.new_tab.backdrop_${backdrop}`)} aria-pressed={layout.backdrop === backdrop} title={t(`page.new_tab.backdrop_${backdrop}`)} onClick={() => updateLayout({ backdrop })} />
+                    <button key={backdrop} className="newtab-backdrop" data-backdrop={backdrop} data-active={activeBackdrop === backdrop || undefined} aria-label={t(`page.new_tab.backdrop_${backdrop}`)} aria-pressed={activeBackdrop === backdrop} title={t(`page.new_tab.backdrop_${backdrop}`)} onClick={() => updateLayout({ backdrop })} />
                   ))}
+                  {spaceBackgroundUrl && (
+                    <button
+                      className="newtab-backdrop"
+                      data-backdrop="space"
+                      data-active={activeBackdrop === "space" || undefined}
+                      aria-label={t("page.new_tab.backdrop_space")}
+                      aria-pressed={activeBackdrop === "space"}
+                      title={t("page.new_tab.backdrop_space")}
+                      style={{ backgroundImage: `url("${spaceBackgroundUrl}")`, backgroundSize: "cover", backgroundPosition: "center" }}
+                      onClick={() => updateLayout({ backdrop: "space" })}
+                    />
+                  )}
                 </div>
+                {activeSpace && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" className="btn sm" onClick={() => backgroundInputRef.current?.click()}>
+                      {spaceBackgroundUrl ? t("page.new_tab.change_background") : t("page.new_tab.choose_background")}
+                    </button>
+                    {spaceBackgroundUrl && (
+                      <button type="button" className="btn sm ghost" onClick={() => void storeImage("empty", activeSpace.id, null, 2880).then(() => setBackgroundError(null), (error: unknown) => setBackgroundError(error instanceof Error ? error.message : t("page.new_tab.background_error")))}>
+                        {t("page.new_tab.remove_background")}
+                      </button>
+                    )}
+                    <input
+                      ref={backgroundInputRef}
+                      className="hidden"
+                      type="file"
+                      accept="image/*"
+                      aria-label={t("page.new_tab.choose_background")}
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        event.target.value = "";
+                        if (!file || !activeSpace) return;
+                        void storeImage("empty", activeSpace.id, file, 2880).then(
+                          () => {
+                            setBackgroundError(null);
+                            updateLayout({ backdrop: "space" });
+                          },
+                          (error: unknown) => setBackgroundError(error instanceof Error ? error.message : t("page.new_tab.background_error")),
+                        );
+                      }}
+                    />
+                    {backgroundError && <span className="newtab-add-error" role="alert">{backgroundError}</span>}
+                  </div>
+                )}
               </div>
               <div className="newtab-customize-footer">
                 <button type="button" className="btn sm ghost" onClick={() => updateLayout(DEFAULT_LAYOUT)}>{t("page.new_tab.reset_layout")}</button>

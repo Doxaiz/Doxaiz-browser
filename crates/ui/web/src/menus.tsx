@@ -99,7 +99,9 @@ export function tabMenu(ctx: RowContext, tab: TabItem, section: Section, at: { x
   const { spaces, profiles, favorites } = state.sidebar;
   const onScreen = state.panes.includes(tab.id);
   const inSplit = ctx.inSplit.has(tab.id);
-  const loaded = !!state.runtime[tab.id]?.loaded;
+  const runtime = state.runtime[tab.id];
+  const loaded = !!runtime?.loaded;
+  const canMute = !!runtime && ((runtime.media?.playing && !runtime.media.silent) || runtime.muted);
   // The private space has only Today tabs, and nothing of it is kept or moves out.
   const inPrivate = state.private_space === ctx.spaceId && section !== "favorites";
   const favorite = section === "favorites";
@@ -138,6 +140,8 @@ export function tabMenu(ctx: RowContext, tab: TabItem, section: Section, at: { x
       // The system's share menu: only macOS has one here.
       IS_MAC && { label: t("sidebar.tab_menu.share"), onClick: () => send({ cmd: "share", id: tab.id, x: at.x, y: at.y }) },
       { label: t("sidebar.tab_menu.copy_link"), onClick: () => navigator.clipboard?.writeText(tab.url) },
+      // Restore the most recently closed tab without leaving the current tab list.
+      { label: t("settings.shortcuts.actions.reopen_closed"), hint: keys(keysLabel(state.keys.reopen_closed)), onClick: () => send({ cmd: "reopen_closed" }) },
     ],
     place: [
       section === "today" && !inPrivate && { label: t("sidebar.tab_menu.pin"), hint: keys(keysLabel(state.keys.toggle_pin)), onClick: () => send({ cmd: "pin", id: tab.id }) },
@@ -157,6 +161,7 @@ export function tabMenu(ctx: RowContext, tab: TabItem, section: Section, at: { x
       !!state.active_tab && !inFront && !onScreen && !tab.panel && { label: t("sidebar.tab_menu.open_in_split"), disabled: full, title: full ? t("sidebar.tab_menu.why.split_full") : undefined, onClick: () => send({ cmd: "add_split", id: tab.id }) },
       inSplit && { label: t("sidebar.tab_menu.remove_from_split"), onClick: () => send({ cmd: "remove_split", id: tab.id }) },
       inSplit && { label: t("sidebar.tab_menu.separate_all"), onClick: () => send({ cmd: "separate_all", id: tab.id }) },
+      canMute && { label: t(runtime?.muted ? "sidebar.tab_row.unmute" : "sidebar.tab_row.mute"), checked: !!runtime?.muted, onClick: () => send({ cmd: "set_muted", id: tab.id, muted: !runtime?.muted }) },
       // Over the page in front instead of in its place (a translator, a password manager).
       section !== "today" && { label: t("sidebar.tab_menu.open_as_panel"), checked: !!tab.panel, onClick: () => send({ cmd: "set_web_panel", id: tab.id, panel: !tab.panel }) },
       // Sites that have a page for phones serve the panel that one.

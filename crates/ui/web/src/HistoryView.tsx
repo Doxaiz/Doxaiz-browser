@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Favicon } from "./Favicon";
 import { Back, Close } from "./Icons";
-import { hostOf, send, type Id, type Visit } from "./bridge";
+import { hostOf, IS_MAC, send, type Id, type Visit } from "./bridge";
 import { groupByDay } from "./groupByDay";
 import { language, t } from "./i18n";
 
@@ -13,7 +13,7 @@ import { language, t } from "./i18n";
  * front starts a new view, without the last one's list or armed "Clear".
  * `badge` names the profile beside the title; a private profile has no
  * history. A click opens the page as a new tab in the current space
- * (⌘-click: in the background).
+ * (Ctrl/⌘-click or middle-click: in the background).
  */
 export function HistoryView({ count, profile, badge, privateProfile, onClose }: { count: number; profile: Id; badge?: ReactNode; privateProfile: boolean; onClose: () => void }) {
   const [query, setQuery] = useState("");
@@ -74,8 +74,9 @@ export function HistoryView({ count, profile, badge, privateProfile, onClose }: 
                 className="row w-full"
                 role="button"
                 tabIndex={0}
-                onClick={(e) => open(it.url, e.metaKey)}
-                onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && open(it.url, e.metaKey)}
+                onClick={(e) => open(it.url, IS_MAC ? e.metaKey : e.ctrlKey)}
+                onAuxClick={(e) => e.button === 1 && open(it.url, true)}
+                onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && open(it.url, false)}
                 title={it.url}
               >
                 <Favicon url={it.url} />
@@ -85,6 +86,7 @@ export function HistoryView({ count, profile, badge, privateProfile, onClose }: 
                   className="close"
                   title={t("library.history.remove")}
                   aria-label={t("library.history.remove")}
+                  onAuxClick={(e) => e.stopPropagation()}
                   onClick={(e) => {
                     e.stopPropagation();
                     remove(it.id);
