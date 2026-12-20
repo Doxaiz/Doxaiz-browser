@@ -16,7 +16,9 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::state::import::{SpaceChoice, choose_spaces, preview};
-use crate::state::{ArcImport, ChosenProfile, NewTabOpens, SidebarEffect, icon_image_ok, new_id};
+use crate::state::{
+    AppState, ArcImport, ChosenProfile, NewTabOpens, SidebarEffect, icon_image_ok, new_id,
+};
 use crate::sync::{self, Job};
 use crate::{capture, downloads, lock, url_policy};
 
@@ -3203,7 +3205,7 @@ impl MagnetiteApp {
                 }
             }
             UiCommand::SortAllBookmarks => {
-                if self.with_state(|s| s.sort_all_bookmarks()) {
+                if self.with_state(AppState::sort_all_bookmarks) {
                     self.push_state(engine);
                 }
             }
