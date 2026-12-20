@@ -1,0 +1,5 @@
+/* Localized versions of Info.plist keys */
+
+CFBundleName = "Doxaiz";
+CFBundleDisplayName = "Doxaiz";
+NSHumanReadableCopyright = "© the Doxaiz contributors";

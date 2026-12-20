@@ -1,0 +1,189 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, arena/cce2a0e5-doxaiz-browser]
+  # By hand, on any branch; an internal draft requires an explicit input.
+  workflow_dispatch:
+    inputs:
+      confirm_private_draft:
+        description: Create a collaborator-only draft test release; never publish it
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: Rust (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    # A stuck build must not run for GitHub's six hours.
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Shell scripts must keep LF line endings on Windows.
+      - if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # Keep checks separate so a failure identifies its stage in the Actions UI.
+      - name: Rust formatting
+        run: scripts/test.sh fmt
+      - name: Rust lint
+        shell: bash
+        run: |
+          set +e
+          CARGO_TERM_COLOR=never scripts/test.sh clippy 2>&1 | tee "$RUNNER_TEMP/clippy.log"
+          status=${PIPESTATUS[0]}
+          if ((status != 0)); then
+            while IFS= read -r diagnostic; do
+              echo "::error::$diagnostic"
+            done < <(grep -E '^(error|warning):' "$RUNNER_TEMP/clippy.log")
+          fi
+          exit "$status"
+      - name: Rust tests
+        run: scripts/test.sh test
+      # Two devices syncing through the real server, which keeps its data in
+      # Postgres (the image magnetite-sync's compose.yml pins).
+      - if: runner.os == 'Linux'
+        name: Sync through a real server
+        run: |
+          docker run --detach --rm --name postgres --publish 127.0.0.1:5432:5432 \
+            --env POSTGRES_HOST_AUTH_METHOD=trust \
+            docker.io/library/postgres:18.6-alpine@sha256:123b17998ccaf47e53b502e8c6a1e79afd8f579c6f3eec83c563da026f957395
+          for _ in $(seq 60); do
+            docker exec postgres pg_isready --host=127.0.0.1 --username=postgres && break
+            sleep 1
+          done
+          DATABASE_URL=postgres://postgres@127.0.0.1:5432/postgres \
+            cargo test --locked -p magnetite --lib two_devices -- --ignored
+      # One platform is enough: the notices list no per-platform build
+      # packages.
+      - if: runner.os == 'macOS'
+        run: scripts/test.sh notices
+
+  ui:
+    name: Sidebar UI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: crates/ui/web/pnpm-lock.yaml
+      - run: scripts/test.sh ui
+
+  deny:
+    name: cargo deny
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+
+  # On the active Doxaiz branch only, and only after the same workflow's
+  # Rust, UI and dependency checks pass, stage a collaborator-only draft.
+  # A draft is never published automatically; public release gates remain.
+  internal-test-release:
+    name: Internal test draft (Windows x64)
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_private_draft && github.ref == 'refs/heads/arena/cce2a0e5-doxaiz-browser'
+    needs: [rust, ui, deny]
+    runs-on: windows-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      actions: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build Windows x64 installer and portable ZIP
+        run: |
+          scripts/build.sh --release --out "$RUNNER_TEMP/doxaiz-test-dist"
+          source scripts/lib.sh
+          version="$(workspace_version)"
+          dist="$RUNNER_TEMP/doxaiz-test-dist"
+          zip="$dist/Doxaiz-$version-windows-x86_64.zip"
+          installer="$dist/Doxaiz-$version-windows-x86_64-setup.exe"
+          [[ -s $zip ]] || { echo "Missing Windows x64 ZIP: $zip" >&2; exit 1; }
+          [[ -s $installer ]] || { echo "Inno Setup did not produce the Windows x64 installer: $installer" >&2; exit 1; }
+          sha256sum "$zip" "$installer" >"$dist/SHA256SUMS"
+          printf 'VERSION=%s\n' "$version" >>"$GITHUB_ENV"
+      - name: Create collaborator-only draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          short_sha="${GITHUB_SHA:0:12}"
+          tag="doxaiz-internal-test-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}-${short_sha}"
+          dist="$RUNNER_TEMP/doxaiz-test-dist"
+          title="Doxaiz internal test build ${VERSION} (${short_sha})"
+          notes="$dist/INTERNAL-TEST-NOTES.md"
+          cat >"$notes" <<EOF
+          ## Internal Doxaiz test build — not for public distribution
+
+          This is a GitHub **draft** release, visible only to repository collaborators. Do not publish it or redistribute its assets.
+
+          - Source commit: $GITHUB_SHA
+          - Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          - Contents: Windows x64 portable ZIP, installer, and SHA-256 checksums.
+          - The installer has not been manually tested on Windows 10 x64. Manual installation, upgrade, uninstall, profile-isolation, and smoke checks are still required.
+          - Unsigned development build; do not use for sensitive accounts or production browsing.
+          - This draft does not satisfy the project's public-release gates for branding, licensing, or codec-risk review.
+          EOF
+          gh release create "$tag" \
+            "$dist/Doxaiz-$VERSION-windows-x86_64.zip" \
+            "$dist/Doxaiz-$VERSION-windows-x86_64-setup.exe" \
+            "$dist/SHA256SUMS" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$title" \
+            --notes-file "$notes" \
+            --draft
+          verified="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,assets \
+            --jq 'if .isDraft and (.assets | length) == 3 then "true" else "false" end')"
+          [[ $verified == true ]] || { echo "Draft release or asset verification failed." >&2; exit 1; }
+          # GitHub may give an unpublished draft an `untagged-*` URL. Surface
+          # the URL returned by the API instead of guessing it from the tag.
+          release_url="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url --jq .url)"
+          {
+            echo "## Internal test draft (Windows x64)"
+            echo
+            echo "[Open the collaborator-only draft release]($release_url)"
+            echo
+            echo "Tag: $tag — assets are attached; do not publish or redistribute."
+          } >>"$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Internal test draft release::$release_url"
