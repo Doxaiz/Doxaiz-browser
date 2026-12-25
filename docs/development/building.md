@@ -146,11 +146,12 @@ It asks whether to install for all users (the default: administrator rights,
 `%LOCALAPPDATA%\Programs`), and then for the folder. Without questions:
 `/VERYSILENT` with `/ALLUSERS` or `/CURRENTUSER`, and `/DIR=<folder>`.
 
-Windows builds start, show pages and pass the tests. The window's buttons
-(minimise, maximise, close) are at the top right, in a row above the page
-area (`crates/engine/src/caption.rs`), or in the top bar when that is on.
-Still missing there: a signature for
-`magnetite.exe` and the installer, and what the specs list as macOS only.
+CI builds and tests the Windows target. A successful CI build is not a
+manual Windows 10 x64 validation: installation, upgrade, uninstall, profiles,
+sites and extensions still need a real-machine smoke test. The window's
+buttons (minimise, maximise, close) are at the top right, in a row above the
+page area (`crates/engine/src/caption.rs`), or in the top bar when that is on.
+Still missing: a signature for `magnetite.exe` and the installer.
 
 ## Testing
 
