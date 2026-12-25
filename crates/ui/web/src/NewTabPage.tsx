@@ -1,6 +1,6 @@
 // Doxaiz's built-in new-tab page: a centered search and Tableau layout
 // informed by Yandex Browser's public new-tab reference.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Favicon } from "./Favicon";
 import { storeImage, userImageUrl } from "./backgrounds";
 import { BookmarkIcon, Close, Dots, DownloadIcon, HistoryIcon, Plus, Search, SettingsIcon } from "./Icons";
@@ -52,6 +52,16 @@ export function NewTabPage() {
     if (restoreFocus) customizeButtonRef.current?.focus();
   }, []);
   useEffect(() => subscribe(setState), []);
+  // Keep text size and density in sync when Settings changes them while this
+  // page is open. The initial get_state below handles the first paint; these
+  // values also have to follow later state pushes.
+  const textScale = state?.settings.appearance.text_scale;
+  const density = state?.settings.appearance.density;
+  useLayoutEffect(() => {
+    if (textScale !== undefined && density !== undefined) {
+      applyAppearance({ text_scale: textScale, density });
+    }
+  }, [textScale, density]);
   useEffect(() => {
     let timer = 0;
     const updateClock = () => {
