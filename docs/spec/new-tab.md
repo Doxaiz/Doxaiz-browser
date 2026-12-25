@@ -29,6 +29,9 @@ artwork or code. The address is `doxaiz://ui/newtab`.
   time format is auto (the system's), 12-hour or 24-hour; the date format
   short (weekday, month, day) or long (weekday, date, month, year). The
   clock is set on the minute.
+- **Text size and density** follow Settings → Appearance, including changes
+  made while this page is open; later state updates apply them without a
+  reload.
 - **Quick links** — history, bookmarks, downloads — each switchable on its
   own; a click opens the sidebar's view of it, showing the sidebar first
   when it is hidden (`shortcut`). "Show all" / "Hide all" move them
