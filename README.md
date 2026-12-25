@@ -1,59 +1,78 @@
 # Doxaiz Browser
 
 [![CI](https://github.com/Doxaiz/Doxaiz-browser/actions/workflows/ci.yml/badge.svg)](https://github.com/Doxaiz/Doxaiz-browser/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/badge/release-v0.1.0%20prerelease-orange.svg)](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.1.0)
 [![License: EUPL-1.2](https://img.shields.io/badge/License-EUPL--1.2-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-prerelease-orange.svg)](https://github.com/Doxaiz/Doxaiz-browser/releases)
 
-Doxaiz Browser переходит от собственного CEF-прототипа к адаптации готового Rust + CEF браузера **Magnetite**. Зафиксированная техническая база — upstream `v0.0.26` от 2026-12-09; подробности выбора, лицензии и условия адаптации — [`docs/upstream/adoption-decision.md`](docs/upstream/adoption-decision.md).
+Doxaiz — адаптация браузера на **Rust + CEF**, которая началась с upstream Magnetite `v0.0.26`. Техническая база зафиксирована; продуктовый ребрендинг и проверка релиза продолжаются. Подробности выбора основы — [`docs/upstream/adoption-decision.md`](docs/upstream/adoption-decision.md).
 
-## Статус
+> **Статус: публичный prerelease `v0.1.0`, не стабильный браузер.**
+> Релиз собран CI и доступен на [GitHub Releases](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.1.0). В нём есть известные ограничения: неподписанный installer, незавершённый ребрендинг, отсутствие ручного теста Windows 10 x64 и собственного канала обновлений. Не выдавайте адаптацию за готовый браузер или копию Яндекс Браузера.
 
-**Публичный prerelease; адаптация продолжается.** Это не готовый стабильный браузер и не заявление о паритете с Яндекс Браузером. В исходниках и интерфейсе пока остаются имена/ресурсы Magnetite; до стабильного выпуска необходима полная безопасная ребренд-адаптация. База upstream рассчитана на Windows 10+ x64, поддерживает Chrome-совместимые расширения и поставляет Windows installer/ZIP, но installer upstream пока не подписан. GitHub Actions проверяет сборку и тесты; он не заменяет ручной тест Windows 10 x64.
+## Быстрые ссылки
 
-Прежний Doxaiz CEF spike и его исследования сохранены в [`docs/prototype-history/`](docs/prototype-history/). Они описывают исторический прототип и не должны восприниматься как функциональность текущей базы.
+- [Текущий релиз `v0.1.0`](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.1.0)
+- [Готовность и оставшиеся гейты](docs/development/readiness.md)
+- [Сборка и проверки](docs/development/building.md)
+- [Процедура релиза](docs/development/release.md)
+- [Спецификации интерфейсов](docs/spec/README.md)
+- [Политика безопасности](SECURITY.md)
 
-## Готовность: ~60%
+## Готовность: ~58% к стабильному релизу
 
-Оценка — до стабильного браузера. Публичный prerelease выпускается с оговорками из примечаний релиза.
+Оценка по 12 равнозначным направлениям: **6 выполнено, 2 частично, 4 не выполнено**. Частичное направление засчитывается как `0,5`:
 
-| Область | Статус |
-|---|---|
-| База upstream закреплена (Magnetite `v0.0.26`), сборка и CI | ✅ сделано |
-| Идентичность Doxaiz: macOS bundle, Linux-окна и app ID, имена архивов/AppImage, installer AppId/реестр/Start Menu, каталог данных, поиск по умолчанию (Яндекс), схема `doxaiz://` с миграцией | ✅ сделано |
-| Новая вкладка Doxaiz: поиск, часы/дата, быстрые ссылки, Табло, настройка оформления, undo удаления | ✅ сделано |
-| Локализация en/ru (2300/2300 строк) и документация | ✅ сделано |
-| Релизная инфраструктура: тег `v*` → автоматический prerelease Windows x64 | ✅ сделано |
-| Внутренние имена бинарников (`magnetite.exe`/`magnetite.dll`) | ⬜ осталось |
-| Полный ребрендинг UI и ресурсов upstream | ⬜ частично |
-| Linux-пакеты RPM/DEB (приостановлены из-за package ID upstream) | ⬜ осталось |
-| Подпись Windows-инсталлятора | ⬜ осталось |
-| Патентная проверка мультимедийных кодеков (FFmpeg) | ⬜ осталось |
-| Ручное тестирование на Windows 10 x64 (установка/удаление, масштабирование, профили, сайты/расширения) | ⬜ осталось |
-| Собственный канал обновлений и sync-сервер (сейчас отключены) | ⬜ осталось |
-| Переработка оболочки в сторону Яндекс Браузера | ⬜ частично (новая вкладка) |
-| Публичные сборки macOS/Linux | ⬜ осталось (публикуется только Windows x64) |
+```text
+(6 + 2 × 0,5) / 12 × 100 ≈ 58%
+```
 
-## Релизы
+Это плановая оценка оставшегося объёма работы, а не измерение качества кода. Подробный чек-лист и перечень подтверждений — [`docs/development/readiness.md`](docs/development/readiness.md).
 
-Релиз — это тег `vX.Y.Z`, совпадающий с `version` в `[workspace.package]` корневого `Cargo.toml`. После мержа в `main` и зелёного CI тег запускает [`.github/workflows/release.yml`](.github/workflows/release.yml): он собирает Windows x64 (portable ZIP + installer + SHA-256) и публикует **prerelease**. Стабильным релизом проект не объявляется до отдельной проверки готовности. Процедура, гейты и оставшиеся проверки — [`docs/development/release.md`](docs/development/release.md).
+### Уже реализовано
 
-## План адаптации
+- upstream-база `v0.0.26` закреплена, Rust/UI/dependency-проверки работают в CI;
+- Doxaiz-идентичность частично внедрена: bundle/app IDs, изолированный каталог данных, имена архивов и installer;
+- новая вкладка Doxaiz: поиск, часы/дата, быстрые ссылки, Tableau, настройка оформления и undo;
+- локализационные ключи EN/RU заполнены (`2300/2300` для RU);
+- `THIRD_PARTY_NOTICES.md` и генератор notices подключены к проверкам;
+- тег `v*` запускает сборку Windows x64 и публикацию prerelease с ZIP, installer и `SHA256SUMS`.
 
-Уже сделано: закреплена upstream-база; macOS bundle и внутренние страницы используют идентичность Doxaiz, а окна Linux получают Doxaiz-заголовок и desktop-класс. Сборочные артефакты Linux-архива и AppImage теперь именуются Doxaiz, но внутренний исполняемый файл пока называется `magnetite`; сборка RPM/DEB приостановлена, поскольку унаследованные package ID и настройки репозитория могут конфликтовать с существующей установкой Magnetite или обновлять её. Настройки нового профиля используют Яндекс как поиск по умолчанию, отдельный каталог данных Doxaiz и не включают обновления/синхронизацию с сервисами Magnetite. Импортированные Magnetite sync-настройки публичного сервера отключаются при проверке настроек. Пока у Doxaiz нет собственной release-подписи и sync-сервера, автообновление выключено, а адрес сервера синхронизации требуется вводить явно. Welcome/about, тексты интерфейса en/ru и пустая вкладка частично брендированы Doxaiz; нативное приложение ещё нуждается в полном ребрендинге.
+### Что осталось
 
-1. Завершить ребрендинг нативного приложения, внутренних исполняемых имён, установщика, ресурсов, настроек обновлений и оставшихся пользовательских строк. Внутренняя схема страниц уже переведена на `doxaiz://`; сохранённые ссылки старой схемы мигрируют при загрузке профиля. Текущая стадия ребрендинга всё ещё неполная.
-2. Переработать Arc-подобную оболочку с ориентиром на Яндекс Браузер и добавить полноценную русскую локализацию, не копируя проприетарные материалы.
-3. Актуализировать лицензии и notices; решить вопрос патентных лицензий мультимедийных кодеков, собственного канала обновлений и подписи Windows-инсталлятора до выпуска.
-4. Провести ручные проверки на Windows 10 x64 и выпустить только публичный prerelease после прохождения чек-листа. Стабильным браузером проект не объявлять до отдельной проверки готовности.
+1. **Ребрендинг:** завершить внутренние имена `magnetite.exe`/`magnetite.dll`, ресурсы и оставшийся upstream-интерфейс.
+2. **Оформление:** переработать оболочку в сторону выбранного визуального ориентира, не копируя логотипы, материалы или закрытый код Яндекс Браузера.
+3. **Право и безопасность распространения:** завершить проверку лицензий/notices и патентных вопросов мультимедийных кодеков FFmpeg.
+4. **Windows:** подписать installer и вручную проверить Windows 10 x64 — установку, обновление, удаление, профили, сайты и расширения.
+5. **Обновления и sync:** решить и реализовать собственный канал обновлений и sync-сервер; сейчас они отключены.
+6. **Другие платформы:** macOS signing/notarization и публичные Linux-пакеты не настроены; RPM/DEB приостановлены.
 
-## Сборка и тесты
+## Релиз
 
-Используйте [`docs/development/building.md`](docs/development/building.md) для требований и команд upstream. CI workflow [`CI`](.github/workflows/ci.yml) выполняет Rust fmt/clippy/tests с CEF для Windows, macOS и Linux, тесты UI и проверку зависимостей; для текущей ветки включён запуск при push.
+Версия берётся из `[workspace.package].version` корневого `Cargo.toml`; тег должен быть `v` + версия. После слияния в `main` и зелёного CI тег запускает [`.github/workflows/release.yml`](.github/workflows/release.yml).
 
-Первая сборка загружает Chromium Embedded Framework (сотни мегабайт) и инструменты для Rust/UI. Данная рабочая среда не содержит `cargo`/`rustc`, поэтому локальная Rust-сборка здесь не заявляется; используйте Windows CI. Успешный CI доказывает сборку/тесты, но не визуальное соответствие Яндекс Браузеру или пользовательский smoke-тест.
+Workflow проверяет код и UI, собирает Windows x64 и публикует **prerelease** с тремя ассетами:
+
+- `Doxaiz-<version>-windows-x86_64.zip`;
+- `Doxaiz-<version>-windows-x86_64-setup.exe`;
+- `SHA256SUMS` с относительными именами файлов.
+
+Installer не подписан, автообновление не настроено. Стабильным релизом проект не объявляется, пока не закрыты гейты из [`docs/development/readiness.md`](docs/development/readiness.md). Фактическая процедура и команды — [`docs/development/release.md`](docs/development/release.md).
+
+## Проверки
+
+```sh
+scripts/test.sh fmt       # форматирование Rust
+scripts/test.sh clippy    # линтинг Rust
+scripts/test.sh test      # Rust-тесты
+scripts/test.sh ui        # UI: unit-тесты, TypeScript и production build
+scripts/test.sh deny      # cargo-deny, если установлен локально
+scripts/test.sh notices   # актуальность THIRD_PARTY_NOTICES.md
+```
+
+Для полной проверки используйте `scripts/test.sh`; CI дополнительно запускает Rust на Windows, macOS и Linux. В этой рабочей среде нет `cargo`/`rustc`, поэтому локально здесь выполняются только UI-проверки; Rust-проверки подтверждаются CI. Успешный CI не заменяет ручной тест Windows 10 x64.
 
 ## Лицензия и upstream
 
-Производная база распространяется по **EUPL-1.2**; сохраняются upstream copyright и third-party notices. При распространении необходимо предоставлять соответствующий исходный код в соответствии с лицензией. Лицензия не разрешает использовать торговое имя/логотип Magnetite как бренд производного приложения. Смотрите upstream [`LICENSE`](LICENSE), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), [`docs/legal/license-compatibility.md`](docs/legal/license-compatibility.md) и условия адаптации в [`docs/upstream/adoption-decision.md`](docs/upstream/adoption-decision.md).
+Производная база распространяется по **EUPL-1.2**; сохраняются upstream copyright и third-party notices. Смотрите [`LICENSE`](LICENSE), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), [`docs/legal/license-compatibility.md`](docs/legal/license-compatibility.md) и [`docs/upstream/adoption-decision.md`](docs/upstream/adoption-decision.md).
 
-Предыдущая лицензия MIT относится к архивному прототипу Doxaiz, сохранённому в Git-истории; она не заменяет лицензию текущей производной работы.
+Архивный CEF-прототип Doxaiz сохранён в [`docs/prototype-history/`](docs/prototype-history/) как исторический материал; он не описывает функциональность текущего браузера.

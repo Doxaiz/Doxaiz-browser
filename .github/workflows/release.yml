@@ -50,10 +50,22 @@ jobs:
         run: scripts/test.sh test
       - name: Sidebar UI
         run: scripts/test.sh ui
+      - name: Third-party notices
+        run: scripts/test.sh notices
+
+  deny:
+    name: Dependency licenses
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
 
   release:
     name: Prerelease (Windows x64)
-    needs: [check]
+    needs: [check, deny]
     runs-on: windows-latest
     timeout-minutes: 180
     permissions:
@@ -71,18 +83,22 @@ jobs:
       - name: Build Windows x64 installer and portable ZIP
         run: |
           source scripts/lib.sh
+          scripts/release/check-release.sh "$GITHUB_REF_NAME"
           version="$(workspace_version)"
-          [[ "v$version" == "$GITHUB_REF_NAME" ]] || {
-            echo "Tag $GITHUB_REF_NAME does not match workspace version $version in Cargo.toml" >&2
-            exit 1
-          }
           scripts/build.sh --release --out "$RUNNER_TEMP/doxaiz-dist"
           dist="$RUNNER_TEMP/doxaiz-dist"
           zip="$dist/Doxaiz-$version-windows-x86_64.zip"
           installer="$dist/Doxaiz-$version-windows-x86_64-setup.exe"
           [[ -s $zip ]] || { echo "Missing Windows x64 ZIP: $zip" >&2; exit 1; }
           [[ -s $installer ]] || { echo "Inno Setup did not produce the Windows x64 installer: $installer" >&2; exit 1; }
-          sha256sum "$zip" "$installer" >"$dist/SHA256SUMS"
+          # Keep the checksum file portable: absolute runner paths cannot be
+          # checked by a user after downloading the release assets.
+          (
+            cd "$dist"
+            sha256sum "Doxaiz-$version-windows-x86_64.zip" \
+              "Doxaiz-$version-windows-x86_64-setup.exe" >SHA256SUMS
+            sha256sum -c SHA256SUMS
+          )
           printf 'VERSION=%s\n' "$version" >>"$GITHUB_ENV"
       - name: Publish prerelease
         env:
@@ -125,12 +141,14 @@ jobs:
           \`SHA256SUMS\` lists the checksums of the ZIP and the installer.
 
           Source commit: $GITHUB_SHA
+          Project status and remaining gates: https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/README.md
           EOF
           gh release create "$GITHUB_REF_NAME" \
             "$dist/Doxaiz-$VERSION-windows-x86_64.zip" \
             "$dist/Doxaiz-$VERSION-windows-x86_64-setup.exe" \
             "$dist/SHA256SUMS" \
             --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
             --title "Doxaiz Browser $GITHUB_REF_NAME" \
             --notes-file "$notes" \
             --prerelease

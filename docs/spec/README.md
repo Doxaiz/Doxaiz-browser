@@ -1,8 +1,11 @@
 # Feature specs
 
-How Magnetite behaves, feature by feature. Each spec describes what is built
-today, checked against the code, and ends with what is not built yet. A change
-in behaviour changes its spec in the same pull request.
+These specifications describe the upstream Magnetite behavior inherited by
+Doxaiz, feature by feature. Each spec describes what is built today, checked
+against the code, and ends with what is not built yet. Doxaiz-specific changes
+and remaining adaptation work are recorded in `new-tab.md`,
+`../upstream/adoption-decision.md`, and the project README. A change in
+behaviour changes its spec in the same pull request.
 
 Shortcuts are the macOS ones, with the keys they have until the user
 changes them ([shortcuts.md](shortcuts.md)). On Windows and Linux `Cmd` is

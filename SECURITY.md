@@ -1,11 +1,12 @@
 # Security policy
 
 Security fixes land on the main branch and ship with the next release.
-Doxaiz does not publish signed releases or an auto-update channel yet: while
-the release hold in
-[`docs/upstream/adoption-decision.md`](docs/upstream/adoption-decision.md)
-is in force, there are no binaries to patch — run a build you made yourself
-from main, and rebuild when a fix lands.
+Doxaiz currently publishes unsigned Windows x64 **prereleases** (including
+`v0.1.0`) and does not have an auto-update channel. A prerelease is not a
+stable browser: its installer and remaining release gates are listed in the
+release notes and in [`docs/development/readiness.md`](docs/development/readiness.md).
+Report a vulnerability against the affected version or commit so the fix can
+be tested and shipped with the next prerelease.
 
 ## Reporting a vulnerability
 
