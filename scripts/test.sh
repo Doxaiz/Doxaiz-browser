@@ -6,7 +6,7 @@
 #   fmt      cargo fmt --check
 #   clippy   clippy on all targets, warnings are errors
 #   test     cargo test (finds CEF's libraries in target/debug on Linux and Windows)
-#   ui       sidebar UI: typecheck and build
+#   ui       sidebar UI: unit tests, typecheck and build
 #   deny     cargo deny check (skipped when cargo-deny is not installed)
 #   notices  THIRD_PARTY_NOTICES.md is up to date
 #
@@ -50,7 +50,7 @@ for stage in $stages; do
     fmt) cargo fmt --all --check ;;
     clippy) cargo clippy --locked "${scope[@]}" --all-targets -- -D warnings ;;
     test) run_tests ;;
-    ui) pnpm_install && (cd crates/ui/web && pnpm build) ;;
+    ui) pnpm_install && (cd crates/ui/web && pnpm test && pnpm build) ;;
     deny)
       if cargo deny --version >/dev/null 2>&1; then
         cargo deny check

@@ -52,8 +52,8 @@ From top to bottom:
    from another space) still go to the top. This device's own,
    `settings.new_tabs_at` (`"top"` or `"bottom"`); it is not synced. A
    page's new tab can go below its tab instead ("Tab rows" below). The
-   New Tab row opens the command bar, or an extension's new tab page
-   (`extensions.md`, "New tab page").
+   New Tab row opens the new tab page (`new-tab.md`), or an extension's
+   new tab page (`extensions.md`, "New tab page").
 8. **Footer**: the button for bookmarks, the history, downloads and the
    archive (`bookmarks.md`, `history.md`, `downloads.md`, `archive.md`; its menu also opens
    Settings), the spaces ("Spaces in the footer" below), and
@@ -681,7 +681,7 @@ with the cards it shows, and is the same in every window.
 
 | Action | Shortcut |
 |---|---|
-| New tab (command bar, or an extension's new tab page) | Cmd+T |
+| New tab (the new tab page, or an extension's) | Cmd+T |
 | Change the address | Cmd+L |
 | Close the tab | Cmd+W |
 | Reopen the last archived tab | Cmd+Shift+T |

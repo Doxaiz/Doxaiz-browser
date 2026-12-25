@@ -9,7 +9,6 @@ nothing typed leaves the device before Enter opens an address or a search.
 
 | Opened by | Input | Enter |
 |---|---|---|
-| `Cmd+T`, the New Tab row, "+" → New Tab | empty | opens the address or search in a new Today tab |
 | `Cmd+L`, a click on the address in the sidebar | the current address, selected | loads it in the current tab |
 | `Cmd+Shift+=`, "+" → New Split, the "Add … split…" commands | empty | opens it in a new tab beside the current one (`split-view.md`) |
 | `Cmd+Shift+N`, "+" → New Space | a name | creates the space (`spaces.md`) |
@@ -17,15 +16,15 @@ nothing typed leaves the device before Enter opens an address or a search.
 | `Cmd+Option+N` in any app (the quick search), File → New Mini Window | empty | opens the address or search in a mini window (`mini-window.md`) |
 | `Cmd+Option+T` (`Ctrl+Shift+E` elsewhere), "+" → New Isolated Tab, File → New Isolated Tab, the command "New isolated tab" | empty | opens the pick in a new isolated tab (`spaces.md`, "Isolated tabs"); a bookmark too, in the space in front; no peek |
 
-Settings → Tabs and archive → "New Tab opens" can make the first row open
-the new tab page of an extension instead (`extensions.md`, "New tab page").
-With no tab open, `Cmd+L` opens the bar for a new tab, as `Cmd+T` does by
-default. A tab that goes from one
+Settings → Tabs and archive → "New Tab opens" can make New Tab open the
+new tab page of an extension instead (`extensions.md`, "New tab page").
+With no tab open, `Cmd+L` opens the bar for a new tab; `Cmd+T` opens the
+new tab page (`new-tab.md`). A tab that goes from one
 of Magnetite's own pages to a website, or back, gets a new page in the
 profile it belongs to (Magnetite's own pages run in the default profile
 only). `Cmd+Shift+=` opens to the
 right; the split commands also open to the left, top or bottom. The menu
-bar has the first four under File.
+bar has the first three under File.
 
 The window is 640 points wide (narrower in a narrow window), sits in the
 upper part of the page area and grows with its results. Esc, a pick, or a

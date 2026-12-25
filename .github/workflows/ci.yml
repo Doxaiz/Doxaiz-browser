@@ -3,7 +3,9 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, arena/cce2a0e5-doxaiz-browser]
+    # Arena working branches are named per session (arena/<uuid>), so match
+    # the pattern instead of one branch that is deleted after its merge.
+    branches: [main, "arena/*"]
   # By hand, on any branch; an internal draft requires an explicit input.
   workflow_dispatch:
     inputs:
@@ -114,7 +116,7 @@ jobs:
   # A draft is never published automatically; public release gates remain.
   internal-test-release:
     name: Internal test draft (Windows x64)
-    if: github.event_name == 'workflow_dispatch' && inputs.confirm_private_draft && github.ref == 'refs/heads/arena/cce2a0e5-doxaiz-browser'
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_private_draft && startsWith(github.ref, 'refs/heads/arena/')
     needs: [rust, ui, deny]
     runs-on: windows-latest
     timeout-minutes: 120

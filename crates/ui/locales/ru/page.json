@@ -153,6 +153,7 @@
     "empty_tableau": "Добавьте сайты в избранное, чтобы они появились здесь",
     "tile_reorder_hint": "Переместить плитку: Alt+Shift+← / →",
     "tile_moved": "Плитка «{title}»: позиция {position} из {count}",
+    "move_failed": "Не удалось переместить плитку",
     "move_tile_earlier": "Переместить раньше",
     "move_tile_later": "Переместить позже",
     "tile_removed": "Сайт «{title}» убран из избранного",
