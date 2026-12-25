@@ -1,14 +1,17 @@
-# Contributing to Magnetite
+# Contributing to Doxaiz Browser
 
-Thanks for helping. Magnetite is early, so open an issue before a large change
-and we can agree on the approach first. Everyone taking part follows the
+Thanks for helping. Doxaiz is an early adaptation of
+[Magnetite](https://github.com/magnetite-browser/magnetite) (see
+[`docs/upstream/adoption-decision.md`](docs/upstream/adoption-decision.md)),
+not a finished browser yet, so open an issue before a large change and we can
+agree on the approach first. Everyone taking part follows the
 `CODE_OF_CONDUCT.md`.
 
 ## Ground rules
 
 - **Clean room.** Never add code, assets, icons, screenshots or branding of
-  another browser, and nothing decompiled or copied from one. Magnetite
-  reads other browsers' data files only to import a user's own tabs
+  another browser, and nothing decompiled or copied from one. Doxaiz reads
+  other browsers' data files only to import a user's own tabs
   (`docs/spec/import.md`).
 - **No telemetry, no mandatory account,** and no new third-party services.
   No CDNs or remote fonts: everything ships with the app.
@@ -47,7 +50,9 @@ scripts/linux-container.sh test   # the Linux run, in Podman or Docker
   warnings. If a lint is wrong for a piece of code, allow it there with
   `#[allow(clippy::…)]`, not workspace-wide.
 - The sidebar UI (`crates/ui/web`) is React and TypeScript in strict mode with
-  Tailwind. No `any`; let types be inferred where they can.
+  Tailwind. No `any`; let types be inferred where they can. Its pure logic is
+  covered by unit tests that `scripts/test.sh ui` runs before the build
+  (`pnpm test` in `crates/ui/web`, Node's built-in test runner).
 - `deny` needs `cargo install cargo-deny --locked`; without it the stage is
   skipped locally (CI always runs it).
 - Tests should check behaviour. No smoke tests that check nothing in
@@ -75,7 +80,9 @@ scripts/linux-container.sh test   # the Linux run, in Podman or Docker
 Start test instances with a throw-away `--data-dir`, plus `--no-import` and
 `--mock-keychain`. They then never touch your own browser data or keychain. Drive
 pages through the DevTools protocol (`MAGNETITE_DEVTOOLS_PORT`, see
-`tools/README.md`), not through injected mouse and keyboard input.
+`tools/README.md`), not through injected mouse and keyboard input. The
+`MAGNETITE_*` names are the inherited internal switches and have not been
+renamed yet.
 
 ## Licence
 

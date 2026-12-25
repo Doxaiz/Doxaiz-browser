@@ -8,6 +8,7 @@
     "dev": "node scripts/locales.mjs && vite",
     "build": "node scripts/locales.mjs && tsc -b && vite build",
     "typecheck": "node scripts/locales.mjs && tsc -b",
+    "test": "node --experimental-strip-types --test src/newTabLayout.test.mjs src/favoriteOrder.test.mjs",
     "locales": "node scripts/locales.mjs --missing"
   },
   "dependencies": {

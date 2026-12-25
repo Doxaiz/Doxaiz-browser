@@ -1,6 +1,6 @@
-# Translating Magnetite
+# Translating Doxaiz
 
-Every text Magnetite shows lives in `crates/ui/locales/`: one folder per
+Every text Doxaiz shows lives in `crates/ui/locales/`: one folder per
 language, one JSON file per area of the app. English is the source; the
 other languages translate it.
 
@@ -12,7 +12,7 @@ crates/ui/locales/
     settings.json     the Settings page
     menu.json         the menu bar
     app.json          other texts of the app: windows, names, messages
-    macos.json        what macOS shows for Magnetite: permission prompts
+    macos.json        what macOS shows for Doxaiz: permission prompts
     …
   ru/                 Russian, the same files
 ```
@@ -39,7 +39,7 @@ is `"keep_active"` in the group `"tab_menu"` of `sidebar.json`.
 5. Linux: add `GenericName[<tag>]` and `Comment[<tag>]` to
    `packaging/linux/doxaiz.desktop`.
 
-That is all. Magnetite finds the folder: Settings → General → Language lists
+That is all. Doxaiz finds the folder: Settings → General → Language lists
 it, named in itself; "Same as the system" picks it for systems in that
 language; the macOS app gets a `<tag>.lproj` with the texts of `macos.json`.
 
@@ -80,8 +80,8 @@ may lag behind; `pnpm locales` lists what it lacks.
 ## The language at runtime
 
 The language is chosen in Settings → General → Language, or follows the
-system's (the first of its languages Magnetite has). It is set when Magnetite
+system's (the first of its languages Doxaiz has). It is set when Doxaiz
 starts and holds until it quits: Rust reads it from `magnetite_ui::language()`,
-Chromium gets it as its locale, and every Magnetite page is served with it in
+Chromium gets it as its locale, and every Doxaiz page is served with it in
 `<html lang>`, from which it loads that language's files before it shows
 anything.

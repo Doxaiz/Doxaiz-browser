@@ -13,7 +13,7 @@ body:
     id: idea
     attributes:
       label: Idea
-      description: How could Magnetite help? If another browser does this, describe the behaviour in your own words.
+      description: How could Doxaiz help? If another browser does this, describe the behaviour in your own words.
     validations:
       required: true
   - type: textarea

@@ -1,0 +1,146 @@
+name: Release
+
+# A release is a v* tag matching `version` in the root Cargo.toml
+# (docs/development/release.md). The tag is pushed only after CI is green
+# on main; this workflow re-runs the checks on the tagged commit, builds
+# the Windows x64 installer and portable ZIP, and publishes a prerelease.
+# Doxaiz releases stay prereleases until the stable-readiness review in
+# docs/development/release.md passes; nothing here promotes to "latest".
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Checks (Windows x64)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Rust formatting
+        run: scripts/test.sh fmt
+      - name: Rust lint
+        shell: bash
+        run: |
+          set +e
+          CARGO_TERM_COLOR=never scripts/test.sh clippy 2>&1 | tee "$RUNNER_TEMP/clippy.log"
+          status=${PIPESTATUS[0]}
+          if ((status != 0)); then
+            while IFS= read -r diagnostic; do
+              echo "::error::$diagnostic"
+            done < <(grep -E '^(error|warning):' "$RUNNER_TEMP/clippy.log")
+          fi
+          exit "$status"
+      - name: Rust tests
+        run: scripts/test.sh test
+      - name: Sidebar UI
+        run: scripts/test.sh ui
+
+  release:
+    name: Prerelease (Windows x64)
+    needs: [check]
+    runs-on: windows-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build Windows x64 installer and portable ZIP
+        run: |
+          source scripts/lib.sh
+          version="$(workspace_version)"
+          [[ "v$version" == "$GITHUB_REF_NAME" ]] || {
+            echo "Tag $GITHUB_REF_NAME does not match workspace version $version in Cargo.toml" >&2
+            exit 1
+          }
+          scripts/build.sh --release --out "$RUNNER_TEMP/doxaiz-dist"
+          dist="$RUNNER_TEMP/doxaiz-dist"
+          zip="$dist/Doxaiz-$version-windows-x86_64.zip"
+          installer="$dist/Doxaiz-$version-windows-x86_64-setup.exe"
+          [[ -s $zip ]] || { echo "Missing Windows x64 ZIP: $zip" >&2; exit 1; }
+          [[ -s $installer ]] || { echo "Inno Setup did not produce the Windows x64 installer: $installer" >&2; exit 1; }
+          sha256sum "$zip" "$installer" >"$dist/SHA256SUMS"
+          printf 'VERSION=%s\n' "$version" >>"$GITHUB_ENV"
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dist="$RUNNER_TEMP/doxaiz-dist"
+          notes="$dist/RELEASE-NOTES.md"
+          cat >"$notes" <<EOF
+          ## Doxaiz Browser $GITHUB_REF_NAME — public prerelease
+
+          Adaptation of the Magnetite Rust + CEF browser (upstream v0.0.26) is
+          in progress. This is a **prerelease**, not a stable browser, and it
+          does not claim parity with any other browser.
+
+          ### What's in this build
+
+          - Windows x64 portable ZIP and installer (unsigned).
+          - Doxaiz identity: isolated data directory, Yandex as the default
+            search engine, \`doxaiz://\` internal pages, Doxaiz installer
+            AppId and registry entries.
+          - Doxaiz new tab page: search, clock and date, quick links, the
+            Tableau with customization and undo.
+          - English and Russian localization.
+
+          ### Known limitations
+
+          - Internal binary names are still upstream
+            (\`magnetite.exe\`/\`magnetite.dll\`); full rebranding is in
+            progress.
+          - The installer is unsigned; Windows SmartScreen will warn.
+          - Not yet manually tested on Windows 10 x64 (install, upgrade,
+            uninstall, profiles, extensions).
+          - Auto-update and sync with Doxaiz servers are disabled; there is
+            no Doxaiz update channel yet.
+          - Codec patent review (FFmpeg) is pending.
+          - macOS and Linux builds are not published yet.
+
+          ### Verify
+
+          \`SHA256SUMS\` lists the checksums of the ZIP and the installer.
+
+          Source commit: $GITHUB_SHA
+          EOF
+          gh release create "$GITHUB_REF_NAME" \
+            "$dist/Doxaiz-$VERSION-windows-x86_64.zip" \
+            "$dist/Doxaiz-$VERSION-windows-x86_64-setup.exe" \
+            "$dist/SHA256SUMS" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Doxaiz Browser $GITHUB_REF_NAME" \
+            --notes-file "$notes" \
+            --prerelease
+          verified="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isPrerelease,assets \
+            --jq 'if .isPrerelease and (.assets | length) == 3 then "true" else "false" end')"
+          [[ $verified == true ]] || { echo "Prerelease or asset verification failed." >&2; exit 1; }
+          release_url="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json url --jq .url)"
+          {
+            echo "## Doxaiz Browser $GITHUB_REF_NAME (prerelease)"
+            echo
+            echo "[Open the release]($release_url)"
+          } >>"$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Prerelease published::$release_url"

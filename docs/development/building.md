@@ -158,6 +158,7 @@ Still missing there: a signature for
 scripts/test.sh               # everything CI runs
 scripts/test.sh --no-cef      # skip the crates that need CEF
 scripts/test.sh clippy test   # chosen stages: fmt clippy test ui deny notices
+scripts/test.sh ui            # sidebar UI only: unit tests, typecheck, build
 ```
 
 Crates that do not touch CEF (`core`, `importer`) build and test without any
@@ -176,7 +177,7 @@ cargo run -p magnetite-importer -- --from chrome --summary
 ```
 crates/core      engine-independent domain model (profiles, spaces, tabs, folders, split view, smart folders)
 crates/engine    CEF integration via cef-rs
-crates/ui/web    the sidebar and Magnetite's own pages (React, TypeScript, Tailwind)
+crates/ui/web    the sidebar and Doxaiz's own pages (React, TypeScript, Tailwind)
 crates/importer  importers (Arc, Chromium-based, Firefox, Zen), also a CLI
 crates/app       the binary: app state, archive, sync, updates
 scripts/         build, test and release scripts

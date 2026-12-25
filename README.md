@@ -1,12 +1,41 @@
 # Doxaiz Browser
 
+[![CI](https://github.com/Doxaiz/Doxaiz-browser/actions/workflows/ci.yml/badge.svg)](https://github.com/Doxaiz/Doxaiz-browser/actions/workflows/ci.yml)
+[![License: EUPL-1.2](https://img.shields.io/badge/License-EUPL--1.2-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/badge/release-prerelease-orange.svg)](https://github.com/Doxaiz/Doxaiz-browser/releases)
+
 Doxaiz Browser переходит от собственного CEF-прототипа к адаптации готового Rust + CEF браузера **Magnetite**. Зафиксированная техническая база — upstream `v0.0.26` от 2026-12-09; подробности выбора, лицензии и условия адаптации — [`docs/upstream/adoption-decision.md`](docs/upstream/adoption-decision.md).
 
 ## Статус
 
-Это **начало переноса**, не готовый браузер и не публичная тестовая сборка Doxaiz. В исходниках и интерфейсе пока остаются имена/ресурсы Magnetite; до публикации необходима полная безопасная ребренд-адаптация. База upstream рассчитана на Windows 10+ x64, поддерживает Chrome-совместимые расширения и поставляет Windows installer/ZIP, но installer upstream пока не подписан. GitHub Actions проверяет сборку и тесты; он не заменяет ручной тест Windows 10 x64.
+**Публичный prerelease; адаптация продолжается.** Это не готовый стабильный браузер и не заявление о паритете с Яндекс Браузером. В исходниках и интерфейсе пока остаются имена/ресурсы Magnetite; до стабильного выпуска необходима полная безопасная ребренд-адаптация. База upstream рассчитана на Windows 10+ x64, поддерживает Chrome-совместимые расширения и поставляет Windows installer/ZIP, но installer upstream пока не подписан. GitHub Actions проверяет сборку и тесты; он не заменяет ручной тест Windows 10 x64.
 
 Прежний Doxaiz CEF spike и его исследования сохранены в [`docs/prototype-history/`](docs/prototype-history/). Они описывают исторический прототип и не должны восприниматься как функциональность текущей базы.
+
+## Готовность: ~60%
+
+Оценка — до стабильного браузера. Публичный prerelease выпускается с оговорками из примечаний релиза.
+
+| Область | Статус |
+|---|---|
+| База upstream закреплена (Magnetite `v0.0.26`), сборка и CI | ✅ сделано |
+| Идентичность Doxaiz: macOS bundle, Linux-окна и app ID, имена архивов/AppImage, installer AppId/реестр/Start Menu, каталог данных, поиск по умолчанию (Яндекс), схема `doxaiz://` с миграцией | ✅ сделано |
+| Новая вкладка Doxaiz: поиск, часы/дата, быстрые ссылки, Табло, настройка оформления, undo удаления | ✅ сделано |
+| Локализация en/ru (2300/2300 строк) и документация | ✅ сделано |
+| Релизная инфраструктура: тег `v*` → автоматический prerelease Windows x64 | ✅ сделано |
+| Внутренние имена бинарников (`magnetite.exe`/`magnetite.dll`) | ⬜ осталось |
+| Полный ребрендинг UI и ресурсов upstream | ⬜ частично |
+| Linux-пакеты RPM/DEB (приостановлены из-за package ID upstream) | ⬜ осталось |
+| Подпись Windows-инсталлятора | ⬜ осталось |
+| Патентная проверка мультимедийных кодеков (FFmpeg) | ⬜ осталось |
+| Ручное тестирование на Windows 10 x64 (установка/удаление, масштабирование, профили, сайты/расширения) | ⬜ осталось |
+| Собственный канал обновлений и sync-сервер (сейчас отключены) | ⬜ осталось |
+| Переработка оболочки в сторону Яндекс Браузера | ⬜ частично (новая вкладка) |
+| Публичные сборки macOS/Linux | ⬜ осталось (публикуется только Windows x64) |
+
+## Релизы
+
+Релиз — это тег `vX.Y.Z`, совпадающий с `version` в `[workspace.package]` корневого `Cargo.toml`. После мержа в `main` и зелёного CI тег запускает [`.github/workflows/release.yml`](.github/workflows/release.yml): он собирает Windows x64 (portable ZIP + installer + SHA-256) и публикует **prerelease**. Стабильным релизом проект не объявляется до отдельной проверки готовности. Процедура, гейты и оставшиеся проверки — [`docs/development/release.md`](docs/development/release.md).
 
 ## План адаптации
 
@@ -21,7 +50,7 @@ Doxaiz Browser переходит от собственного CEF-протот
 
 Используйте [`docs/development/building.md`](docs/development/building.md) для требований и команд upstream. CI workflow [`CI`](.github/workflows/ci.yml) выполняет Rust fmt/clippy/tests с CEF для Windows, macOS и Linux, тесты UI и проверку зависимостей; для текущей ветки включён запуск при push.
 
-Первая сборка загружает Chromium Embedded Framework (сотни мегабайт) и инструменты для Rust/UI. Данная рабочая среда не содержит `cargo`/`rustc`, поэтому локальная Rust-сборка здесь не заявляется; используйте Windows CI. Успешный CI докажет сборку/тесты, но не визуальное соответствие Яндекс Браузеру или пользовательский smoke-тест.
+Первая сборка загружает Chromium Embedded Framework (сотни мегабайт) и инструменты для Rust/UI. Данная рабочая среда не содержит `cargo`/`rustc`, поэтому локальная Rust-сборка здесь не заявляется; используйте Windows CI. Успешный CI доказывает сборку/тесты, но не визуальное соответствие Яндекс Браузеру или пользовательский smoke-тест.
 
 ## Лицензия и upstream
 

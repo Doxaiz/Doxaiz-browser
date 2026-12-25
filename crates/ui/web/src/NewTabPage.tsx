@@ -8,71 +8,13 @@ import { ContextMenu, type MenuItem } from "./ContextMenu";
 import { menuOf } from "./menus";
 import { applyAppearance, favoriteShows, hostOf, lookOf, send, subscribe, type TabItem, type UiState } from "./bridge";
 import { t } from "./i18n";
-
-type TableauSize = "small" | "medium" | "large";
-type TableauWidth = "narrow" | "standard" | "wide";
-type TableauView = "full" | "compact";
-const COMPACT_TABLEAU_TILES = 6;
-type TableauBackdrop = "bloom" | "sky" | "sand" | "plain" | "space";
-type ClockFormat = "locale" | "12h" | "24h";
-type DateFormat = "short" | "long";
-type TableauLayout = {
-  size: TableauSize;
-  width: TableauWidth;
-  view: TableauView;
-  backdrop: TableauBackdrop;
-  clockFormat: ClockFormat;
-  dateFormat: DateFormat;
-  showClock: boolean;
-  showDate: boolean;
-  showHistory: boolean;
-  showBookmarks: boolean;
-  showDownloads: boolean;
-  showTableau: boolean;
-};
-const TABLEAU_LAYOUT_KEY = "doxaiz-newtab-layout-v1";
-const DEFAULT_LAYOUT: TableauLayout = {
-  size: "medium",
-  width: "standard",
-  view: "full",
-  backdrop: "bloom",
-  clockFormat: "locale",
-  dateFormat: "short",
-  showClock: true,
-  showDate: true,
-  showHistory: true,
-  showBookmarks: true,
-  showDownloads: true,
-  showTableau: true,
-};
-
-function savedLayout(): TableauLayout {
-  try {
-    const saved = JSON.parse(localStorage.getItem(TABLEAU_LAYOUT_KEY) ?? "null") as (Partial<TableauLayout> & { showQuickActions?: boolean }) | null;
-    const legacyQuickActions = saved?.showQuickActions !== false;
-    return {
-      size: saved?.size === "small" || saved?.size === "large" ? saved.size : "medium",
-      width: saved?.width === "narrow" || saved?.width === "wide" ? saved.width : "standard",
-      view: saved?.view === "compact" ? "compact" : "full",
-      backdrop: saved?.backdrop === "sky" || saved?.backdrop === "sand" || saved?.backdrop === "plain" || saved?.backdrop === "space" ? saved.backdrop : "bloom",
-      clockFormat: saved?.clockFormat === "12h" || saved?.clockFormat === "24h" ? saved.clockFormat : "locale",
-      dateFormat: saved?.dateFormat === "long" ? "long" : "short",
-      showClock: saved?.showClock !== false,
-      showDate: saved?.showDate !== false,
-      showHistory: typeof saved?.showHistory === "boolean" ? saved.showHistory : legacyQuickActions,
-      showBookmarks: typeof saved?.showBookmarks === "boolean" ? saved.showBookmarks : legacyQuickActions,
-      showDownloads: typeof saved?.showDownloads === "boolean" ? saved.showDownloads : legacyQuickActions,
-      showTableau: saved?.showTableau !== false,
-    };
-  } catch {
-    return DEFAULT_LAYOUT;
-  }
-}
+import { clampRestoreIndex, moveIndexInFullOrder, visiblePosition, type TileSide } from "./favoriteOrder";
+import { COMPACT_TABLEAU_TILES, DEFAULT_LAYOUT, expandsOnWheel, parseLayoutJson, readLayout, serializeLayout, TABLEAU_LAYOUT_KEY, type TableauBackdrop, type TableauLayout, type TableauView } from "./newTabLayout";
 
 export function NewTabPage() {
   const [state, setState] = useState<UiState | null>(null);
   const [query, setQuery] = useState("");
-  const [layout, setLayout] = useState<TableauLayout>(savedLayout);
+  const [layout, setLayout] = useState<TableauLayout>(readLayout);
   const [customizing, setCustomizing] = useState(false);
   const [tableauExpanded, setTableauExpanded] = useState(false);
   const [backgroundError, setBackgroundError] = useState<string | null>(null);
@@ -84,16 +26,20 @@ export function NewTabPage() {
   const [tileSaving, setTileSaving] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const [draggedTile, setDraggedTile] = useState<string | null>(null);
-  const [tileDrop, setTileDrop] = useState<{ id: string; side: "before" | "after" } | null>(null);
+  const [tileDrop, setTileDrop] = useState<{ id: string; side: TileSide } | null>(null);
   const [reorderAnnouncement, setReorderAnnouncement] = useState("");
+  const [moveError, setMoveError] = useState<string | null>(null);
   const [tileMenu, setTileMenu] = useState<{ id: string; x: number; y: number; items: MenuItem[] } | null>(null);
   const [removedTile, setRemovedTile] = useState<{ url: string; displayTitle: string; title?: string; profileId: string; favoriteIndex: number } | null>(null);
+  // An undo in flight: a second click must not restore the tile twice.
+  const [undoing, setUndoing] = useState(false);
   const customizePanelRef = useRef<HTMLDivElement>(null);
   const customizeButtonRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const backgroundInputRef = useRef<HTMLInputElement>(null);
   const addTileButtonRef = useRef<HTMLButtonElement>(null);
   const addTilePanelRef = useRef<HTMLFormElement>(null);
+  const tableauRef = useRef<HTMLDivElement>(null);
   const customizationWasOpenRef = useRef(false);
   const closeCustomization = useCallback((restoreFocus = false) => {
     setCustomizing(false);
@@ -118,10 +64,28 @@ export function NewTabPage() {
     return () => window.clearTimeout(timer);
   }, []);
   useEffect(() => {
-    if (!removedTile) return;
+    // While an undo runs, hold the countdown: a failed attempt re-arms it
+    // when `undoing` clears.
+    if (!removedTile || undoing) return;
     const timer = window.setTimeout(() => setRemovedTile(null), 7000);
     return () => window.clearTimeout(timer);
-  }, [removedTile]);
+  }, [removedTile, undoing]);
+  useEffect(() => {
+    if (!moveError) return;
+    const timer = window.setTimeout(() => setMoveError(null), 7000);
+    return () => window.clearTimeout(timer);
+  }, [moveError]);
+  // Another open new-tab page changed the saved layout: follow it, so the
+  // settings stay the same across pages. The `storage` event fires only in
+  // other documents, never in the one that wrote.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== TABLEAU_LAYOUT_KEY) return;
+      setLayout(parseLayoutJson(event.newValue));
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
   useEffect(() => {
     const justOpened = customizing && !customizationWasOpenRef.current;
     customizationWasOpenRef.current = customizing;
@@ -134,6 +98,10 @@ export function NewTabPage() {
   useEffect(() => {
     document.title = t("page.new_tab.title");
     send({ cmd: "get_state" }).then((next) => {
+      // Outside the browser (plain Vite dev) there is no host and the reply
+      // is empty: keep the page usable without a state instead of throwing
+      // on the missing settings.
+      if (!next.settings) return;
       applyAppearance(next.settings.appearance);
       setState(next);
     });
@@ -187,6 +155,24 @@ export function NewTabPage() {
       .filter((tab) => favoriteShows(state.sidebar, tab, state.active_space))
       .filter((tab) => /^https?:\/\//i.test(tab.url));
   }, [state, isPrivate]);
+  // Yandex's compact Tableau reveals the remaining tiles by scrolling up;
+  // keep the explicit button as a discoverable alternative for touch and
+  // keyboard users. React registers `wheel` as a passive listener, where
+  // preventDefault is refused and the page would scroll along, so this is a
+  // native non-passive listener on the Tableau itself.
+  useEffect(() => {
+    const node = tableauRef.current;
+    if (!node) return;
+    const onWheel = (event: WheelEvent) => {
+      if (!expandsOnWheel(layout.view, tableauExpanded, customizing, tiles.length, event.deltaY)) return;
+      event.preventDefault();
+      setTableauExpanded(true);
+    };
+    node.addEventListener("wheel", onWheel, { passive: false });
+    return () => node.removeEventListener("wheel", onWheel);
+    // The div itself unmounts when the Tableau is hidden or a private space
+    // is open, so those toggle the listener with the rest.
+  }, [layout.view, layout.showTableau, tableauExpanded, customizing, tiles.length, isPrivate]);
   const clearSearch = () => {
     setQuery("");
     searchInputRef.current?.focus();
@@ -207,7 +193,9 @@ export function NewTabPage() {
     setTileAddress("");
     setTileTitle("");
     setTileError(null);
-    addTileButtonRef.current?.focus();
+    // The add tile only exists while customizing; from the tile menu alone
+    // fall back to the customize button so focus does not drop to the body.
+    (addTileButtonRef.current ?? customizeButtonRef.current)?.focus();
     try {
       await send({ cmd: "move_tab", id: tab.id, space: activeSpace.id, section: "today", index: 0 });
       setRemovedTile({ url: tab.url, displayTitle: tab.title || hostOf(tab.url), title: tab.custom_title ? tab.title : undefined, profileId: activeSpace.profile_id, favoriteIndex: Math.max(0, state?.sidebar.favorite_list.findIndex((favorite) => favorite.id === tab.id) ?? 0) });
@@ -216,14 +204,20 @@ export function NewTabPage() {
     }
   };
   const undoRemoveTile = async () => {
-    if (!removedTile) return;
+    if (!removedTile || undoing) return;
+    setUndoing(true);
     try {
       const added = await send({ cmd: "add_favorite", url: removedTile.url, profile: { id: removedTile.profileId }, title: removedTile.title });
-      await send({ cmd: "move_favorite", id: added.id, index: removedTile.favoriteIndex });
+      // Favorites may have changed since the removal: the original index can
+      // now sit past the end of the list, so restore clamped into it.
+      const length = state?.sidebar.favorite_list.length ?? removedTile.favoriteIndex;
+      await send({ cmd: "move_favorite", id: added.id, index: clampRestoreIndex(removedTile.favoriteIndex, length) });
       (addTileButtonRef.current ?? customizeButtonRef.current)?.focus();
       setRemovedTile(null);
     } catch {
       // Keep the undo available so the user can retry while it is still visible.
+    } finally {
+      setUndoing(false);
     }
   };
   const openTileMenu = (event: React.MouseEvent, tab: TabItem) => {
@@ -253,26 +247,31 @@ export function NewTabPage() {
     const rect = event.currentTarget.getBoundingClientRect();
     setTileMenu({ id: tab.id, x: event.clientX || rect.right, y: event.clientY || rect.top, items });
   };
-  function reorderTile(id: string, targetId: string, side: "before" | "after") {
-    if (!state || id === targetId) return;
+  function reorderTile(id: string, targetId: string, side: TileSide) {
+    if (!state) return;
     // Favorite order is shared across spaces and profiles. Anchor the moved
     // tile to the target's position in that full order, not just the visible
-    // subset on this Tableau.
+    // subset on this Tableau (favoriteOrder.ts keeps that math testable).
     const fullOrder = state.sidebar.favorite_list.map((tab) => tab.id);
-    const originalIndex = fullOrder.indexOf(id);
-    const order = fullOrder.filter((tileId) => tileId !== id);
-    const targetIndex = order.indexOf(targetId);
-    if (originalIndex < 0 || targetIndex < 0) return;
-    const index = targetIndex + (side === "after" ? 1 : 0);
-    if (index === originalIndex) return;
-    const visibleOrder = tiles.filter((tile) => tile.id !== id);
-    const visibleTarget = visibleOrder.findIndex((tile) => tile.id === targetId);
+    const index = moveIndexInFullOrder(fullOrder, id, targetId, side);
+    if (index == null) return;
+    const visibleOrder = tiles.filter((tile) => tile.id !== id).map((tile) => tile.id);
+    const position = visiblePosition(visibleOrder, targetId, side);
     const moved = tiles.find((tile) => tile.id === id);
-    void send({ cmd: "move_favorite", id, index });
-    if (visibleTarget >= 0 && moved) {
-      const position = visibleTarget + (side === "after" ? 2 : 1);
-      setReorderAnnouncement(t("page.new_tab.tile_moved", { title: moved.title || hostOf(moved.url), position, count: tiles.length }));
-    }
+    void send({ cmd: "move_favorite", id, index }).then(
+      () => {
+        setMoveError(null);
+        if (position != null && moved) {
+          setReorderAnnouncement(t("page.new_tab.tile_moved", { title: moved.title || hostOf(moved.url), position, count: tiles.length }));
+        }
+      },
+      () => {
+        // The tile stays where it was; say so instead of leaving the
+        // announcement silent or claiming a move that did not happen.
+        setReorderAnnouncement("");
+        setMoveError(t("page.new_tab.move_failed"));
+      },
+    );
   }
   const addTile = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -319,7 +318,13 @@ export function NewTabPage() {
     setTileError(null);
   };
   useEffect(() => {
+    // The menu and drag state name tiles of the space that was current;
+    // they must not survive a switch to another space.
     setTableauExpanded(false);
+    setTileMenu(null);
+    setDraggedTile(null);
+    setTileDrop(null);
+    setMoveError(null);
   }, [state?.active_space]);
   useEffect(() => {
     if (!isPrivate) return;
@@ -330,12 +335,13 @@ export function NewTabPage() {
     setTileTitle("");
     setTileError(null);
     setReorderAnnouncement("");
+    setMoveError(null);
     setTileMenu(null);
   }, [isPrivate, state?.active_space]);
   const updateLayout = (patch: Partial<TableauLayout>) => {
     setLayout((current) => {
       const next = { ...current, ...patch };
-      try { localStorage.setItem(TABLEAU_LAYOUT_KEY, JSON.stringify(next)); } catch { /* Keep the page usable if storage is unavailable. */ }
+      try { localStorage.setItem(TABLEAU_LAYOUT_KEY, serializeLayout(next)); } catch { /* Keep the page usable if storage is unavailable. */ }
       return next;
     });
   };
@@ -426,6 +432,7 @@ export function NewTabPage() {
         {!isPrivate && layout.showTableau && (
           <section className="newtab-tableau-wrap" aria-label={t("page.new_tab.tableau")}>
             <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{reorderAnnouncement}</span>
+            {moveError && <p className="newtab-add-error" role="alert">{moveError}</p>}
             {tiles.length === 0 && (
               <div className="newtab-empty">
                 <span>{t("page.new_tab.empty_tableau")}</span>
@@ -438,18 +445,10 @@ export function NewTabPage() {
               </div>
             )}
             <div
+              ref={tableauRef}
               className="newtab-tableau"
               data-size={layout.size}
               data-width={layout.width}
-              onWheel={(event) => {
-                // Yandex's compact Tableau reveals the remaining tiles by
-                // scrolling up; keep the explicit button as a discoverable
-                // alternative for touch and keyboard users.
-                if (layout.view === "compact" && !tableauExpanded && !customizing && tiles.length > COMPACT_TABLEAU_TILES && event.deltaY < -4) {
-                  event.preventDefault();
-                  setTableauExpanded(true);
-                }
-              }}
             >
               {visibleTiles.map((tab) => (
                 <div key={tab.id} className="newtab-tile-item" data-editing={customizing || undefined}>
@@ -723,10 +722,10 @@ export function NewTabPage() {
           </button>
         </>
       )}
-      {removedTile && (
+      {!isPrivate && removedTile && (
         <div className="newtab-undo-toast">
           <span role="status" aria-live="polite">{t("page.new_tab.tile_removed", { title: removedTile.displayTitle })}</span>
-          <button type="button" className="btn sm ghost" onClick={() => void undoRemoveTile()}>{t("page.new_tab.undo")}</button>
+          <button type="button" className="btn sm ghost" disabled={undoing} onClick={() => void undoRemoveTile()}>{t("page.new_tab.undo")}</button>
         </div>
       )}
       {tileMenu && <ContextMenu x={tileMenu.x} y={tileMenu.y} items={tileMenu.items} onClose={() => setTileMenu(null)} />}

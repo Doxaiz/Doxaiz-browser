@@ -160,13 +160,13 @@ Settings.
 ## New tab page
 
 An extension can replace Chromium's new tab page (`chrome_url_overrides.newtab`
-in its manifest, as Momentum, Bonjourr or Tabliss do). Magnetite has no new
-tab page: New Tab opens the command bar (`command-bar.md`). Settings → Tabs
-and archive → "New Tab opens" offers the extension's page instead.
+in its manifest, as Momentum, Bonjourr or Tabliss do). Doxaiz has its own
+new tab page (`new-tab.md`); Settings → Tabs and archive → "New Tab opens"
+offers the extension's page instead.
 
 - The choice shows while the profile of a space (other than the private
   one) has such an extension:
-  "Command bar" (the default) or the extension's name. With different ones
+  "New tab page" (the default) or the extension's name. With different ones
   in different profiles the second choice is "Extension's page", and the
   line below names each with its profile ("Momentum in Main, Bonjourr in
   Work").
@@ -180,19 +180,19 @@ and archive → "New Tab opens" offers the extension's page instead.
   names the page New Tab then opens.
 - A tab an extension asks for without an address (`chrome.tabs.create({})`)
   follows the choice: with the extension chosen it opens that page as a
-  Today tab, with "Command bar", or where the profile has no such
+  Today tab, with "New tab page", or where the profile has no such
   extension, it opens nothing. An explicit `about:blank` opens nothing
   either way.
-- A space whose profile has no such extension, and the private space, keep
-  the command bar: Chromium shows no extension's page as a private
-  profile's new tab page either. `Cmd+L` and a click on the address open the
-  command bar whatever the choice.
+- A space whose profile has no such extension, and the private space, open
+  Doxaiz's new tab page (`new-tab.md`): Chromium shows no extension's page
+  as a private profile's new tab page either. `Cmd+L` and a click on the
+  address open the command bar whatever the choice.
 - The tab shows the extension's icon, and the address row the page's title,
   as for the extension's other pages.
-- Removing the extension hides the choice, which stays: New Tab opens the
-  command bar until such an extension is there again.
-- Chromium's own new tab page is not offered: the command bar takes its
-  place.
+- Removing the extension hides the choice, which stays: New Tab opens
+  Doxaiz's new tab page until such an extension is there again.
+- Chromium's own new tab page is not offered: Doxaiz's own takes its place
+  (`new-tab.md`).
 
 ## Checked extensions
 

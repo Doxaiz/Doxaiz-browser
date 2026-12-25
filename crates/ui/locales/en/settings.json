@@ -309,9 +309,9 @@
       "title": "Getting around",
       "new_tab_opens": {
         "label": "New Tab opens",
-        "hint": "The command bar, or the new tab page of {name} as a Today tab. The private space, and spaces whose profile does not have {name}, keep the command bar.",
-        "hint_several": "The command bar, or as a Today tab the new tab page of the extension in the space's profile: {names}. The private space, and spaces whose profile has none, keep the command bar.",
-        "command_bar": "Command bar",
+        "hint": "Doxaiz's new tab page, or the new tab page of {name} as a Today tab. The private space, and spaces whose profile does not have {name}, open Doxaiz's new tab page.",
+        "hint_several": "Doxaiz's new tab page, or as a Today tab the new tab page of the extension in the space's profile: {names}. The private space, and spaces whose profile has none, open Doxaiz's new tab page.",
+        "command_bar": "New tab page",
         "extension": "Extension's page",
         "named_in": "{name} in {profile}"
       },

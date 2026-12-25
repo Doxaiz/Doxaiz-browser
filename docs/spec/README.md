@@ -14,6 +14,7 @@ labels say so.
 | [first-start.md](first-start.md) | the welcome page: what a new installation asks before it does anything |
 | [global-privacy-control.md](global-privacy-control.md) | The signal that tells websites not to sell or share the user's data: header and page property |
 | [sidebar.md](sidebar.md) | layout, favorites, pinned and Today tabs, folders, hiding |
+| [new-tab.md](new-tab.md) | the built-in new tab page: search, clock and date, quick links, the Tableau and its settings |
 | [spaces.md](spaces.md) | spaces, profiles and how sites are kept apart |
 | [command-bar.md](command-bar.md) | addresses, search, site search, open tabs, bookmarks, history, the archive and commands in one input |
 | [archive.md](archive.md) | closing a tab, auto-archive, restoring |
