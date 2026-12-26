@@ -47,14 +47,18 @@ COPY_BUFFER = 1024 * 1024
 
 # These expressions look for evidence in strings, not for a codec capability.
 # Keep the H.264 encoder expression separate: a decoder-related string is not
-# evidence that an encoder was compiled in.
+# evidence that an encoder was compiled in.  The tokens deliberately do not
+# require a trailing word boundary: H264Encoder, AACDecoder and HEVCDecoder
+# are common spellings in native symbol/string tables.
+H264_STRING = r"(?:\bh[._ -]?264|\bavc1|\bavc(?=[._ -]?(?:decoder|encoder)\b)|\bavc\b)"
+AAC_STRING = r"(?:\baac|\bmp4a|mpeg[._ -]?4[._ -]?aac)"
+HEVC_STRING = r"(?:\bhevc|\bh[._ -]?265|\bh265)"
 CODEC_PATTERNS = {
-    "H.264": re.compile(r"\bh[._ -]?264\b|\bavc1\b|\bavc\b", re.IGNORECASE),
-    "AAC": re.compile(r"\baac\b|\bmp4a\b|mpeg[._ -]?4[._ -]?aac", re.IGNORECASE),
-    "HEVC": re.compile(r"\bhevc\b|\bh[._ -]?265\b|\bh265\b", re.IGNORECASE),
+    "H.264": re.compile(H264_STRING, re.IGNORECASE),
+    "AAC": re.compile(AAC_STRING, re.IGNORECASE),
+    "HEVC": re.compile(HEVC_STRING, re.IGNORECASE),
     "H.264 encoder": re.compile(
-        r"(?:\bh[._ -]?264\b|\bavc1\b|\bavc\b).{0,160}encod|"
-        r"encod.{0,160}(?:\bh[._ -]?264\b|\bavc1\b|\bavc\b)",
+        H264_STRING + r".{0,160}encod|encod.{0,160}(?:" + H264_STRING + r")",
         re.IGNORECASE,
     ),
 }
