@@ -71,10 +71,23 @@ check_layout() {
   [[ ! -e $dir/magnetite-patches.txt ]] || die "the official CEF archive unexpectedly contains Magnetite patches"
   grep -qF "#define CEF_VERSION \"$CEF_VERSION\"" "$dir/include/cef_version.h" ||
     die "the unpacked CEF version does not match $CEF_VERSION"
-  [[ -f $dir/CREDITS.html && -f $dir/CMakeLists.txt && -d $dir/cmake && -d $dir/libcef_dll && -d $dir/locales ]] ||
-    die "the official CEF layout is incomplete (notices, wrapper files or locales are missing)"
+  [[ -f $dir/CREDITS.html && -f $dir/CMakeLists.txt && -d $dir/cmake && -d $dir/libcef_dll ]] ||
+    die "the official CEF layout is incomplete (notices or wrapper files are missing)"
   case $(host_os) in
-    macos) [[ -d "$dir/Chromium Embedded Framework.framework" ]] || die "the official macOS CEF framework is missing" ;;
+    macos)
+      [[ -d "$dir/Chromium Embedded Framework.framework" ]] ||
+        die "the official macOS CEF framework is missing"
+      # cef-dll-sys keeps macOS resources inside the framework. Only
+      # Linux and Windows have a separate Resources directory to flatten.
+      [[ -d "$dir/Chromium Embedded Framework.framework/Resources" ]] ||
+        die "the official macOS CEF framework Resources directory is missing"
+      ;;
+    linux | windows)
+      [[ -d $dir/locales ]] ||
+        die "the official CEF layout is incomplete (locales are missing)"
+      ;;
+  esac
+  case $(host_os) in
     linux) [[ -f $dir/libcef.so ]] || die "the official Linux CEF library is missing" ;;
     windows) [[ -f $dir/libcef.dll ]] || die "the official Windows CEF library is missing" ;;
   esac
