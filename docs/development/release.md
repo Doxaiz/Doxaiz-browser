@@ -70,10 +70,11 @@ and Windows so binding and patch-related regressions are visible separately.
 Every package contains `CEF-BUILD.txt`, generated from the actual CEF
 `archive.json` and `include/cef_version.h`, next to `THIRD_PARTY_NOTICES.md`
 and the platform's `CREDITS.html`. The official flavour is intended to omit
-bundled H.264/AAC/HEVC software decoders and the H.264 encoder; the real
-archive's codec and `CREDITS.html` contents still require verification. It
-does not remove Magnetite-independent CEF/Chromium notices, LGPL/MPL source
-duties or the need for manual codec/extension/Wayland checks. Its Chromium `.100` is older than
+bundled H.264/AAC/HEVC software decoders and the H.264 encoder. CI's archive
+audit collects hash, layout, `CREDITS.html`, and native-string evidence, but
+manual codec-capability and legal review are still required. It does not remove
+Magnetite-independent CEF/Chromium notices, LGPL/MPL source duties or the need
+for manual codec/extension/Wayland checks. Its Chromium `.100` is older than
 the Magnetite pin; review the missing security fixes before a stable
 official-flavour release. This is an engineering policy, not legal or patent
 clearance. See

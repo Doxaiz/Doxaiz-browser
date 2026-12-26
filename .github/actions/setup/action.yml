@@ -10,7 +10,7 @@ inputs:
       magnetite keeps the patched CEF with proprietary codecs for upstream
       compatibility tests; official selects the pinned official fallback
       intended to omit H.264, AAC and HEVC software codecs for Doxaiz public
-      builds. The real archive's codec contents still require verification.
+      builds. CI's archive audit collects evidence; manual codec/legal review remains.
     required: false
     default: magnetite
 
@@ -89,8 +89,8 @@ runs:
         key: cef-${{ runner.os }}-${{ runner.arch }}-${{ steps.cef.outputs.version }}-${{ hashFiles('scripts/cef.sh') }}
 
     # Keep the patched upstream build for compatibility tests. Public Doxaiz
-    # builds opt into the official CEF fallback instead; its intended codec
-    # set and CREDITS.html contents still require archive verification.
+    # builds opt into the official CEF fallback instead; the separate archive
+    # audit collects codec/CREDITS evidence, while manual review remains open.
     - if: inputs.cef_flavor == 'magnetite'
       name: Magnetite's CEF build
       shell: bash

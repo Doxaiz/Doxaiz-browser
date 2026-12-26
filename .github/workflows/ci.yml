@@ -124,6 +124,9 @@ jobs:
     name: Official CEF archive audit (Ubuntu)
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    permissions:
+      contents: read
+      checks: write
     defaults:
       run:
         shell: bash
@@ -155,6 +158,16 @@ jobs:
           path: ${{ runner.temp }}/cef-official-audit
           if-no-files-found: error
           retention-days: 14
+      # The artifact ZIP redirects to Azure storage, which some local clients
+      # cannot reach.  Mirror a bounded, API-readable copy into this check run
+      # as a convenience.  This is best-effort and never changes the audit or
+      # the uploaded artifact; fork PRs may not have Checks write permission.
+      - name: Publish audit report through Checks API
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/cef_audit_check.py --report-dir "$RUNNER_TEMP/cef-official-audit"
 
   # On the active Doxaiz branch only, and only after the same workflow's
   # Rust, UI and dependency checks pass, stage a collaborator-only draft.

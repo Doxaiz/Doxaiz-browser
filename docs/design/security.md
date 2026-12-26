@@ -436,6 +436,13 @@ flavour. Before a stable official-flavour release, review and apply the
 missing Chromium security fixes or move to a separately reviewed newer
 CEF/bindings pair; do not treat the official fallback as security-equivalent.
 
+The preliminary source-history review is recorded in
+[`docs/development/official-cef-review.md`](../development/official-cef-review.md).
+GitHub's comparison of Chromium `156.0.8078.100...156.0.8078.147` reports 449
+commits ahead and none behind, including explicit UAF and out-of-bounds fixes.
+That is enough to reject security equivalence, but not to replace the full
+CVE, CEF-patch, and backport review required before a stable release.
+
 - Magnetite is built on one Chromium branch at a time: the branch of
   Chrome's Extended Stable channel (Windows and macOS), which CEF supports.
   Chrome's Stable channel moves to newer branches in between. A fix that

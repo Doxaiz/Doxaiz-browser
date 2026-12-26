@@ -9,11 +9,14 @@
 
 This is an engineering review, not legal advice.
 
-Verification status: this checkout checked the official archive name and
-SHA-256 sidecars, but did not download the official binary or Chromium source
-archives. Codec omission and the contents of the official `CREDITS.html` are
-therefore open archive-verification gates, not verified facts. `CEF-BUILD.txt`
-identifies the selected input; it does not prove its codec set.
+Verification status: the CI `cef-archive-audit` job downloads all five pinned
+official binary archives, verifies their SHA-256 values, inventories their
+layouts, preserves each `CREDITS.html`, and records native codec-related
+strings. Its artifact is evidence for review, not proof of codec capability or
+absence. The Chromium source archive and corresponding-source access have not
+been downloaded or verified here. Legal/patent review and manual codec tests
+remain open. `CEF-BUILD.txt` identifies the selected input; it does not prove
+its codec set. See [`docs/development/official-cef-review.md`](../development/official-cef-review.md).
 
 ## CEF flavours and the 2026-12-24 distribution policy
 
@@ -26,9 +29,10 @@ There are now two explicitly supported CEF inputs; they are not interchangeable:
   mode): the pinned official CEF 156.0.31 / Chromium 156.0.8078.100
   distribution, selected as the unpatched fallback intended to omit the
   bundled H.264/AAC/HEVC software decoders and H.264 encoder. The full archive
-  names and SHA-256 values are in the script; the real archive's codec and
-  `CREDITS.html` contents still need verification. This policy is intended to
-  avoid those specific proprietary components in future Doxaiz packages. It is an
+  names and SHA-256 values are in the script. CI collects archive, layout,
+  `CREDITS.html`, and native-string evidence, but manual capability and legal
+  review remain necessary. This policy is intended to avoid those specific
+  proprietary components in future Doxaiz packages. It is an
   engineering decision, **not legal or patent clearance** and not a determination
   of distribution or licensing obligations; it does not change the already
   published `v0.1.0` assets. The historical `v0.1.0` source record is preserved
@@ -211,9 +215,11 @@ the H.264, AAC and HEVC decoders and the H.264 encoder are on
 (`proprietary_codecs`, `ffmpeg_branding=Chrome`), and CEF carries Magnetite's
 patches (`patches/`). The **Official** input is the unmodified official CEF
 archive pinned by `scripts/cef-official.sh`; it is intended to have neither
-those proprietary software codecs nor Magnetite's patches. The actual archive
-must be inspected to confirm that codec set. This is a technical distribution
-choice, not a claim that all patent or licence questions are settled.
+those proprietary software codecs nor Magnetite's patches. The CI archive
+audit inspects the real archives and preserves their `CREDITS.html`; manual
+codec-capability and legal review must still confirm the shipped result. This
+is a technical distribution choice, not a claim that all patent or licence
+questions are settled.
 
 For the licences this changes two things:
 
