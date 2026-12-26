@@ -4,6 +4,8 @@
 # the Chromium version and CEF build the release is built on.
 #
 #   scripts/release/release-notes.sh <version> <folder> >> notes.md
+# The default is the official pin for future Doxaiz builds. Set
+# CEF_FLAVOR=magnetite for a package built with the patched compatibility input.
 #
 # <folder> holds the release's packages (Doxaiz-<version>-macos-<arch>.dmg,
 # Doxaiz-<version>-linux-<arch>.AppImage, Doxaiz-<version>-windows-<arch>-setup.exe ...). A system without a package gets
@@ -17,6 +19,7 @@ version="${1:?usage: release-notes.sh <version> <folder>}"
 dir="${2:?usage: release-notes.sh <version> <folder>}"
 repo="$(repo_slug)"
 base="https://github.com/$repo/releases/download/v$version"
+cef_flavor="${CEF_FLAVOR:-official}"
 
 # A table row for one system: row <system> <file name without extension>
 # <extension> <label> [<extension> <label>]... Prints nothing when none of
@@ -56,10 +59,19 @@ for arch in x86_64 aarch64; do
 done
 [[ -n $mac$linux$windows ]] || die "no packages of version $version in $dir"
 
-# The CEF build scripts/cef.sh pins: "156.0.31+ge603d97+chromium-156.0.8078.122".
-cef="$(sed -n 's/^NAME="cef_binary_\(.*\)"$/\1/p' "$ROOT/scripts/cef.sh")"
-cef_release="$(sed -n 's/^RELEASE=//p' "$ROOT/scripts/cef.sh")"
-[[ $cef == *+chromium-* && -n $cef_release ]] || die "no CEF build pinned in scripts/cef.sh"
+# The CEF build used for this package. Read both pins from their scripts so a
+# CEF update cannot leave the release notes describing another binary.
+if [[ $cef_flavor == official ]]; then
+  cef="$(sed -n "s/^CEF_VERSION='\\(.*\\)'$/\\1/p" "$ROOT/scripts/cef-official.sh")"
+  cef_release='official'
+  [[ $cef == *+chromium-* ]] || die "no CEF build pinned in scripts/cef-official.sh"
+elif [[ $cef_flavor == magnetite ]]; then
+  cef="$(sed -n 's/^NAME="cef_binary_\(.*\)"$/\1/p' "$ROOT/scripts/cef.sh")"
+  cef_release="$(sed -n 's/^RELEASE=//p' "$ROOT/scripts/cef.sh")"
+  [[ $cef == *+chromium-* && -n $cef_release ]] || die "no CEF build pinned in scripts/cef.sh"
+else
+  die "CEF_FLAVOR must be magnetite or official, not $cef_flavor"
+fi
 
 printf '## Install\n\n| System | Packages |\n| --- | --- |\n'
 if [[ -n $mac ]]; then printf '%s\n' "$mac"; fi
@@ -78,4 +90,8 @@ fi
 echo
 echo "\`SHA256SUMS\` lists the checksums of all packages."
 echo
-echo "Built on Chromium ${cef#*+chromium-} (CEF ${cef%%+*}, [Magnetite's CEF build $cef_release](https://github.com/magnetite-browser/magnetite-cef/releases/tag/$cef_release))."
+if [[ $cef_flavor == official ]]; then
+  echo "Built on Chromium ${cef#*+chromium-} (CEF ${cef%%+*}, [official CEF distribution](https://cef-builds.spotifycdn.com/index.html)). The official route is selected as the unpatched distribution intended to omit bundled proprietary H.264/AAC/HEVC software codecs and the H.264 encoder; verify the actual archive's codec and CREDITS.html contents. The official and Magnetite pins are independent; review security fixes before a stable release. This is not legal or patent clearance."
+else
+  echo "Built on Chromium ${cef#*+chromium-} (CEF ${cef%%+*}, [Magnetite's CEF build $cef_release](https://github.com/magnetite-browser/magnetite-cef/releases/tag/$cef_release))."
+fi

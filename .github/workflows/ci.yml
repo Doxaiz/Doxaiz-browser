@@ -27,11 +27,14 @@ env:
 
 jobs:
   rust:
-    name: Rust (${{ matrix.os }})
+    name: Rust (${{ matrix.os }}, ${{ matrix.cef_flavor }} CEF)
     strategy:
       fail-fast: false
       matrix:
         os: [macos-15, ubuntu-24.04, windows-latest]
+        # Keep the patched upstream build in the matrix as well as the
+        # official Doxaiz build: the latter has no Magnetite CEF patches.
+        cef_flavor: [magnetite, official]
     runs-on: ${{ matrix.os }}
     # A stuck build must not run for GitHub's six hours.
     timeout-minutes: 90
@@ -46,6 +49,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+        with:
+          cef_flavor: ${{ matrix.cef_flavor }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # Keep checks separate so a failure identifies its stage in the Actions UI.
       - name: Rust formatting
@@ -66,7 +71,7 @@ jobs:
         run: scripts/test.sh test
       # Two devices syncing through the real server, which keeps its data in
       # Postgres (the image magnetite-sync's compose.yml pins).
-      - if: runner.os == 'Linux'
+      - if: runner.os == 'Linux' && matrix.cef_flavor == 'magnetite'
         name: Sync through a real server
         run: |
           docker run --detach --rm --name postgres --publish 127.0.0.1:5432:5432 \
@@ -80,7 +85,7 @@ jobs:
             cargo test --locked -p magnetite --lib two_devices -- --ignored
       # One platform is enough: the notices list no per-platform build
       # packages.
-      - if: runner.os == 'macOS'
+      - if: runner.os == 'macOS' && matrix.cef_flavor == 'magnetite'
         run: scripts/test.sh notices
 
   ui:
@@ -132,6 +137,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+        with:
+          cef_flavor: official
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Build Windows x64 installer and portable ZIP
         run: |
@@ -164,7 +171,12 @@ jobs:
           - Contents: Windows x64 portable ZIP, installer, and SHA-256 checksums.
           - The installer has not been manually tested on Windows 10 x64. Manual installation, upgrade, uninstall, profile-isolation, and smoke checks are still required.
           - Unsigned development build; do not use for sensitive accounts or production browsing.
-          - This draft does not satisfy the project's public-release gates for branding, licensing, or codec-risk review.
+          - This draft uses the official CEF fallback, intended to omit
+            bundled proprietary software codecs; verify the actual archive's
+            codec and CREDITS.html contents. It does not satisfy the project's
+            manual codec/extension checks or the remaining branding and legal
+            release gates. The official and Magnetite pins are independent;
+            review security fixes before a stable release.
           EOF
           gh release create "$tag" \
             "$dist/Doxaiz-$VERSION-windows-x86_64.zip" \

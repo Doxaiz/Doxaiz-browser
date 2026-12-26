@@ -4,6 +4,16 @@ description: >-
   Node and pnpm for the sidebar UI, and a cache of the CEF download.
   Run it after actions/checkout; use `shell: bash` in the job.
 
+inputs:
+  cef_flavor:
+    description: >-
+      magnetite keeps the patched CEF with proprietary codecs for upstream
+      compatibility tests; official selects the pinned official fallback
+      intended to omit H.264, AAC and HEVC software codecs for Doxaiz public
+      builds. The real archive's codec contents still require verification.
+    required: false
+    default: magnetite
+
 runs:
   using: composite
   steps:
@@ -57,18 +67,45 @@ runs:
       id: cef
       shell: bash
       run: |
-        echo "CEF_PATH=$RUNNER_TEMP/cef" >>"$GITHUB_ENV"
+        case "${{ inputs.cef_flavor }}" in
+          magnetite | official) ;;
+          *) echo "::error::Unsupported cef_flavor '${{ inputs.cef_flavor }}'; use magnetite or official" >&2; exit 1 ;;
+        esac
+        if [[ "${{ inputs.cef_flavor }}" == official ]]; then
+          cef_path="$RUNNER_TEMP/cef-official"
+        else
+          cef_path="$RUNNER_TEMP/cef"
+        fi
+        echo "CEF_PATH=$cef_path" >>"$GITHUB_ENV"
         version="$(grep -A1 '^name = "cef-dll-sys"$' Cargo.lock | sed -n 's/^version = "\(.*\)"$/\1/p')"
         echo "version=$version" >>"$GITHUB_OUTPUT"
 
     # Only the downloaded archive: the build unpacks it again, which also
     # makes cef-dll-sys copy the runtime files next to fresh binaries.
-    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+    - if: inputs.cef_flavor == 'magnetite'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ runner.temp }}/cef/*/*.tar.bz2
         key: cef-${{ runner.os }}-${{ runner.arch }}-${{ steps.cef.outputs.version }}-${{ hashFiles('scripts/cef.sh') }}
 
-    # Every runner builds with Magnetite's own CEF build (codecs, patches).
-    - name: Magnetite's CEF build
+    # Keep the patched upstream build for compatibility tests. Public Doxaiz
+    # builds opt into the official CEF fallback instead; its intended codec
+    # set and CREDITS.html contents still require archive verification.
+    - if: inputs.cef_flavor == 'magnetite'
+      name: Magnetite's CEF build
       shell: bash
       run: scripts/cef.sh "$CEF_PATH"
+
+    # The official archive is pinned by full version and SHA-256 in this
+    # script. Unlike an unversioned download, it cannot silently select a
+    # different Chromium build with the same short CEF version.
+    - if: inputs.cef_flavor == 'official'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/cef-official/archive/*.tar.bz2
+        key: cef-official-${{ runner.os }}-${{ runner.arch }}-${{ steps.cef.outputs.version }}-${{ hashFiles('scripts/cef-official.sh') }}
+
+    - if: inputs.cef_flavor == 'official'
+      name: Official CEF fallback (archive verification required)
+      shell: bash
+      run: scripts/cef-official.sh "$CEF_PATH" >/dev/null

@@ -13,24 +13,43 @@ scripts/build.sh --help       # --no-archive, --skip-ui, --out DIR
 
 The first build downloads CEF (Chromium Embedded Framework): 350 MB and more,
 several GB unpacked. Set `CEF_PATH` to a folder outside the checkout to keep
-one copy for all builds and checkouts:
+one copy for all builds and checkouts. There are two explicit, pinned CEF
+flavours; do not silently mix them:
 
-```sh
-export CEF_PATH="$HOME/.local/share/cef"
-```
+- **Magnetite** keeps the patched upstream build with the proprietary
+  H.264/AAC/HEVC software codecs. It is used for the already published
+  `v0.1.0` prerelease and for upstream compatibility tests:
 
-The official CEF builds come without the H.264, AAC and HEVC decoders.
-Releases and CI use [Magnetite's own CEF
-build](https://github.com/magnetite-browser/magnetite-cef) instead, which
-has them and our patches. `scripts/cef.sh` fetches it,
-checks its hash and unpacks it:
+  ```sh
+  export CEF_PATH="$(scripts/cef.sh "$HOME/.local/share/magnetite-cef")"
+  ```
 
-```sh
-export CEF_PATH="$(scripts/cef.sh "$HOME/.local/share/magnetite-cef")"
-```
+- **Official** is the Doxaiz fallback for future public builds. It uses the
+  exact official CEF `156.0.31+ge603d97+chromium-156.0.8078.100` archive and
+  verifies its pinned SHA-256. The route is intended to omit Magnetite's
+  patches and the bundled proprietary software codecs; inspect the real
+  archive to confirm that codec set:
 
-Without that, the build uses the official CEF, which lacks those formats
-and our patches.
+  ```sh
+  export CEF_PATH="$(scripts/cef-official.sh "$HOME/.local/share/cef-official")"
+  ```
+
+If `CEF_PATH` is unset, `scripts/build.sh` and the Rust `clippy`/`test` stages
+of `scripts/test.sh` resolve the official pin automatically in the user cache.
+Set `CEF_FLAVOR=magnetite` to opt into the patched input, or set `CEF_PATH` to
+the output of one of the scripts above. An explicitly supplied `CEF_PATH` is
+used as provided; it must identify the intended distribution rather than a
+cache root. The pin scripts check the CEF version against `Cargo.lock`; a CEF
+update also requires reviewing the pinned `cef-rs` bindings (ADR-0001). The
+official and Magnetite archives have the same CEF commit but different
+Chromium patch versions. CI builds and tests both flavours on macOS, Linux and
+Windows.
+Official CEF is not a drop-in replacement for Magnetite's patches: extension
+Manifest V2 and some tab/window behaviour, native Wayland and other
+patch-dependent functions need manual checks. The official build also does
+not remove CEF/Chromium notices or corresponding-source duties, and this
+codec choice is not legal or patent clearance. See
+[`docs/legal/license-compatibility.md`](../legal/license-compatibility.md).
 
 All systems need [Rust](https://rustup.rs) (`rust-toolchain.toml` picks the
 version), CMake, Ninja, git, Node 22 and pnpm 10 (`corepack enable`, or
@@ -101,14 +120,19 @@ Never run with `--no-sandbox`.
 
 From macOS (or anywhere with Podman or Docker), build and test for Linux in a
 container: `scripts/linux-container.sh build` or `scripts/linux-container.sh test`.
+The container uses the official pin by default and keeps its CEF cache in the
+`magnetite-linux-cef` volume; use `CEF_FLAVOR=magnetite` for the compatibility
+flavour. It does not pass an unresolved host `CEF_PATH` into the container.
 
 In a Wayland session Magnetite runs as a Wayland client if its CEF has
 Magnetite's Wayland patch (`docs/adr/0012-wayland.md`): the package then
 holds `magnetite-patches.txt`, from Magnetite's CEF build, which names it.
-The Linux releases have it. With the official CEF (a build without
-`scripts/cef.sh`) it runs as an X11 client, through
-XWayland, and `--ozone-platform=wayland` stops it at the first page; a
-session without XWayland therefore needs Magnetite's CEF.
+The Magnetite Linux builds have it. With the official CEF pinned by
+`scripts/cef-official.sh` there is no such patch file: the app runs as an X11
+client through XWayland, and `--ozone-platform=wayland` stops it at the first
+page; a session without XWayland therefore needs Magnetite's CEF. This is a
+known compatibility limitation of the official fallback, not a hidden
+behaviour change.
 `--ozone-platform=x11` or `=wayland` picks one by hand. To test
 either without a desktop, `scripts/wayland-test.sh` runs a container build in
 a headless Wayland session:

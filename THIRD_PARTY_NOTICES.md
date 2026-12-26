@@ -88,37 +88,56 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## Shipped with the app (macOS, Windows, Linux)
 
-- **CEF and Chromium**: CEF 156.0.31 (commit `e603d97`) with Chromium
-  156.0.8078.147. That is the CEF library (`Chromium Embedded
-  Framework.framework` on macOS, `libcef.dll` on Windows, `libcef.so` on
-  Linux) and the files next to it (`.pak` resources, `icudtl.dat`, the V8
-  snapshot, SwiftShader and the Vulkan loader). CEF is BSD-3-Clause (above). Chromium and its ~490 third-party
-  components carry their own licences, listed in `CREDITS.html` of the CEF
-  distribution, which ships next to this file. Most are permissive.
-- **Our own CEF build.** The CEF library is one we build ourselves from
-  those sources, in
-  [magnetite-cef](https://github.com/magnetite-browser/magnetite-cef)
-  (release `156.0.31-21`). It differs from CEF's official build in two ways:
-  the H.264, AAC and HEVC decoders and the H.264 encoder are on
-  (`proprietary_codecs`, `ffmpeg_branding=Chrome`), and CEF carries
-  Magnetite's changes to it: the commits on top of CEF's own in the
-  magnetite-cef commit the release names (in a release up to `156.0.31-15`,
-  that commit's `patches/` folder).
-- **Copyleft code inside the CEF library.** It contains code under the LGPL
-  (FFmpeg and libusb, LGPL-2.1-or-later; Blink's WebKit-derived code,
+- **CEF and Chromium — two supported inputs.** The CEF library
+  (`Chromium Embedded Framework.framework` on macOS, `libcef.dll` on Windows,
+  `libcef.so` on Linux) and the files next to it (`.pak` resources,
+  `icudtl.dat`, the V8 snapshot, SwiftShader and the Vulkan loader) are
+  BSD-3-Clause (CEF above) and the Chromium third-party licences in the
+  `CREDITS.html` of the **actual** CEF distribution. Every package also
+  carries `CEF-BUILD.txt`, which names its archive, full CEF/Chromium version
+  and whether Magnetite's patches are present; do not infer the binary from
+  this file alone.
+  - **Magnetite flavour** (`scripts/cef.sh`): CEF 156.0.31 (commit `e603d97`) with Chromium
+    156.0.8078.147, from
+    [magnetite-cef](https://github.com/magnetite-browser/magnetite-cef/releases/tag/156.0.31-21)
+    (release `156.0.31-21`) (build commit `9832ab133e9a95e7bb9c5d6bea4a6ee7ee3f264d`). It enables
+    `proprietary_codecs`/`ffmpeg_branding=Chrome` and carries Magnetite's
+    patches.
+  - **Historical `v0.1.0` record:** the published prerelease used Magnetite
+    release `156.0.31-21`, Chromium `156.0.8078.147`, and magnetite-cef commit
+    `9832ab133e9a95e7bb9c5d6bea4a6ee7ee3f264d`. These values describe those
+    assets and are not changed by later CEF pin updates. Its proprietary-codec
+    question remains disclosed, not patent cleared.
+  - **Official flavour** (`scripts/cef-official.sh`, and the `official` CI
+    and release mode): the official CEF 156.0.31 distribution with the same
+    CEF commit but Chromium 156.0.8078.100. It is the official, unpatched
+    distribution, intended to omit the bundled H.264/AAC/HEVC software
+    decoders and H.264 encoder. The exact archive and its SHA-256 are pinned
+    in `scripts/cef-official.sh`; the real archive's codec and `CREDITS.html`
+    contents still need verification. This is a technical codec choice, not
+    a legal or patent clearance.
+- **Copyleft code inside the CEF library.** It can contain code under the
+  LGPL (FFmpeg and libusb, LGPL-2.1-or-later; Blink's WebKit-derived code,
   LGPL-2.0/2.1), the MPL (for example symphonia, Eigen, hunspell, and
   Mozilla's URL parser and certificate code) and, on macOS, the Apple Public
-  Source License. Magnetite ships the CEF library as a separate dynamic
-  library. Its corresponding source is Chromium 156.0.8078.147
+  Source License. The CEF library remains a separate dynamic library; its
+  notices and corresponding-source duties remain regardless of the codec
+  choice. The CDN source archive for the **official** flavour is Chromium
+  156.0.8078.100 (<https://cef-builds.spotifycdn.com/chromium-156.0.8078.100.tar.xz>);
+  its `.sha256` sidecar reports
+  `ec557cdd082118113f5afcabc0edb6219ccd98a61250bc1fe07a5ed74bc442d4`.
+  The archive itself still needs verification before use as a corresponding-source
+  copy. The CEF commit is
+  `e603d97dd5cb8b0e37d8f1daa2bc5c7eab1aa7a5`
+  (<https://github.com/chromiumembedded/cef/tree/e603d97dd5cb8b0e37d8f1daa2bc5c7eab1aa7a5>).
+  For the **Magnetite** flavour it is Chromium 156.0.8078.147
   (<https://chromium.googlesource.com/chromium/src/+/refs/tags/156.0.8078.147>),
-  with CEF commit `e603d97dd5cb8b0e37d8f1daa2bc5c7eab1aa7a5`
-  (<https://github.com/chromiumembedded/cef/tree/e603d97dd5cb8b0e37d8f1daa2bc5c7eab1aa7a5>),
-  and magnetite-cef at the commit its release names: Magnetite's changes to
-  CEF, the build
-  arguments and the build script.
-  For at least three years after we last distribute this version, we give
-  anyone who asks a copy of that source, for no more than the cost of
-  distribution. Ask through the project's issue tracker.
+  the same CEF commit, and magnetite-cef commit
+  `9832ab133e9a95e7bb9c5d6bea4a6ee7ee3f264d` with its build arguments and
+  patches. For at least three years after we last distribute a version, we
+  give anyone who asks a copy of its corresponding source, for no more than
+  the cost of distribution. Ask through the project's issue tracker; the
+  public source links above are also provided.
 - **Windows only.** `d3dcompiler_47.dll` is a Microsoft binary, redistributed
   under the Windows SDK redistribution terms. It is not open source and not
   listed in `CREDITS.html`. `dxcompiler.dll` is the DirectX Shader Compiler
@@ -154,8 +173,13 @@ carries its own notices there.
   and that signing needs an agreement with Google (Widevine). On macOS their
   pages are shown by WebKit, the system's own web engine, which is not
   shipped either (`docs/spec/protected-video.md`).
-- **H.264 and AAC.** Stock CEF builds ship without these proprietary codecs.
-  Adding them needs our own CEF build and a decision on patent licensing.
+- **Proprietary media components.** The official CEF route is intended to
+  omit the bundled H.264/AAC/HEVC software decoders and the H.264 encoder;
+  verify the actual archive before release. This does not assert that
+  operating-system decoders, Widevine, or every open codec are patent-free;
+  those are separate compatibility and licensing questions.
+  The already published Magnetite prerelease uses the other CEF flavour and
+  its proprietary-codec question remains disclosed rather than cleared.
 
 ## Dependency inventory
 

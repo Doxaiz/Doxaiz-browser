@@ -76,6 +76,27 @@ more than version numbers. A new CEF branch can change interfaces, which the
 hand-written part of `cef-rs` has to follow; there we take upstream's work
 once it has it. Fixes for binding bugs still go upstream.
 
+## Official CEF fallback (2026-12-24)
+
+The pinned fork is `cef-dll-sys 156.7.0+156.0.31` at commit
+`893437b069abfdae3b7b48be0458374d9ce30942`. The official CEF archive
+`156.0.31+ge603d97+chromium-156.0.8078.100` has the same short CEF version and
+CEF commit `e603d97` as the Magnetite input, but Chromium
+`156.0.8078.100` rather than the Chromium version pinned by `scripts/cef.sh`. `crates/engine/build.rs` reads
+the actual `include/cef_version.h`, so the About/version path is intended to
+report the binary in use rather than assume the Magnetite Chromium version.
+This is a compatibility hypothesis to be checked by the CI matrix, not a
+claim that the two binaries are functionally identical. Chromium `.100` is
+also older than the Magnetite pin; the missing security fixes are a separate
+stable-release gate, not something the codec change hides.
+
+`scripts/cef-official.sh` pins the full official archive and SHA-256 instead
+of letting the binding downloader select an arbitrary build with the same
+short version. Official CEF has no Magnetite patches; extension, window,
+Wayland and other patch-dependent behaviour must be tested separately. The
+fallback is a technical codec choice, not legal or patent clearance, and it
+does not alter the already published `v0.1.0` assets.
+
 ## Consequences
 
 - CI caches the CEF download (350 MB) per system and CEF version

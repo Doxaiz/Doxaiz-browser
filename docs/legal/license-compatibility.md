@@ -9,23 +9,71 @@
 
 This is an engineering review, not legal advice.
 
+Verification status: this checkout checked the official archive name and
+SHA-256 sidecars, but did not download the official binary or Chromium source
+archives. Codec omission and the contents of the official `CREDITS.html` are
+therefore open archive-verification gates, not verified facts. `CEF-BUILD.txt`
+identifies the selected input; it does not prove its codec set.
+
+## CEF flavours and the 2026-12-24 distribution policy
+
+There are now two explicitly supported CEF inputs; they are not interchangeable:
+
+- **Magnetite** (`scripts/cef.sh`): CEF 156.0.31 / Chromium 156.0.8078.147,
+  with `proprietary_codecs=true`, `ffmpeg_branding=Chrome` and Magnetite's
+  patches. The already published `v0.1.0` prerelease belongs to this flavour.
+- **Official** (`scripts/cef-official.sh`, and the `official` CI/release
+  mode): the pinned official CEF 156.0.31 / Chromium 156.0.8078.100
+  distribution, selected as the unpatched fallback intended to omit the
+  bundled H.264/AAC/HEVC software decoders and H.264 encoder. The full archive
+  names and SHA-256 values are in the script; the real archive's codec and
+  `CREDITS.html` contents still need verification. This policy is intended to
+  avoid those specific proprietary components in future Doxaiz packages. It is an
+  engineering decision, **not legal or patent clearance** and not a determination
+  of distribution or licensing obligations; it does not change the already
+  published `v0.1.0` assets. The historical `v0.1.0` source record is preserved
+  separately in `THIRD_PARTY_NOTICES.md`.
+
+The official and Magnetite archives have the same CEF short version and CEF
+commit, but different Chromium patch versions and different functionality.
+In particular, official Chromium is older than the Magnetite pin; it
+is **not security-equivalent**. Before a stable official-flavour release,
+review the missing Chromium fixes and either update to a separately reviewed
+newer CEF/bindings pair or provide equivalent fixes. `scripts/cef-pin.sh`
+updates only the Magnetite pin, not the official one.
+The pinned `cef-rs` bindings are expected to match the CEF C API; CI must build
+and test both flavours. The official flavour is a reduced-compatibility
+fallback, not a drop-in replacement for Magnetite's patched CEF: extension
+Manifest V2 and tab/window behaviour, native Wayland, and other patch-dependent
+functions need separate checks. Linux falls back to XWayland when the official
+CEF is used.
+
+For every package, `CEF-BUILD.txt` (written by `scripts/build.sh`) records the
+actual archive, full version and patch presence. `CREDITS.html` must be the one
+from that same archive. The licence and corresponding-source duties below apply
+to both flavours; removing H.264/AAC/HEVC does not remove LGPL, MPL, notice or
+source obligations, and it does not make every other codec patent-free.
+
 ## Verdict
 
-Nothing found is incompatible with publishing Magnetite's source and binaries
-under the EUPL-1.2. Everything compiled into our own binaries is permissive,
-except the ad blocker's `adblock` crate (MPL-2.0, copyleft per file only; the
-notices say where its source is). The other copyleft code we ship (LGPL,
-MPL, APSL) lives inside the CEF library,
+For the Magnetite flavour described below, nothing found is incompatible with
+publishing Magnetite's source and binaries under the EUPL-1.2. Everything
+compiled into our own binaries is permissive, except the ad blocker's `adblock`
+crate (MPL-2.0, copyleft per file only; the notices say where its source is).
+The other copyleft code we ship (LGPL, MPL, APSL) lives inside the CEF library,
 which keeps its own licences, and in one data file of the ad blocker
-(GPL-3.0, "Ad blocker's scriptlets"). We build the CEF library ourselves,
-with public changes ("CEF and Chromium").
+(GPL-3.0, "Ad blocker's scriptlets"). That flavour uses Magnetite's CEF build,
+with public changes ("CEF and Chromium"). This is not a verdict for
+every possible CEF binary or a substitute for legal review of the official
+flavour's exact archive.
 
 Compatible does not mean free of duties. Two things must be done before the
 first binary release:
 
 1. **Ship the notice files in every package** (checklist below).
    `THIRD_PARTY_NOTICES.md` contains the full MIT, BSD, ISC, Apache and MPL
-   texts with their copyright lines.
+   texts with their copyright lines. `CEF-BUILD.txt` identifies the exact CEF
+   input; `CREDITS.html` must come from that same input.
 2. **Corresponding source for the LGPL and MPL code in the CEF library**
    (FFmpeg, Blink's WebKit code, libusb, symphonia, Eigen, hunspell and
    others).
@@ -61,7 +109,8 @@ first binary release:
   of 'linking' does not merge functional codes". The CEF library is loaded at
   run time and keeps its own licences. That also holds though we build it
   ourselves: the library stays a separate work,
-  and our changes to it are public in magnetite-cef.
+  and, for the Magnetite flavour, our changes to it are public in
+  magnetite-cef.
 - **Source and notices** (Art. 3, 5 and 11): with every copy we include the
   EUPL text and the notices. With binaries we give the source or "indicate
   a repository where the Source Code is easily and freely accessible", in a
@@ -146,32 +195,40 @@ are not enough on their own. The full texts ship in `THIRD_PARTY_NOTICES.md`.
 
 ## CEF and Chromium
 
-We ship the CEF binary distribution, built ourselves (below): the CEF
-library and its files next to it. On Windows these are `libcef.dll`, `chrome_elf.dll`,
-`d3dcompiler_47.dll`, `dxcompiler.dll`, `vk_swiftshader.dll` and
-`vulkan-1.dll`. On Linux they are `libcef.so`, `libvk_swiftshader.so` and
-`libvulkan.so.1`. On macOS they are inside
-`Chromium Embedded Framework.framework`. Every platform also ships the `.pak`
-files, `icudtl.dat` and the V8 snapshot.
+We ship a CEF binary distribution: the CEF library and its files next to it.
+On Windows these are `libcef.dll`, `chrome_elf.dll`, `d3dcompiler_47.dll`,
+`dxcompiler.dll`, `vk_swiftshader.dll` and `vulkan-1.dll`. On Linux they are
+`libcef.so`, `libvk_swiftshader.so` and `libvulkan.so.1`. On macOS they are
+inside `Chromium Embedded Framework.framework`. Every platform also ships the
+`.pak` files, `icudtl.dat` and the V8 snapshot. `CEF-BUILD.txt` identifies
+which of the two inputs was used; the `CREDITS.html` shipped with the package
+must be from that same archive.
 
-**Every platform** ships a CEF we build ourselves from the sources of the
-official build, in [magnetite-cef](https://github.com/magnetite-browser/magnetite-cef).
-It differs from the official build in two ways, both public there with the
-build script: the H.264, AAC and HEVC decoders and the H.264 encoder are on
-(`proprietary_codecs`, `ffmpeg_branding=Chrome`), and CEF carries our patches
-(`patches/`). `THIRD_PARTY_NOTICES.md` says the same to whoever gets the
-app. For the licences this changes two things:
+The **Magnetite** input is built from the official sources in
+[magnetite-cef](https://github.com/magnetite-browser/magnetite-cef). It differs
+from the official build in two ways, both public there with the build script:
+the H.264, AAC and HEVC decoders and the H.264 encoder are on
+(`proprietary_codecs`, `ffmpeg_branding=Chrome`), and CEF carries Magnetite's
+patches (`patches/`). The **Official** input is the unmodified official CEF
+archive pinned by `scripts/cef-official.sh`; it is intended to have neither
+those proprietary software codecs nor Magnetite's patches. The actual archive
+must be inspected to confirm that codec set. This is a technical distribution
+choice, not a claim that all patent or licence questions are settled.
 
-- The CEF library is no longer "unmodified": we are the ones who built and
-  changed it. What follows about corresponding source still holds, with
-  magnetite-cef as the place that says how to build it again (the exact CEF
-  and Chromium versions, build arguments and patches).
-- FFmpeg is built with more decoders. Its licence stays LGPL-2.1-or-later:
-  Chromium's FFmpeg configuration has no GPL parts with either branding.
-  **Open: patents.** H.264, AAC and HEVC are covered by patent pools whose
-  terms are separate from any copyright licence. Whether Magnetite needs
-  licences from them is not decided here and has to be before the first
-  release with this build.
+For the licences this changes two things:
+
+- The Magnetite CEF library is not "unmodified": we built and changed it, so
+  its corresponding source includes the magnetite-cef commit, build arguments
+  and patches. The official CEF library is unmodified, but its exact
+  Chromium/CEF source versions still have to be supplied as described below.
+- In the Magnetite flavour FFmpeg is built with more decoders. Its licence
+  stays LGPL-2.1-or-later: Chromium's FFmpeg configuration has no GPL parts
+  with either branding. **Open for that flavour: patents.** H.264, AAC and
+  HEVC are covered by patent pools whose terms are separate from any copyright
+  licence. Whether Magnetite needs licences from them is not decided here.
+  The official flavour is intended to omit those bundled software components;
+  verify the actual archive. It does not decide the status of operating-system
+  decoders, Widevine or other codecs.
 
 - **CEF**: BSD-3-Clause. CEF's licence is not in `CREDITS.html`, and
   `export-cef-dir` does not copy `LICENSE.txt`. Our notices file carries it,
@@ -182,8 +239,11 @@ app. For the licences this changes two things:
   permissive and "reciprocal" (MPL-1.1, APSL-2.0) code. "Restricted" code
   (LGPL, GPL) needs case-by-case approval.
 
-What `CREDITS.html` (macOS arm64 distribution) contains, by licence type.
-"Compiled in" was checked with `strings` on the macOS framework.
+What `CREDITS.html` (the macOS arm64 **Magnetite** distribution inspected in
+the earlier review) contains, by licence type. "Compiled in" was checked with
+`strings` on the macOS framework. This table is not a substitute for scanning
+the official 156.0.8078.100 archive: each official package must carry and be
+checked against its own `CREDITS.html`.
 
 | Component | Licence | Where | Verdict |
 |---|---|---|---|
@@ -201,7 +261,9 @@ What `CREDITS.html` (macOS arm64 distribution) contains, by licence type.
 | ScreenAI | various | downloaded by Chromium on demand, like Widevine | not distributed by us |
 | UnRAR | freeware: free use and redistribution, but its source may not be used to re-create RAR compression | not found in the macOS framework | **unclear, low risk.** Not open source, but its restriction binds only someone who reuses the UnRAR source. It does not touch our code. Re-check on Windows and Linux. |
 
-**What redistributing the unmodified CEF library requires.**
+**What redistributing the unmodified official CEF library requires** (and what
+still applies to the modified Magnetite library, with its patches added to the
+source set).
 
 1. Ship CEF's licence (in `THIRD_PARTY_NOTICES.md`) and `CREDITS.html`, which
    holds every component's licence text, including LGPL, MPL and APSL.
@@ -229,32 +291,50 @@ What `CREDITS.html` (macOS arm64 distribution) contains, by licence type.
    (MPL-2.0 §3.2). The upstream links plus the offer cover this.
 4. **APSL-2.0**: include the licence (in `CREDITS.html`). We make no changes.
 
-**CEF source.** The corresponding source is Chromium 156.0.8078.147
-(<https://chromium.googlesource.com/chromium/src/+/refs/tags/156.0.8078.147>)
-plus CEF commit `e603d97dd5cb8b0e37d8f1daa2bc5c7eab1aa7a5`, which contains
-CEF's Chromium patches. Google's official tarballs are
-`chromium-<version>.tar.xz` (4.4 GB) and `…-lite.tar.xz` (2.0 GB) in
-`commondatastorage.googleapis.com/chromium-browser-official/`, but there is
-none for this version (checked 2026-12-09). For a version without one, we
-pack a full checkout of the tag (`gclient sync`, with all of its DEPS)
-ourselves. GitHub release files must stay under 2 GiB, so the full tarball
-cannot be a release asset.
-Options, simplest first:
+**CEF source — select it using `CEF-BUILD.txt`, not by assumption.**
+
+- **Official flavour:** the CDN names Chromium 156.0.8078.100 source at
+  <https://cef-builds.spotifycdn.com/chromium-156.0.8078.100.tar.xz>; its
+  `.sha256` sidecar reports
+  `ec557cdd082118113f5afcabc0edb6219ccd98a61250bc1fe07a5ed74bc442d4`.
+  This checkout checked the sidecar, not the downloaded source archive, so the
+  archive still needs verification before it is used as a corresponding-source
+  copy. The CEF commit is
+  `e603d97dd5cb8b0e37d8f1daa2bc5c7eab1aa7a5`
+  (<https://github.com/chromiumembedded/cef/tree/e603d97dd5cb8b0e37d8f1daa2bc5c7eab1aa7a5>).
+  The official binary has no Magnetite patches. Keep the complete source
+  checkout (including the dependencies needed to rebuild it) or provide
+  equivalent stable access for at least three years after the last
+  distribution; the public links and hash identify the source but do not by
+  themselves provide that access.
+- **Magnetite flavour:** Chromium 156.0.8078.147
+  (<https://chromium.googlesource.com/chromium/src/+/refs/tags/156.0.8078.147>),
+  the same CEF commit, and magnetite-cef commit
+  `9832ab133e9a95e7bb9c5d6bea4a6ee7ee3f264d` for release `156.0.31-21`,
+  including its build script, arguments and patches. Google's official
+  tarballs were checked for `commondatastorage.googleapis.com/chromium-browser-official/`,
+  but none was available for this Chromium version (checked 2026-12-09). For a
+  version without one, pack a full checkout of the tag (`gclient sync`, with
+  all of its DEPS) ourselves. GitHub release files must stay under 2 GiB, so
+  the full tarball cannot be a release asset.
+
+For either flavour, the corresponding source must include what turns that
+source into the shipped library. Options, simplest first:
 
 - **A. Written offer plus a private archive.** Already in
   `THIRD_PARTY_NOTICES.md`. For each CEF version we ship, keep the Chromium
   tarball and a CEF source archive (`git archive e603d97`) for at least
-  three years after we last ship that version. For the CEF we build
-  ourselves, keep with them what turns that source into the shipped library:
-  the magnetite-cef commit the release was built from (its build script
-  and our changes to CEF).
+  three years after we last ship that version. For the Magnetite CEF, keep
+  with them the magnetite-cef commit (its build script and changes to CEF).
 - **B. Host the source next to the downloads.** Put the same files on the
   download host. Use EU object storage, or split them into GitHub release
   assets under 2 GiB. This meets §6(d) and FFmpeg's checklist. The offer can
   stay.
 
-Recommendation: A now, B once a release pipeline exists. Update the version,
-commit and links in `THIRD_PARTY_NOTICES.md` with every CEF update.
+Recommendation: use the public official source links for the official
+flavour; use A now and B once a release pipeline exists for the Magnetite
+flavour. Update the version, commit and links in `THIRD_PARTY_NOTICES.md`
+with every CEF update.
 
 **Windows extras.** `d3dcompiler_47.dll` is Microsoft's. Microsoft's Windows
 SDK REDIST list allows redistributing it. It is not open source and not in
@@ -358,8 +438,9 @@ Source files for packaging:
 |---|---|
 | `LICENSE` | repository root (EUPL-1.2 text) |
 | `THIRD_PARTY_NOTICES.md` | repository root. Run `python3 tools/third-party-notices.py --check` first. |
-| `CREDITS.html` | `$CEF_PATH/CREDITS.html` of the CEF distribution for **that platform and architecture** (`download-cef` moves it there) |
+| `CREDITS.html` | `$CEF_PATH/CREDITS.html` of the CEF distribution for **that platform and architecture** (`download-cef` or `scripts/cef-official.sh` moves it there) |
 | `COPYRIGHT-library.html` | `$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html` of the toolchain that built the binary (part of the `rustc` component, also in the `rust` Docker image) |
+| `CEF-BUILD.txt` | generated by `scripts/build.sh` from the actual `archive.json` and `include/cef_version.h`; records archive, versions and patch presence |
 
 **macOS app** (`Doxaiz.app`, DMG or zip):
 
@@ -367,30 +448,33 @@ Source files for packaging:
 - [ ] `Contents/Resources/THIRD_PARTY_NOTICES.md`
 - [ ] `Contents/Resources/CREDITS.html`
 - [ ] `Contents/Resources/COPYRIGHT-library.html`
+- [ ] `Contents/Resources/CEF-BUILD.txt`
 - [ ] `Contents/Resources/scriptlets/` with `scriptlets.json`, `LICENSE.txt`
       and `README.txt` ("Ad blocker's scriptlets")
-- [ ] CEF framework as its archive has it (re-signing is fine); on Apple
-      silicon the one from the magnetite-cef release pinned in
-      `scripts/cef.sh`
-- [ ] Patent question for H.264, AAC and HEVC decided ("CEF and Chromium")
+- [ ] CEF framework as its actual archive has it (re-signing is fine): the
+      Magnetite release pinned in `scripts/cef.sh`, or the official archive
+      pinned in `scripts/cef-official.sh`, as `CEF-BUILD.txt` records
+- [ ] Legal/patent review for the shipped CEF flavour, including H.264, AAC
+      and HEVC where present; the official flavour's omission is not clearance
 - [ ] `NSHumanReadableCopyright` (`English.lproj/InfoPlist.strings`):
       "© 2026 the Magnetite contributors. Licensed under the EUPL-1.2."
 - [ ] An About or licences page in the app. It shows the copyright line,
       "Licensed under the EUPL", the source repository URL (EUPL Art. 3), and
       "This software uses libraries from the FFmpeg project under the
-      LGPLv2.1". It links to the four files above, or to `chrome://credits`
+      LGPLv2.1". It links to the notice files above, or to `chrome://credits`
       and `chrome://license`.
 
 **Windows build** (installer or zip):
 
 - [ ] Next to `magnetite.exe`: `LICENSE.txt` (copy of `LICENSE`),
       `THIRD_PARTY_NOTICES.md`, `CREDITS.html` (Windows CEF distribution),
-      `COPYRIGHT-library.html`
+      `COPYRIGHT-library.html`, `CEF-BUILD.txt`
 - [ ] The folder `scriptlets` next to `magnetite.exe`, with its three files
-- [ ] CEF files as their archive has them, including `d3dcompiler_47.dll`
+- [ ] CEF files as their actual archive has them, including `d3dcompiler_47.dll`
       and `dxcompiler.dll`. If `dxil.dll` is present, add it to the notices.
-- [ ] CEF from the magnetite-cef release pinned in `scripts/cef.sh`
-      (`magnetite-patches.txt` next to `libcef.dll`)
+- [ ] CEF from the flavour recorded in `CEF-BUILD.txt`: the Magnetite release
+      pinned in `scripts/cef.sh` (`magnetite-patches.txt` next to `libcef.dll`)
+      or the official archive pinned in `scripts/cef-official.sh`
 - [ ] MSVC runtime: static (`+crt-static`), or Microsoft's redistribution terms
       for `vcruntime140.dll`
 - [ ] Version resource `LegalCopyright`: "© 2026 the Magnetite contributors,
@@ -399,19 +483,20 @@ Source files for packaging:
 
 **Linux build**:
 
-- [ ] Tarball: the four files at the top level, next to the binary, and the
+- [ ] Tarball: the five files at the top level, next to the binary, and the
       folder `scriptlets` with its three files (the `.deb` and `.rpm` carry
       it in `/opt/magnetite/`)
-- [ ] `.deb`/`.rpm`: the four files in `/usr/share/doc/magnetite/`. For
+- [ ] `.deb`/`.rpm`: the five files in `/usr/share/doc/magnetite/`. For
       `.deb`, also a `copyright` file there that names EUPL-1.2 and points to
       the notices.
-- [ ] AppImage: the four files and `scriptlets` at the top level, as in the
+- [ ] AppImage: the five files and `scriptlets` at the top level, as in the
       tarball, plus `APPIMAGE_RUNTIME.md` for its runtime
-- [ ] Flatpak: the four files in `/app/share/licenses/<app-id>/`
+- [ ] Flatpak: the five files in `/app/share/licenses/<app-id>/`
 - [ ] No bundled system libraries (GTK, NSS, …). If any are bundled, add
       their notices and sources.
-- [ ] CEF from the magnetite-cef release pinned in `scripts/cef.sh`
-      (`magnetite-patches.txt` next to `libcef.so`)
+- [ ] CEF from the flavour recorded in `CEF-BUILD.txt`: the Magnetite release
+      pinned in `scripts/cef.sh` (`magnetite-patches.txt` next to `libcef.so`)
+      or the official archive pinned in `scripts/cef-official.sh`
 - [ ] Same About page as macOS
 
 **Source repository (GitHub)**:
@@ -423,6 +508,8 @@ Source files for packaging:
       (`https://github.com/magnetite-browser/magnetite`)
 - [x] CI runs `python3 tools/third-party-notices.py --check` next to
       `cargo deny check` (`scripts/test.sh notices`, macOS job)
+- [x] `scripts/cef-official.sh` pins the official CEF archive and SHA-256;
+      this is a reproducibility check, not a legal clearance
 - [ ] `SPDX-License-Identifier: EUPL-1.2` headers (ADR-0006 follow-up,
       helpful, not required)
 - The repository does not contain crates, npm packages or CEF; users fetch
@@ -435,8 +522,12 @@ Source files for packaging:
 - [ ] Licence (EUPL-1.2) and a link to the source at the release tag
 - [ ] FFmpeg line: "This software uses code of FFmpeg licensed under the
       LGPLv2.1", with a link to the CEF/Chromium source (FFmpeg checklist)
-- [ ] The CEF source archive for the shipped CEF version is kept (option A)
-      or hosted (option B)
+- [ ] The exact CEF flavour/version and the corresponding source links are
+      stated; `CEF-BUILD.txt` is present in the package
+- [ ] The CEF source archive for the shipped CEF version is kept (option A),
+      hosted (option B), or provided through stable equivalent public access
+- [ ] Legal/patent review remains open until separately completed; an
+      official-codec build is not represented as cleared
 
 ## Adding or updating dependencies
 
@@ -448,9 +539,11 @@ Source files for packaging:
   where its source is.
 - A new npm production dependency ends up in the bundle. Check that its
   licence is permissive.
-- A CEF update changes `CREDITS.html`. Re-run the licence scan on it (look for
-  new LGPL, GPL or non-open-source entries) and update the version, commit and
-  source links.
+- A CEF update changes `CREDITS.html`. Re-run the licence scan on the actual
+  archive (look for new LGPL, GPL or non-open-source entries) and update the
+  version, commit, archive hashes and source links. Review `cef-rs` bindings
+  and Magnetite patches together (ADR-0001); update both CEF pin scripts when
+  the supported flavour changes.
 
 ## Sources
 
@@ -467,6 +560,16 @@ Source files for packaging:
 - CDLA-Permissive-2.0: <https://cdla.dev/permissive-2-0/>
 - Unicode License v3: <https://www.unicode.org/license.txt>
 - CEF licence: <https://bitbucket.org/chromiumembedded/cef/raw/master/LICENSE.txt>
+- Official CEF archive index and checksum sidecars (the exact archive names
+  and hashes are pinned in `scripts/cef-official.sh`):
+  <https://cef-builds.spotifycdn.com/index.json> and
+  <https://cef-builds.spotifycdn.com/cef_binary_156.0.31%2Bge603d97%2Bchromium-156.0.8078.100_linux64_minimal.tar.bz2.sha256>
+- CEF's explanation of proprietary codecs and patent portfolio licensing:
+  <https://github.com/chromiumembedded/cef/issues/3559>
+- Official Chromium 156.0.8078.100 source archive and its checksum sidecar
+  (the archive itself was not downloaded during this review):
+  <https://cef-builds.spotifycdn.com/chromium-156.0.8078.100.tar.xz> and
+  <https://cef-builds.spotifycdn.com/chromium-156.0.8078.100.tar.xz.sha256>
 - CEF redistribution lists:
   <https://github.com/chromiumembedded/cef/blob/master/tools/distrib/win/README.redistrib.txt>,
   <https://github.com/chromiumembedded/cef/blob/master/tools/distrib/linux/README.redistrib.txt>
