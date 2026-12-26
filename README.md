@@ -7,13 +7,14 @@
 Doxaiz — адаптация браузера на **Rust + CEF**, которая началась с upstream Magnetite `v0.0.26`. Техническая база зафиксирована; продуктовый ребрендинг и проверка релиза продолжаются. Подробности выбора основы — [`docs/upstream/adoption-decision.md`](docs/upstream/adoption-decision.md).
 
 > **Статус: публичный prerelease `v0.1.0`, не стабильный браузер.**
-> Релиз собран CI и доступен на [GitHub Releases](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.1.0). В нём есть известные ограничения: неподписанный installer, незавершённый ребрендинг, отсутствие ручного теста Windows 10 x64 и собственного канала обновлений, а также использование Magnetite CEF с программными декодерами H.264/AAC/HEVC. Для будущих сборок зафиксирован официальный CEF fallback; CI audit проверяет архивы, layout, `CREDITS.html` и native strings, но не доказывает codec capability или отсутствие. Он не меняет уже опубликованный релиз и не является юридическим или патентным заключением. Не выдавайте адаптацию за готовый браузер или копию Яндекс Браузера.
+> Релиз собран CI и доступен на [GitHub Releases](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.1.0). В нём есть известные ограничения: неподписанный installer, незавершённый ребрендинг, отсутствие ручного теста Windows 10 x64 и собственного канала обновлений, а также использование Magnetite CEF с программными декодерами H.264/AAC/HEVC. Для будущих сборок зафиксирован официальный CEF fallback; реальный CI audit проверил архивы, layout и `CREDITS.html`, но нашёл codec-related native strings на всех платформах. Это не доказывает codec capability или отсутствие и не подтверждает intended omission. Он не меняет уже опубликованный релиз и не является юридическим или патентным заключением. Не выдавайте адаптацию за готовый браузер или копию Яндекс Браузера.
 
 ## Быстрые ссылки
 
 - [Текущий релиз `v0.1.0`](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.1.0)
 - [Готовность и оставшиеся гейты](docs/development/readiness.md)
-- [Статус official CEF audit и security delta](docs/development/official-cef-review.md)
+- [Статус official CEF audit](docs/development/official-cef-review.md)
+- [Security delta Chromium для official CEF](docs/development/official-cef-security-delta.md)
 - [Сборка и проверки](docs/development/building.md)
 - [Процедура релиза](docs/development/release.md)
 - [Лицензии, notices и выбор CEF/кодеков](docs/legal/license-compatibility.md)

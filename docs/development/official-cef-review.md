@@ -1,9 +1,10 @@
 # Official CEF verification status
 
 Status: the pinned inputs, platform CI matrix, and official-archive audit are
-implemented. Stable-release gates remain open. This document does **not**
-claim codec absence, codec capability, legal/patent clearance, corresponding-
-source compliance, or manual platform compatibility.
+implemented. The real audit run `51975157656` and its Checks API mirror were
+inspected; stable-release gates remain open. This document does **not** claim
+codec absence, codec capability, legal/patent clearance, corresponding-source
+compliance, or manual platform compatibility.
 
 ## Pinned inputs
 
@@ -47,42 +48,87 @@ corresponding capability, and a missing string does not exclude an operating-
 system decoder, Widevine, or another external component. The artifact is
 evidence for manual review, not a legal or patent verdict.
 
+### Real audit evidence inspected (run `51975157656`)
+
+The audit job `160698742848` completed successfully. Artifact `17921944805`
+(`cef-official-archive-audit-51975157656-1`) is 3,130,497 bytes with SHA-256
+`d4fd6f6918665e456ad2169066c4a8614cfeaa820a6c9fd2aa3c6d6fd47600c4`.
+The Checks API mirror was inspected because this sandbox cannot follow the
+artifact's Azure Blob Storage redirect. It contains compact JSON (samples
+removed) and the Markdown report with samples; it is not represented here as
+the complete ZIP or as a full `CREDITS.html` review.
+
+All five archives had `status=completed`, matching expected/actual SHA-256,
+no errors, no missing required paths, `version_match=true`, and no Magnetite
+patch markers:
+
+| Platform | Archive bytes / tar members | Native files scanned | H.264 / AAC / HEVC / H.264-encoder string matches | FFmpeg / Widevine / platform-framework matches |
+|---|---:|---:|---:|---:|
+| macOS ARM64 | 134,916,866 / 1,216 | 4 | 72 / 93 / 40 / 11 | 4 / 11 / 13 |
+| macOS x86_64 | 141,698,452 / 1,216 | 4 | 77 / 96 / 41 / 11 | 4 / 11 / 12 |
+| Linux x86_64 | 333,321,290 / 987 | 4 | 641 / 208 / 48 / 19 | 322 / 14 / 7 |
+| Linux ARM64 | 431,212,107 / 987 | 4 | 755 / 295 / 52 / 20 | 571 / 14 / 9 |
+| Windows x86_64 | 175,156,160 / 1,000 | 8 | 86 / 96 / 45 / 19 | 4 / 9 / 16 |
+
+The four non-Windows `CREDITS.html` copies were 5,299,626 bytes with SHA-256
+`8de6e17eb43cce00aea049179433608219423bb2bf41d34c6e651015a88e6d6a`;
+Windows was 5,398,776 bytes with SHA-256
+`13cbdb584882d6f8a356e46db986f86b660fe1a357e2ab05d4e6a37aec437e69`.
+Every archive's `CREDITS.html` scan reported nonzero mentions of FFmpeg (39),
+H.264 (7), AAC (1), LGPL/GPL (101), MPL (68), and proprietary (28). These are
+raw mentions, not licence or patent conclusions.
+
+In particular, codec-related native strings—including H.264-encoder-related
+strings—were found on every platform. The intended codec omission is therefore
+**not confirmed** by this audit. Conversely, a string match does not prove that
+a software codec is usable. Manual capability tests and legal/source review
+remain open.
+
 The normal CI matrix also builds and tests both CEF flavours on macOS, Linux,
 and Windows. Those builds do not replace manual codec, extension, Wayland,
 container, or Windows installation checks.
 
-## Preliminary security delta
+## Security delta
 
-A read-only comparison of the Chromium tags
-[`156.0.8078.100...156.0.8078.147`](https://github.com/chromium/chromium/compare/156.0.8078.100...156.0.8078.147)
-reports **449 commits ahead and 0 behind**. The later history contains
-explicit memory-safety fixes, including:
+The detailed source-history map is in
+[`official-cef-security-delta.md`](official-cef-security-delta.md). The official
+`.100...147` comparison reports **449 commits ahead and 0 behind**; the broader
+`.100...159` comparison reports **623 ahead and 0 behind**. The official
+Extended Stable `.159` post lists 17 security fixes, and 16 of their bug IDs
+have candidate public-commit mappings in that range. One remains unmapped.
 
-- [`6e4c3363e151`](https://github.com/chromium/chromium/commit/6e4c3363e15139627bfa4a80e9bd1e845f1cd954):
-  fix a UAF in `ContextualSearchboxHandler` and `ComposeboxHandler`;
-- [`40f4ceebfa6f`](https://github.com/chromium/chromium/commit/40f4ceebfa6f7b8b139bc0e133059de5fe454408):
-  fix a UAF in `MediaKeySession::OnSessionKeysChange`; and
-- [`b7901201626c`](https://github.com/chromium/chromium/commit/b7901201626c904f37c640588087cb20e13dbf0a):
-  prevent out-of-bounds marker reads during highlight painting.
-
-These examples establish that the official `.100` is **not
-security-equivalent** to `.147`. They are not a complete CVE mapping or proof
-that every relevant fix is present in a particular CEF binary. Before a stable
-official-flavour release, complete the full changelog/CVE and CEF-patch
-review, then backport equivalent fixes or move to a separately reviewed
-newer CEF/bindings pair. The archive audit does not close this gate.
+These facts establish that the official `.100` is **not security-equivalent**
+to the later pins/release bounds. They are not proof that a candidate commit
+is a complete CVE fix or that a particular CEF binary contains it. Before a
+stable official-flavour release, complete the full changelog/CVE and CEF-patch
+review, then backport equivalent fixes or move to a separately reviewed newer
+CEF/bindings pair. The archive audit does not close this gate. The newest
+`.160` tag also contains a revert and needs separate review; it is not treated
+as a drop-in security upgrade.
 
 ## Open gates
 
-- [ ] Review the current run's audit artifact and manually test H.264, AAC,
-      and HEVC decoding and H.264 encoding on each supported platform. Do not
-      infer capability from strings alone.
-- [ ] Review each shipped archive's `CREDITS.html`, notices, corresponding-
-      source access, and legal/patent terms. Automated string mentions are not
-      legal clearance.
-- [ ] Complete the full Chromium `.100` to `.147` security/backport review,
-      including the actual CEF build arguments and Magnetite patches.
-- [ ] Perform manual extension, tab/window, native Wayland/XWayland,
-      container, and Windows 10 x64 installation/profile/extension checks.
-- [ ] Recalculate stable-release readiness only after the applicable gates are
-      closed; the historical `v0.1.0` assets remain unchanged.
+- [ ] **Archive and codec review:** the API mirror from run `51975157656` has
+      been inspected, but the full ZIP and complete `CREDITS.html` copies still
+      need review. Manually test H.264, AAC, and HEVC decoding and H.264
+      encoding on each supported platform. Record the actual result, including
+      platform decoders and Widevine; never infer capability from strings alone.
+- [ ] **Legal/source review:** review each shipped archive's `CREDITS.html`,
+      notices, corresponding-source access, and legal/patent terms. Automated
+      string mentions are not legal clearance. Check the exact source archive
+      and keep it available as required; do not treat the public source link as
+      a completed corresponding-source review.
+- [ ] **Security review:** complete the full Chromium `.100` to current
+      release-bound security/backport review, including the unmapped bug and
+      the actual CEF build arguments and Magnetite patches. Recheck `.159`/`.160`
+      before release; do not assume the newest tag is a security upgrade.
+- [ ] **Manual platform checks:** test extension loading/activation, tab and
+      window behaviour, pop-ups, pinning, and private profiles; test native
+      Wayland and XWayland separately, including a session without XWayland;
+      run the container/Wayland smoke checks; and validate installation,
+      upgrade, uninstall, profiles, sites, and extensions on Windows 10 x64.
+      The official flavour's missing Magnetite patches remain a compatibility
+      limitation, not a passed test.
+- [ ] **Release decision:** recalculate stable-release readiness only after the
+      applicable gates are closed; the historical `v0.1.0` assets remain
+      unchanged.

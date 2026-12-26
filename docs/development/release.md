@@ -70,15 +70,17 @@ and Windows so binding and patch-related regressions are visible separately.
 Every package contains `CEF-BUILD.txt`, generated from the actual CEF
 `archive.json` and `include/cef_version.h`, next to `THIRD_PARTY_NOTICES.md`
 and the platform's `CREDITS.html`. The official flavour is intended to omit
-bundled H.264/AAC/HEVC software decoders and the H.264 encoder. CI's archive
-audit collects hash, layout, `CREDITS.html`, and native-string evidence, but
-manual codec-capability and legal review are still required. It does not remove
+bundled H.264/AAC/HEVC software decoders and the H.264 encoder. The real CI
+archive audit found codec-related native strings and `CREDITS.html` mentions,
+so it does not confirm that omission or codec capability. Manual
+codec-capability and legal review are still required. The audit does not remove
 Magnetite-independent CEF/Chromium notices, LGPL/MPL source duties or the need
 for manual codec/extension/Wayland checks. Its Chromium `.100` is older than
-the Magnetite pin; review the missing security fixes before a stable
-official-flavour release. This is an engineering policy, not legal or patent
-clearance. See
-[`docs/legal/license-compatibility.md`](../legal/license-compatibility.md).
+the Magnetite pin; review the missing security fixes through the current
+release bound before a stable official-flavour release. This is an engineering
+policy, not legal or patent clearance. See
+[`docs/legal/license-compatibility.md`](../legal/license-compatibility.md) and
+[`official-cef-security-delta.md`](official-cef-security-delta.md).
 
 ## What the workflow checks
 

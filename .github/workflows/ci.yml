@@ -225,11 +225,13 @@ jobs:
           - The installer has not been manually tested on Windows 10 x64. Manual installation, upgrade, uninstall, profile-isolation, and smoke checks are still required.
           - Unsigned development build; do not use for sensitive accounts or production browsing.
           - This draft uses the official CEF fallback, intended to omit
-            bundled proprietary software codecs; verify the actual archive's
-            codec and CREDITS.html contents. It does not satisfy the project's
-            manual codec/extension checks or the remaining branding and legal
-            release gates. The official and Magnetite pins are independent;
-            review security fixes before a stable release.
+            bundled proprietary software codecs; the real archive audit finds
+            codec-related strings and does not confirm omission or capability.
+            Verify the actual archive and CREDITS.html. This draft does not
+            satisfy the project's manual codec/extension checks or the remaining
+            branding and legal release gates. The official and Magnetite pins
+            are independent; review security fixes through the current release
+            bound before a stable release.
           EOF
           gh release create "$tag" \
             "$dist/Doxaiz-$VERSION-windows-x86_64.zip" \

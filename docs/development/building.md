@@ -27,8 +27,9 @@ flavours; do not silently mix them:
 - **Official** is the Doxaiz fallback for future public builds. It uses the
   exact official CEF `156.0.31+ge603d97+chromium-156.0.8078.100` archive and
   verifies its pinned SHA-256. The route is intended to omit Magnetite's
-  patches and the bundled proprietary software codecs; inspect the real
-  archive to confirm that codec set:
+  patches and the bundled proprietary software codecs; the real CI audit found
+  codec-related strings and does not confirm that codec set, so inspect the
+  actual archive and test capability rather than assuming omission:
 
   ```sh
   export CEF_PATH="$(scripts/cef-official.sh "$HOME/.local/share/cef-official")"

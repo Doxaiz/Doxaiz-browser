@@ -10,7 +10,7 @@ inputs:
       magnetite keeps the patched CEF with proprietary codecs for upstream
       compatibility tests; official selects the pinned official fallback
       intended to omit H.264, AAC and HEVC software codecs for Doxaiz public
-      builds. CI's archive audit collects evidence; manual codec/legal review remains.
+      builds. The real audit finds codec-related strings; omission, capability and legal review remain open.
     required: false
     default: magnetite
 

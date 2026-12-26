@@ -148,9 +148,10 @@ sidebar then offers "Copy file" (macOS) and "Show in Finder".
   no sound, nothing of Magnetite's own windows or of other pages.
 - It is WebM with VP9. MP4 is written instead where the browser build can
   encode H.264: the Magnetite CEF flavour enables that encoder, while the
-  official CEF fallback is intended to omit it. Check `CEF-BUILD.txt` and the
-  manual recording test for the actual shipped build; archive strings alone
-  do not prove encoder capability.
+  official CEF fallback is intended to omit it. The real archive audit found
+  H.264-encoder-related strings, so do not assume it is absent. Check
+  `CEF-BUILD.txt` and the manual recording test for the actual shipped build;
+  archive strings alone do not prove encoder capability.
 - A new picture is taken when the page changes, so a page that stands still
   costs nothing. A page that is not on screen is not drawn and adds nothing.
 - The file has no length written into it, so some players cannot jump

@@ -91,7 +91,7 @@ echo
 echo "\`SHA256SUMS\` lists the checksums of all packages."
 echo
 if [[ $cef_flavor == official ]]; then
-  echo "Built on Chromium ${cef#*+chromium-} (CEF ${cef%%+*}, [official CEF distribution](https://cef-builds.spotifycdn.com/index.html)). The official route is selected as the unpatched distribution intended to omit bundled proprietary H.264/AAC/HEVC software codecs and the H.264 encoder; verify the actual archive's codec and CREDITS.html contents. The official and Magnetite pins are independent; review security fixes before a stable release. This is not legal or patent clearance."
+  echo "Built on Chromium ${cef#*+chromium-} (CEF ${cef%%+*}, [official CEF distribution](https://cef-builds.spotifycdn.com/index.html)). The official route is selected as the unpatched distribution intended to omit bundled proprietary H.264/AAC/HEVC software codecs and the H.264 encoder; the real CI audit finds codec-related strings and does not confirm omission or capability, so verify the actual archive and CREDITS.html. The official and Magnetite pins are independent; review security fixes through the current release bound before a stable release. This is not legal or patent clearance."
 else
   echo "Built on Chromium ${cef#*+chromium-} (CEF ${cef%%+*}, [Magnetite's CEF build $cef_release](https://github.com/magnetite-browser/magnetite-cef/releases/tag/$cef_release))."
 fi
