@@ -117,7 +117,11 @@ pairs with identical file lists. Two differences need manual diff review:
 - [`f83c1d99615a`](https://github.com/chromium/chromium/commit/f83c1d99615a2df415592f95813f826ef99e2fab)
   versus original [`f207b6aff045`](https://github.com/chromium/chromium/commit/f207b6aff04553429fb64b38276169d199bdfaae):
   the branch file list omits
-  `third_party/blink/renderer/core/layout/layout_object.cc`.
+  `third_party/blink/renderer/core/layout/layout_object.cc`. The omitted
+  original hunk adds mask/clip-path checks to
+  `InvisibleBeforeAndAfterStyleChange`; the branch has a related but not
+  identical condition in `object_paint_invalidator.cc`, so equivalent coverage
+  must be checked rather than assumed.
 - [`cabfd9f86d24`](https://github.com/chromium/chromium/commit/cabfd9f86d24cac5d80b14fe5922086df8517f4d)
   versus original [`bb1f9e3c8bbd`](https://github.com/chromium/chromium/commit/bb1f9e3c8bbddc6d0ad0eabeaa283f8adac88a86):
   the branch file list omits
