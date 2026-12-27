@@ -1,10 +1,10 @@
 # Official CEF verification status
 
 Status: the pinned inputs, platform CI matrix, and official-archive audit are
-implemented. The real audit run `51975157656` and its Checks API mirror were
-inspected; stable-release gates remain open. This document does **not** claim
-codec absence, codec capability, legal/patent clearance, corresponding-source
-compliance, or manual platform compatibility.
+implemented. The real audit runs `51975157656` and `51977498715`, and their
+Checks API mirrors, were inspected; stable-release gates remain open. This
+document does **not** claim codec absence, codec capability, legal/patent
+clearance, corresponding-source compliance, or manual platform compatibility.
 
 ## Pinned inputs
 
@@ -48,7 +48,7 @@ corresponding capability, and a missing string does not exclude an operating-
 system decoder, Widevine, or another external component. The artifact is
 evidence for manual review, not a legal or patent verdict.
 
-### Real audit evidence inspected (run `51975157656`)
+### Real audit evidence inspected (runs `51975157656` and `51977498715`)
 
 The audit job `160698742848` completed successfully. Artifact `17921944805`
 (`cef-official-archive-audit-51975157656-1`) is 3,130,497 bytes with SHA-256
@@ -57,6 +57,16 @@ The Checks API mirror was inspected because this sandbox cannot follow the
 artifact's Azure Blob Storage redirect. It contains compact JSON (samples
 removed) and the Markdown report with samples; it is not represented here as
 the complete ZIP or as a full `CREDITS.html` review.
+
+The later run `51977498715` for commit
+`6bbc97ca8ae7d9cac1326d862ba2f8c66de36d7f` also succeeded. Its audit check/job
+`160706123842` succeeded, and artifact `17923099321`
+(`cef-official-archive-audit-51977498715-1`) is unexpired, 3,130,499 bytes, with
+digest `sha256:c1f8a70efae689de9fc63645303e654ccf90733ca1e79936bbbf4837d436c4d9`.
+Its complete ZIP was not downloaded or reviewed in this sandbox. A comparison
+with the earlier mirror matched after removing `generated_at`; the Markdown was
+byte-identical. This bounded mirror supplements the artifact and does not
+replace review of the complete ZIP and `CREDITS.html` copies.
 
 All five archives had `status=completed`, matching expected/actual SHA-256,
 no errors, no missing required paths, `version_match=true`, and no Magnetite
@@ -108,10 +118,12 @@ as a drop-in security upgrade.
 
 ## Open gates
 
-- [ ] **Archive and codec review:** the API mirror from run `51975157656` has
-      been inspected, but the full ZIP and complete `CREDITS.html` copies still
-      need review. Manually test H.264, AAC, and HEVC decoding and H.264
-      encoding on each supported platform. Record the actual result, including
+- [ ] **Archive and codec review:** the Checks API mirrors from runs
+      `51975157656` and `51977498715` have been inspected, but the complete ZIP
+      artifacts—including artifact `17923099321` from run `51977498715`—and
+      complete `CREDITS.html` copies still need review. Manually test H.264, AAC,
+      and HEVC decoding and H.264 encoding on each supported platform. Record
+      the actual result, including
       platform decoders and Widevine; never infer capability from strings alone.
 - [ ] **Legal/source review:** review each shipped archive's `CREDITS.html`,
       notices, corresponding-source access, and legal/patent terms. Automated

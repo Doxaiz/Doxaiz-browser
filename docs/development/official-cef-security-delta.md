@@ -1,6 +1,6 @@
 # Official CEF Chromium security delta
 
-Evidence date: 2026-12-26 UTC. This is a source-history triage, not a
+Evidence date: 2026-12-24 UTC. This is a source-history triage, not a
 vulnerability scan of a CEF binary and not a release approval.
 
 ## Pins and release bounds
@@ -41,6 +41,25 @@ patches are present, or that a particular CEF archive contains the change.
 One bug, `591811902` / `CVE-2026-153232`, had no matching public commit message
 in this range. It remains unmapped rather than being assumed fixed. Some
 commits mention more than one bug and therefore appear in more than one row.
+
+### Official metadata for the unmapped bug
+
+The [official CVE record for CVE-2026-153232](https://www.cve.org/CVERecord?id=CVE-2026-153232)
+(Chrome CNA, updated 2026-12-15) describes a Tint buffer overflow in Google
+Chrome prior to `159.0.8154.107`, with CWE-122 and High Chromium severity. It
+references Chromium bug `591811902`. The [Chrome Stable post from December 15,
+2026](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html)
+announces `159.0.8154.107/.108` for Windows/macOS and `159.0.8154.107` for
+Linux, with 236 security fixes, and lists this bug/CVE as a High buffer overflow
+in Tint. Its linked changelog range begins at `159.0.8154.59`.
+
+These sources provide Chrome release context, not a Chromium commit mapping or
+a CEF patch/backport. They do not prove whether either pinned CEF archive
+contains the vulnerable code or its fix. The bug tracker page was not publicly
+accessible without sign-in. The unreviewed
+[GHSA-hc4h-7r9g-rhgj](https://github.com/advisories/GHSA-hc4h-7r9g-rhgj)
+record likewise supplies no known source-code mapping or affected/patched
+version and is not used as fix evidence.
 
 Earlier explicit memory-safety examples in the `.100...147` history include
 [`6e4c3363e151`](https://github.com/chromium/chromium/commit/6e4c3363e15139627bfa4a80e9bd1e845f1cd954)
