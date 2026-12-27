@@ -101,6 +101,14 @@ Earlier explicit memory-safety examples in the `.100...147` history include
 Sixteen of the 17 bug IDs have at least one candidate in this public source
 map. This is not a claim that 16 CVEs are fixed in CEF.
 
+Candidate-link verification: all 18 bug/commit pairs in the table (17 unique
+SHAs) were retrieved from the GitHub commit API, each commit message contains
+its associated bug ID, and every SHA is present in the 623-commit
+`.100...159` comparison. This verifies the candidate links, trailers, and
+range membership only. It does not review the complete diffs, related
+cherry-picks, CEF build arguments, or binary contents; the full candidate and
+backport review remains open.
+
 ## Why `.160` needs separate review
 
 The `.159...160` comparison contains two commits. One is the version increment;

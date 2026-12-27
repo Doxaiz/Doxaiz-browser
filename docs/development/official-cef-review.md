@@ -103,8 +103,8 @@ container, or Windows installation checks.
 Read-only checks for this review verified the public source identifiers:
 
 - [CEF commit `e603d97dd5cb8b0e37d8f1daa2bc5c7eab1aa7a5`](https://github.com/chromiumembedded/cef/commit/e603d97dd5cb8b0e37d8f1daa2bc5c7eab1aa7a5)
-  exists; its message names Chromium `156.0.8078.100` and references the
-  `.96...100` change list.
+  exists; its message names Chromium `156.0.8078.100`, and its diff sets
+  `CHROMIUM_BUILD_COMPATIBILITY.txt` to `refs/tags/156.0.8078.100`.
 - [Chromium tag `156.0.8078.100`](https://github.com/chromium/chromium/commit/46876a0c2df3492ed67a8846950ba6d37170b58c)
   resolves to commit `46876a0c2df3492ed67a8846950ba6d37170b58c`.
 - The CDN [source-archive SHA-256 sidecar](https://cef-builds.spotifycdn.com/chromium-156.0.8078.100.tar.xz.sha256)
