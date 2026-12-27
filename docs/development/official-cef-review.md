@@ -98,6 +98,24 @@ The normal CI matrix also builds and tests both CEF flavours on macOS, Linux,
 and Windows. Those builds do not replace manual codec, extension, Wayland,
 container, or Windows installation checks.
 
+### Source identity evidence (not corresponding-source review)
+
+Read-only checks for this review verified the public source identifiers:
+
+- [CEF commit `e603d97dd5cb8b0e37d8f1daa2bc5c7eab1aa7a5`](https://github.com/chromiumembedded/cef/commit/e603d97dd5cb8b0e37d8f1daa2bc5c7eab1aa7a5)
+  exists; its message names Chromium `156.0.8078.100` and references the
+  `.96...100` change list.
+- [Chromium tag `156.0.8078.100`](https://github.com/chromium/chromium/commit/46876a0c2df3492ed67a8846950ba6d37170b58c)
+  resolves to commit `46876a0c2df3492ed67a8846950ba6d37170b58c`.
+- The CDN [source-archive SHA-256 sidecar](https://cef-builds.spotifycdn.com/chromium-156.0.8078.100.tar.xz.sha256)
+  returns `ec557cdd082118113f5afcabc0edb6219ccd98a61250bc1fe07a5ed74bc442d4`,
+  matching `THIRD_PARTY_NOTICES.md`.
+
+These are identifier and sidecar-metadata checks, not verification of the
+source tarball or of the binary's source correspondence. The tarball itself
+was not downloaded or hashed here; corresponding-source access, archive
+contents, notices, and legal/patent review remain open.
+
 ## Security delta
 
 The detailed source-history map is in
@@ -126,10 +144,12 @@ as a drop-in security upgrade.
       the actual result, including
       platform decoders and Widevine; never infer capability from strings alone.
 - [ ] **Legal/source review:** review each shipped archive's `CREDITS.html`,
-      notices, corresponding-source access, and legal/patent terms. Automated
-      string mentions are not legal clearance. Check the exact source archive
-      and keep it available as required; do not treat the public source link as
-      a completed corresponding-source review.
+      notices, corresponding-source access, and legal/patent terms. The public
+      source identifiers and sidecar hash above have been checked, but the
+      source tarball itself still needs download/hash verification and
+      corresponding-source review. Automated string mentions are not legal
+      clearance; do not treat the public source link as a completed
+      corresponding-source review.
 - [ ] **Security review:** complete the full Chromium `.100` to current
       release-bound security/backport review, including the unmapped bug and
       the actual CEF build arguments and Magnetite patches. Recheck `.159`/`.160`

@@ -61,6 +61,13 @@ accessible without sign-in. The unreviewed
 record likewise supplies no known source-code mapping or affected/patched
 version and is not used as fix evidence.
 
+A second read-only check compared the public GitHub tags
+`159.0.8154.59...159.0.8154.107`: 845 unique commits were retrieved, and
+neither `591811902` nor `CVE-2026-153232` occurs in their commit messages.
+This is another negative search result, not proof that the fix is absent:
+restricted bug IDs and cherry-picks can omit identifiers, and a source tag
+comparison does not inspect a CEF binary. The bug remains unmapped.
+
 Earlier explicit memory-safety examples in the `.100...147` history include
 [`6e4c3363e151`](https://github.com/chromium/chromium/commit/6e4c3363e15139627bfa4a80e9bd1e845f1cd954)
 (UAF in `ContextualSearchboxHandler` and `ComposeboxHandler`),
