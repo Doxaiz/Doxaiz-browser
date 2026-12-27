@@ -104,10 +104,28 @@ map. This is not a claim that 16 CVEs are fixed in CEF.
 Candidate-link verification: all 18 bug/commit pairs in the table (17 unique
 SHAs) were retrieved from the GitHub commit API, each commit message contains
 its associated bug ID, and every SHA is present in the 623-commit
-`.100...159` comparison. This verifies the candidate links, trailers, and
-range membership only. It does not review the complete diffs, related
-cherry-picks, CEF build arguments, or binary contents; the full candidate and
-backport review remains open.
+`.100...159` comparison. Each branch commit also names one original commit;
+all 17 original SHAs were retrieved, with matching subjects after removing the
+branch `[M156]` prefix and with the associated bug IDs present. This verifies
+candidate links, trailers, range membership, and cherry-pick linkage only. It
+does not review the complete diffs, CEF build arguments, or binary contents;
+the full candidate and backport review remains open.
+
+A file-list comparison (not patch equivalence) found 15 of 17 branch/original
+pairs with identical file lists. Two differences need manual diff review:
+
+- [`f83c1d99615a`](https://github.com/chromium/chromium/commit/f83c1d99615a2df415592f95813f826ef99e2fab)
+  versus original [`f207b6aff045`](https://github.com/chromium/chromium/commit/f207b6aff04553429fb64b38276169d199bdfaae):
+  the branch file list omits
+  `third_party/blink/renderer/core/layout/layout_object.cc`.
+- [`cabfd9f86d24`](https://github.com/chromium/chromium/commit/cabfd9f86d24cac5d80b14fe5922086df8517f4d)
+  versus original [`bb1f9e3c8bbd`](https://github.com/chromium/chromium/commit/bb1f9e3c8bbddc6d0ad0eabeaa283f8adac88a86):
+  the branch file list omits
+  `chrome/android/javatests/src/org/chromium/chrome/browser/webapps/WebApkIntegrationTest.java`;
+  `cabfd9f86d24` is also the commit reverted in `.160`.
+
+These observations do not prove incomplete fixes; they identify the related
+changes that must be inspected before a backport or release decision.
 
 ## Why `.160` needs separate review
 
