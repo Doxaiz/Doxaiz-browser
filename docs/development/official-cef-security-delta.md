@@ -312,8 +312,40 @@ As a patch feasibility control, reconstructing all six `61f0cbd9…` file patche
 against its exact main parent passed **6/6**. Against the fetched `.159` files,
 only **1/6** passed independently (`canvas_rendering_context_2d.h`, whose
 single declaration hunk applies); the other five failed context checks. The
-large surrounding API differences require a manual production adaptation; no
-such adapted patch has been applied or compiled here.
+large surrounding API differences require a manual production adaptation,
+described next; none of it has been compiled here.
+
+A manual adaptation has now been prepared in a local, uncommitted working copy
+rebuilt from the fetched M156 `.159` originals. A three-way merge (`.159` ours,
+exact parent base, `61f0cbd9…` theirs) produced eight conflict hunks: recorder
+`.cc` 3, recorder `.h` 1, rendering-context `.cc` 1, state `.cc` 1, and test
+`.cc` 2. All were resolved following the reference ordering: the style/layout
+update split into `UpdateStyleForFilterIfNeeded()`, taint decided before
+resolution and re-applied afterwards via
+`ResolveFilterAndEnsureOriginTaintedByContent()`, and `beginLayerImpl()`
+building its filter effect only after `ResolveFilterIfNeeded()`. Because `.159`
+predates the main-line filter refactor — the style update lived in
+`CanvasRenderingContext2DState::GetFilter()` and neither
+`HasCSSFilterWithUrl()` nor `ResolveFilterIfNeeded()` existed — the adaptation
+needs a seventh file (`canvas_rendering_context_2d_state.h`, adding
+`HasCSSFilterWithUrl()`) and moves the `UpdateStyleAndLayout()` call out of
+`GetFilter()`. Recorded deviations from the reference text: `.159` `Draw()` has
+no `resolve_filter` parameter, so its internal resolution routes through
+`ResolveFilterIfNeeded()` and `drawImage()`/`drawMesh()` omit the
+`/*resolve_filter=*/false` argument (pre-resolution makes the internal check a
+no-op); the deferred `beginLayerImpl()` builder uses the `.159`
+`FilterEffectBuilder` constructor without `is_in_canvas_subtree`; ported tests
+use the `.159` `CreateContext(OpacityMode, …)` signature and add the `mesh_2d_*`
+includes the `.159` test file lacks. `GetFilterForOffscreenCanvas()` is
+untouched and offscreen contexts keep the default no-op style update. Static
+validation passed: no conflict markers remain, symbol/call-site counts were
+audited, the two new helper bodies match the reference exactly, brace balance
+is preserved in all seven files, and the combined diff (7 files, +357/-35)
+applies cleanly to the fetched `.159` originals and reproduces the working copy
+exactly. This is still an **uncompiled, unexecuted experimental adaptation**:
+no Blink/Chromium build or test run was possible here, so the eight new
+`FilterReentrancy` tests and the existing canvas2d tests remain to be run before
+this can close the canvas gate.
 
 The cached commit-message histories for `.100...160` (625 commits), `.100...147`
 (449), `.147...159` (174), and Stable (845) contain no commit naming bug

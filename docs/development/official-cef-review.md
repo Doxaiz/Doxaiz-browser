@@ -150,7 +150,10 @@ These are separate open security gates, not proof that the current canvas or
 WebAPK CVE patch is incomplete. A seven-file manual M156 `.159` working copy
 of `686644055d8269` now has static syntax and call-site checks, but it is not
 compiled or runtime-tested and does not port the later ClipData/URI-grant
-behavior. No full build or candidate regression test was run. Before a stable
+behavior. A comparable manual canvas2d working copy for `61f0cbd93dd2…`
+(seven files, including `canvas_rendering_context_2d_state.h`) resolves its
+three-way merge conflicts statically, but is likewise uncompiled and
+unexecuted. No full build or candidate regression test was run. Before a stable
 official-flavour release, complete the full
 changelog/CVE and CEF-patch review, then backport equivalent fixes with their
 own tests or move to a separately reviewed newer CEF/bindings pair. The archive
@@ -189,7 +192,11 @@ and needs separate review; it is not treated as a drop-in security upgrade.
       and `.160`, but 2/4 on `.159`, with all test-file checks failing. A
       manual seven-file M156 `.159` working copy now resolves the production
       and test conflicts and passes Java syntax/static call-site checks, but
-      remains uncompiled and unexecuted. The exact M159 patch leaves the
+      remains uncompiled and unexecuted. The canvas origin-tainting item has a
+      comparable seven-file static-only manual working copy (three-way merge
+      conflicts resolved, helper bodies matching the reference); a Blink build
+      and the new FilterReentrancy tests are still required. The exact M159
+      patch leaves the
       `launchNewIntent(... filteredData)` call unchanged, so that branch's lack
       of verified-write-flag forwarding is inherited reference behavior, not a
       missing manual hunk; no extra forwarding behavior is claimed. Static
