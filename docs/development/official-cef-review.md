@@ -123,16 +123,39 @@ The detailed source-history map is in
 `.100...147` comparison reports **449 commits ahead and 0 behind**; the broader
 `.100...159` comparison reports **623 ahead and 0 behind**. The official
 Extended Stable `.159` post lists 17 security fixes, and 16 of their bug IDs
-have candidate public-commit mappings in that range. One remains unmapped.
+have candidate public-commit mappings in that Chromium range. For the remaining
+bug, the M156 `.159`/`.160` and Stable `.107` Dawn source pins contain verified
+cherry-picks of the candidate; CEF-binary inclusion and completeness of the CVE
+fix remain unverified.
 
 These facts establish that the official `.100` is **not security-equivalent**
 to the later pins/release bounds. They are not proof that a candidate commit
-is a complete CVE fix or that a particular CEF binary contains it. Before a
-stable official-flavour release, complete the full changelog/CVE and CEF-patch
-review, then backport equivalent fixes or move to a separately reviewed newer
-CEF/bindings pair. The archive audit does not close this gate. The newest
-`.160` tag also contains a revert and needs separate review; it is not treated
-as a drop-in security upgrade.
+is a complete CVE fix or that a particular CEF binary contains it. The 17
+branch/original patch sets were also reconstructed against their exact parent
+contents: all branch patch context checks passed, and applying both sets
+reproduced the fetched commit files. Additional source review tied the old
+canvas2d filter call to M156 cherry-pick `9c37eeeb427827…` of the earlier
+`568831763` fix; the later `61f0cbd93dd2…` origin-tainting hardening is a
+separate item. The fetched `.159` sources retain the pre-resolution taint and
+style/layout ordering described by that commit, while its specific separated
+style-update helper and post-layout taint reapplication are absent. Its raw
+patch passed the exact-parent control 6/6 but only 1/6 independent file context
+checks on `.159`. For WebAPK,
+the core typed-extra changes align, but M156 retains the old bundle-based
+verified-share-data design. The upstream `cf922418c2f1` description identifies
+that design as vulnerable and uses process-local UUID tokens for bug
+`586074650`; that commit is not an ancestor of M156 `.147`/`.159`/`.160`, and
+the fetched `.159` handler still has no token/read-grant implementation.
+These are separate open security gates, not proof that the current canvas or
+WebAPK CVE patch is incomplete. A seven-file manual M156 `.159` working copy
+of `686644055d8269` now has static syntax and call-site checks, but it is not
+compiled or runtime-tested and does not port the later ClipData/URI-grant
+behavior. No full build or candidate regression test was run. Before a stable
+official-flavour release, complete the full
+changelog/CVE and CEF-patch review, then backport equivalent fixes with their
+own tests or move to a separately reviewed newer CEF/bindings pair. The archive
+audit does not close this gate. The newest `.160` tag also contains a revert
+and needs separate review; it is not treated as a drop-in security upgrade.
 
 ## Open gates
 
@@ -151,16 +174,47 @@ as a drop-in security upgrade.
       clearance; do not treat the public source link as a completed
       corresponding-source review.
 - [ ] **Security review:** complete the full Chromium `.100` to current
-      release-bound security/backport review, including the unmapped bug and
-      the actual CEF build arguments and Magnetite patches. Recheck `.159`/`.160`
-      before release; do not assume the newest tag is a security upgrade.
+      release-bound security/backport review. The remaining bug's M156
+      `.159`/`.160` and Stable `.107` Dawn source pins contain verified
+      cherry-picks; still verify whether that workaround is the complete CVE
+      fix and whether Dawn is built into each CEF archive. The canvas2d core
+      pointer/state fix and WebAPK typed-extra fix have aligned core changes,
+      but the separate canvas origin-tainting hardening and WebAPK UUID/read-grant
+      hardening are not established in M156. A raw `cf922418c2f1` patch also
+      fails file-level context checks on M156 (3/7 files on `.147`, 2/7 on
+      `.159`, and 3/7 on `.160`; the exact main parent control passed 7/7), so
+      it needs manual combined adaptation rather than a drop-in backport. The
+      separate `686644055d8269` commit is an `[M159]` cherry-pick, not an M156
+      backport; its patch passed production-only context checks 4/4 on `.147`
+      and `.160`, but 2/4 on `.159`, with all test-file checks failing. A
+      manual seven-file M156 `.159` working copy now resolves the production
+      and test conflicts and passes Java syntax/static call-site checks, but
+      remains uncompiled and unexecuted. The exact M159 patch leaves the
+      `launchNewIntent(... filteredData)` call unchanged, so that branch's lack
+      of verified-write-flag forwarding is inherited reference behavior, not a
+      missing manual hunk; no extra forwarding behavior is claimed. Static
+      reference comparison is complete for the scoped patch, but applicable
+      Android builds, Robolectric tests, and cross-UID runtime tests remain
+      required, including the `NAVIGATE_NEW` file-handling flow; exact-parent
+      patch checks and syntax checks are not build proof. Review the actual CEF build
+      arguments and Magnetite patches, and recheck `.159`/`.160` before release; do not
+      assume the newest tag is a security upgrade. The common
+      `win_sandbox_3210` CEF patch has an unsandboxed fallback when Windows
+      broker services are absent, and CEF sets `no_sandbox` when bootstrap
+      sandbox info is missing. This is not proof of a release bypass, but the
+      packaged Windows renderer/GPU sandbox state needs an explicit runtime
+      check; a plain `cargo build` Windows launch is not equivalent to the
+      packaged bootstrap launch.
 - [ ] **Manual platform checks:** test extension loading/activation, tab and
       window behaviour, pop-ups, pinning, and private profiles; test native
       Wayland and XWayland separately, including a session without XWayland;
-      run the container/Wayland smoke checks; and validate installation,
-      upgrade, uninstall, profiles, sites, and extensions on Windows 10 x64.
-      The official flavour's missing Magnetite patches remain a compatibility
-      limitation, not a passed test.
+      run the container/Wayland smoke checks; test the Magnetite-only Manifest
+      V2/extension behavior, Touch ID/WebAuthn keychain group, and macOS screen
+      capture separately; verify the actual Windows renderer/GPU sandbox state
+      in the packaged bootstrap launch; and validate installation, upgrade,
+      uninstall, profiles, sites, and extensions on Windows 10 x64. The official
+      flavour's missing Magnetite patches remain a compatibility limitation,
+      not a passed test.
 - [ ] **Release decision:** recalculate stable-release readiness only after the
       applicable gates are closed; the historical `v0.1.0` assets remain
       unchanged.

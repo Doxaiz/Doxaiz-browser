@@ -159,9 +159,11 @@ scripts/build.sh              # dist/Doxaiz-<version>/, a zip and the installer
 Start `dist/Doxaiz-<version>/magnetite.exe`. That file is CEF's
 `bootstrap.exe` under our name: it loads Magnetite from `magnetite.dll`
 (`crates/windows`) and makes the sandbox information Chromium needs on
-Windows. `cargo build` alone also makes a plain `target/debug/magnetite.exe`;
-it starts, but without that information its GPU process fails and pages are
-drawn without the graphics card.
+Windows. `cargo build` alone also makes a plain `target/debug/magnetite.exe`,
+but that entry point does not pass CEF's bootstrap sandbox information. CEF
+then sets `no_sandbox`; this is a development-only path, not a substitute for
+the packaged launch or a valid sandbox test. The GPU process may also fail,
+so pages can be drawn without the graphics card.
 
 The installer (`Doxaiz-<version>-windows-<arch>-setup.exe`) is made when
 [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed
