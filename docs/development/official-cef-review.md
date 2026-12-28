@@ -12,7 +12,8 @@ clearance, corresponding-source compliance, or manual platform compatibility.
   Magnetite's patches and proprietary software codecs. The published `v0.1.0`
   prerelease belongs to this flavour and is not rebuilt or changed by this
   review. Upstream `magnetite-cef` has since published newer M156 builds
-  (`156.0.31-22` to `-25`, 2026-12-09 to 2026-12-11) and a Chromium 160 line
+  (`156.0.31-22` to `-25`, 2026-12-09 to 2026-12-11; the last M156 build,
+  `-25`, is based on Chromium `156.0.8078.152`) and a Chromium 160 line
   (`160.1.0-9`, 2026-12-26: CEF `160.1.0+g2ac1e63`, Chromium `160.0.8195.86`).
   None is adopted here: the Doxaiz pin stays `156.0.31-21`, and moving would be
   a separately reviewed new CEF/bindings pair (for the 160 line, a new major
