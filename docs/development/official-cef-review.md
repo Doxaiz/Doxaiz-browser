@@ -18,8 +18,11 @@ clearance, corresponding-source compliance, or manual platform compatibility.
   None is adopted here: the Doxaiz pin stays `156.0.31-21`, and moving would be
   a separately reviewed new CEF/bindings pair (for the 160 line, a new major
   version), including revalidation of Magnetite's patches, archives, and the
-  security/backport gates below. Chromium milestone 160 (`160.0.8195.x`) is
-  not the M156 tag `.160` (`156.0.8078.160`) discussed in the security delta.
+  security/backport gates below. Upstream Magnetite's own `main` already
+  pins `160.1.0-9` in `scripts/cef.sh` (since 2026-12-26), so the 160
+  migration is upstream's current state; Doxaiz stays on the 156 pin pending
+  its own reviewed decision. Chromium milestone 160 (`160.0.8195.x`) is not
+  the M156 tag `.160` (`156.0.8078.160`) discussed in the security delta.
 - **Official:** CEF `156.0.31+ge603d97+chromium-156.0.8078.100`, selected by
   `scripts/cef-official.sh` for future official-flavour builds. The full
   archive names and SHA-256 values are pinned in that script.
