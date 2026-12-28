@@ -49,6 +49,10 @@ archive bytes were downloaded or attestations reverified in this review. The
 base [`CHROMIUM_BUILD_COMPATIBILITY.txt`](https://github.com/magnetite-browser/magnetite-cef/blob/9832ab133e9a95e7bb9c5d6bea4a6ee7ee3f264d/CHROMIUM_BUILD_COMPATIBILITY.txt)
 still names Chromium `.100`, while the release build metadata names `.147`;
 these source inputs must be reviewed together rather than treated as equivalent.
+Newer upstream releases (`156.0.31-22` to `-25` and the Chromium 160 line
+`160.1.0-9`) exist but are outside this review and are not adopted; pin updates
+would need their own patch, archive, and security revalidation. The M156 tag
+`.160` below is `156.0.8078.160`, not Chromium milestone 160.
 
 At that commit, [`patch/patch.cfg`](https://github.com/magnetite-browser/magnetite-cef/blob/9832ab133e9a95e7bb9c5d6bea4a6ee7ee3f264d/patch/patch.cfg)
 contains 131 patch entries, including 13 with a `magnetite_` prefix (for
