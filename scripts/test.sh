@@ -11,7 +11,9 @@
 #   notices  THIRD_PARTY_NOTICES.md is up to date
 #
 # --no-cef leaves out the crates that need CEF (magnetite, magnetite-engine):
-# a quick run without cmake, Ninja and the CEF download.
+# a quick run without cmake, Ninja and the CEF download. Without CEF_PATH,
+# clippy/test use the pinned official input; set CEF_FLAVOR=magnetite for the
+# patched compatibility input.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -46,6 +48,11 @@ run_tests() {
 cd "$ROOT"
 for stage in $stages; do
   log "$stage"
+  # Only Rust stages that compile or link CEF need a local download. In
+  # particular, fmt, ui, deny and notices must not require network access.
+  if ((no_cef == 0)); then
+    case $stage in clippy | test) ensure_cef_path ;; esac
+  fi
   case $stage in
     fmt) cargo fmt --all --check ;;
     clippy) cargo clippy --locked "${scope[@]}" --all-targets -- -D warnings ;;

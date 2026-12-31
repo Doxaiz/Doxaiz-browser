@@ -70,6 +70,25 @@ target_dir() {
   printf '%s\n' "$dir"
 }
 
+# Select a pinned CEF input for the build/test entry points. CI and callers
+# can set CEF_PATH to the output of scripts/cef.sh or scripts/cef-official.sh;
+# otherwise use the official pin by default. CEF_FLAVOR=magnetite opts into the
+# patched input, and CEF_CACHE_DIR overrides the cache root. In particular, do
+# not let cef-dll-sys choose an arbitrary CDN build with the same short version.
+ensure_cef_path() {
+  [[ -z ${CEF_PATH:-} ]] || return 0
+  local flavor="${CEF_FLAVOR:-official}" cache_root cache script
+  case $flavor in
+    official) script=cef-official.sh ;;
+    magnetite) script=cef.sh ;;
+    *) die "CEF_FLAVOR must be official or magnetite, not $flavor" ;;
+  esac
+  cache_root="${CEF_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/doxaiz}"
+  cache="$cache_root/$flavor"
+  CEF_PATH="$("$ROOT/scripts/$script" "$cache")"
+  export CEF_PATH
+}
+
 # The CEF folder the last build of cef-dll-sys used, read from its build
 # script output in <target>/<profile>/build. $1 = profile folder. A CEF_PATH
 # that is a CEF folder itself (with archive.json, e.g. our own CEF build) is

@@ -2,13 +2,14 @@
 # Pins magnetite-cef's newest build of the CEF version pinned now, once it is
 # built on a newer Chromium version of the branch (docs/design/security.md,
 # "Chromium's security fixes") or built again on the same one (a later
-# revision, 156.0.31-21 after -20, as for a change of magnetite-cef's own):
+# revision, as for a change of magnetite-cef's own):
 # RELEASE, NAME and the SHA-256s in scripts/cef.sh, and the release and
 # Chromium version that THIRD_PARTY_NOTICES.md and
 # docs/legal/license-compatibility.md name. Every archive is downloaded and
 # its attestation checked first (magnetite-cef's README, "Checking a
 # release"). Another CEF version needs its Rust bindings (ADR-0001, "Our
-# fork") and is pinned by hand.
+# fork") and is pinned by hand. This updates only the Magnetite input; the
+# independent official CEF pin in scripts/cef-official.sh needs its own review.
 #
 #   scripts/cef-pin.sh        # pin it in this tree
 #   scripts/cef-pin.sh --pr   # pin it on the branch build/cef-<release> and open a pull request
@@ -32,17 +33,19 @@ case $mode in
 esac
 
 repo="$(repo_slug)"
-cef_repo="${repo%%/*}/magnetite-cef"
+# The CEF build is maintained upstream, not under the Doxaiz GitHub owner.
+cef_repo=magnetite-browser/magnetite-cef
 platforms=(macosarm64 macosx64 linux64 linuxarm64 windows64)
 files=(scripts/cef.sh THIRD_PARTY_NOTICES.md docs/legal/license-compatibility.md)
 cd "$ROOT"
 
-# Pinned now: 156.0.31-13 and 156.0.31+ge603d97+chromium-156.0.8078.126.
+# The current release and full archive name are read from scripts/cef.sh below.
 old_release="$(sed -n 's/^RELEASE=//p' scripts/cef.sh)"
 old="$(sed -n 's/^NAME="cef_binary_\(.*\)"$/\1/p' scripts/cef.sh)"
 [[ $old_release =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9]+)?$ && $old == *+chromium-*.*.*.* ]] ||
-  die "no RELEASE (like 156.0.31-20) or NAME in scripts/cef.sh"
+  die "no RELEASE (like 156.0.31-21) or NAME in scripts/cef.sh"
 cef="${old%%+chromium-*}"
+cef_short="${cef%%+*}"
 old_chromium="${old##*+chromium-}"
 
 # magnetite-cef's releases of that CEF version that its build workflow made
@@ -144,20 +147,70 @@ awk -v release="$release" -v name="cef_binary_$new" -v sums="$sums" '
   END { for (p in sha) { print "no SHA256 line for " p > "/dev/stderr"; bad = 1 }; exit bad }
 ' scripts/cef.sh >"$stage/scripts/cef.sh"
 
-# The notices: the release, and the Chromium version with its tag link.
-replace() { # file (its copy is changed), old text, new text
-  grep -qF -- "$2" "$stage/$1" || die "$1 does not name $2"
-  awk -v a="$2" -v b="$3" '{
-    out = ""
-    while ((i = index($0, a)) > 0) { out = out substr($0, 1, i - 1) b; $0 = substr($0, i + length(a)) }
-    print out $0
-  }' "$stage/$1" >"$tmp/replace"
+# Change only lines that belong to the current Magnetite input. The anchor
+# must identify exactly one line: if a historical record or another section
+# also contains it, fail instead of silently rewriting that record. The
+# independent official pin in scripts/cef-official.sh is not an input here.
+replace_line() { # file (its copy is changed), unique line anchor, old text, new text
+  if ! awk -v anchor="$2" -v a="$3" -v b="$4" '
+    index($0, anchor) {
+      lines++
+      if (index($0, a) == 0) { bad = 1; print; next }
+      out = ""; rest = $0
+      while ((i = index(rest, a)) > 0) {
+        out = out substr(rest, 1, i - 1) b
+        rest = substr(rest, i + length(a))
+      }
+      print out rest; found = 1; next
+    }
+    { print }
+    END { if (lines != 1 || found != 1 || bad) exit 1 }
+  ' "$stage/$1" >"$tmp/replace"; then
+    die "$1: the current Magnetite line for '$2' is missing or ambiguous"
+  fi
   cat "$tmp/replace" >"$stage/$1"
 }
-# Only the pinned release: the notices name older releases for good too.
-replace THIRD_PARTY_NOTICES.md "(release \`$old_release\`)" "(release \`$release\`)"
-replace THIRD_PARTY_NOTICES.md "$old_chromium" "$chromium"
-replace docs/legal/license-compatibility.md "$old_chromium" "$chromium"
+
+# Current Magnetite entry in the notices. Keep the historical v0.1.0 record
+# and the official flavour's Chromium/source links untouched.
+replace_line THIRD_PARTY_NOTICES.md \
+  "[magnetite-cef](https://github.com/$cef_repo/releases/tag/$old_release)" \
+  "releases/tag/$old_release" "releases/tag/$release"
+replace_line THIRD_PARTY_NOTICES.md \
+  "(release \`$old_release\`)" "(release \`$old_release\`)" "(release \`$release\`)"
+replace_line THIRD_PARTY_NOTICES.md \
+  "    $old_chromium, from" "$old_chromium, from" "$chromium, from"
+if [[ $old_commit =~ ^[0-9a-f]{40}$ && $commit =~ ^[0-9a-f]{40}$ && $old_commit != "$commit" ]]; then
+  replace_line THIRD_PARTY_NOTICES.md \
+    "build commit \`$old_commit\`" "build commit \`$old_commit\`" "build commit \`$commit\`"
+  replace_line THIRD_PARTY_NOTICES.md \
+    "\`$old_commit\` with its build arguments" "\`$old_commit\` with its build arguments" "\`$commit\` with its build arguments"
+fi
+replace_line THIRD_PARTY_NOTICES.md \
+  "For the **Magnetite** flavour it is Chromium $old_chromium" \
+  "Chromium $old_chromium" "Chromium $chromium"
+replace_line THIRD_PARTY_NOTICES.md \
+  "https://chromium.googlesource.com/chromium/src/+/refs/tags/$old_chromium" \
+  "refs/tags/$old_chromium" "refs/tags/$chromium"
+
+# The same current fields in the engineering review. CEF's short version is
+# derived from the pin, not hardcoded; the official record is separate.
+replace_line docs/legal/license-compatibility.md \
+  "- **Magnetite** (\`scripts/cef.sh\`): CEF $cef_short / Chromium $old_chromium," \
+  "CEF $cef_short / Chromium $old_chromium," "CEF $cef_short / Chromium $chromium,"
+replace_line docs/legal/license-compatibility.md \
+  "- **Magnetite flavour:** Chromium $old_chromium" \
+  "Chromium $old_chromium" "Chromium $chromium"
+replace_line docs/legal/license-compatibility.md \
+  "for release \`$old_release\`," \
+  "for release \`$old_release\`," "for release \`$release\`,"
+if [[ $old_commit =~ ^[0-9a-f]{40}$ && $commit =~ ^[0-9a-f]{40}$ && $old_commit != "$commit" ]]; then
+  replace_line docs/legal/license-compatibility.md \
+    "for release \`$release\`," "\`$old_commit\`" "\`$commit\`"
+fi
+replace_line docs/legal/license-compatibility.md \
+  "https://chromium.googlesource.com/chromium/src/+/refs/tags/$old_chromium" \
+  "refs/tags/$old_chromium" "refs/tags/$chromium"
 # Google publishes a source tarball for some versions only; the text says
 # there is none and when that was checked.
 tarball="https://commondatastorage.googleapis.com/chromium-browser-official/chromium-$chromium.tar.xz"
@@ -171,7 +224,7 @@ case $status in
   404)
     checked="$(grep -om1 '(checked [0-9-]*)' "$stage/docs/legal/license-compatibility.md")" ||
       die "docs/legal/license-compatibility.md has no \"(checked <date>)\""
-    replace docs/legal/license-compatibility.md "$checked" "(checked $(date -u +%Y-%m-%d))"
+    replace_line docs/legal/license-compatibility.md "$checked" "$checked" "(checked $(date -u +%Y-%m-%d))"
     ;;
   *) die "could not tell whether Google has a source tarball for Chromium $chromium (HTTP ${status:-none}): $tarball" ;;
 esac

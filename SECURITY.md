@@ -1,8 +1,8 @@
 # Security policy
 
 Security fixes land on the main branch and ship with the next release.
-Doxaiz currently publishes unsigned Windows x64 **prereleases** (including
-`v0.1.0`) and does not have an auto-update channel. A prerelease is not a
+Doxaiz currently publishes unsigned Windows x64 **prereleases** (currently
+`v0.2.0`) and does not have an auto-update channel. A prerelease is not a
 stable browser: its installer and remaining release gates are listed in the
 release notes and in [`docs/development/readiness.md`](docs/development/readiness.md).
 Report a vulnerability against the affected version or commit so the fix can
@@ -30,11 +30,12 @@ issue before you disclose it.
   issues that only affect that upstream service belong there.
 - Chromium and CEF bugs: report them upstream
   ([Chromium](https://issues.chromium.org),
-  [CEF](https://github.com/chromiumembedded/cef/issues)). Doxaiz pins a CEF
-  version, so upstream fixes reach Doxaiz when CEF is updated. How soon
-  that happens, and where to see the Chromium version:
-  `docs/design/security.md`, "Chromium's security fixes". Tell us if a
-  version we pin is affected.
+  [CEF](https://github.com/chromiumembedded/cef/issues)). Doxaiz pins its CEF
+  inputs, so upstream fixes reach Doxaiz when the relevant CEF input is
+  updated. The official fallback currently has an older Chromium than the
+  Magnetite pin and needs a separate security review. How soon that happens,
+  and where to see the Chromium version: `docs/design/security.md`,
+  "Chromium's security fixes". Tell us if a version we pin is affected.
 - Out of scope: issues that need a development-only switch, such as
   `MAGNETITE_DEVTOOLS_PORT` or `--mock-keychain` (the inherited names; both
   are meant for test builds only).

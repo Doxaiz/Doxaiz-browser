@@ -27,11 +27,14 @@ env:
 
 jobs:
   rust:
-    name: Rust (${{ matrix.os }})
+    name: Rust (${{ matrix.os }}, ${{ matrix.cef_flavor }} CEF)
     strategy:
       fail-fast: false
       matrix:
         os: [macos-15, ubuntu-24.04, windows-latest]
+        # Keep the patched upstream build in the matrix as well as the
+        # official Doxaiz build: the latter has no Magnetite CEF patches.
+        cef_flavor: [magnetite, official]
     runs-on: ${{ matrix.os }}
     # A stuck build must not run for GitHub's six hours.
     timeout-minutes: 90
@@ -46,6 +49,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+        with:
+          cef_flavor: ${{ matrix.cef_flavor }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # Keep checks separate so a failure identifies its stage in the Actions UI.
       - name: Rust formatting
@@ -66,7 +71,7 @@ jobs:
         run: scripts/test.sh test
       # Two devices syncing through the real server, which keeps its data in
       # Postgres (the image magnetite-sync's compose.yml pins).
-      - if: runner.os == 'Linux'
+      - if: runner.os == 'Linux' && matrix.cef_flavor == 'magnetite'
         name: Sync through a real server
         run: |
           docker run --detach --rm --name postgres --publish 127.0.0.1:5432:5432 \
@@ -80,7 +85,7 @@ jobs:
             cargo test --locked -p magnetite --lib two_devices -- --ignored
       # One platform is enough: the notices list no per-platform build
       # packages.
-      - if: runner.os == 'macOS'
+      - if: runner.os == 'macOS' && matrix.cef_flavor == 'magnetite'
         run: scripts/test.sh notices
 
   ui:
@@ -111,6 +116,59 @@ jobs:
           persist-credentials: false
       - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
 
+  # Inspect every official archive on one Ubuntu runner.  This is deliberately
+  # separate from the platform builds: it does not execute a foreign binary or
+  # turn string matches into a codec/legal verdict.  The report is retained
+  # even when an archive check fails so the evidence is not lost.
+  cef-archive-audit:
+    name: Official CEF archive audit (Ubuntu)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      checks: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check audit tools
+        run: |
+          if ! command -v strings >/dev/null; then
+            sudo apt-get update -q -o Acquire::Retries=5
+            sudo apt-get install -y -q --no-install-recommends binutils
+          fi
+          command -v python3
+          command -v curl
+          command -v strings
+      - name: Audit pinned official CEF archives
+        run: python3 tools/cef_archive_audit.py --out "$RUNNER_TEMP/cef-official-audit"
+      - name: Add audit report to the step summary
+        if: always()
+        run: |
+          report="$RUNNER_TEMP/cef-official-audit/REPORT.md"
+          if [[ -f $report ]]; then cat "$report" >>"$GITHUB_STEP_SUMMARY"; fi
+      - name: Publish archive audit report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cef-official-archive-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cef-official-audit
+          if-no-files-found: error
+          retention-days: 14
+      # The artifact ZIP redirects to Azure storage, which some local clients
+      # cannot reach.  Mirror a bounded, API-readable copy into this check run
+      # as a convenience.  This is best-effort and never changes the audit or
+      # the uploaded artifact; fork PRs may not have Checks write permission.
+      - name: Publish audit report through Checks API
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/cef_audit_check.py --report-dir "$RUNNER_TEMP/cef-official-audit"
+
   # On the active Doxaiz branch only, and only after the same workflow's
   # Rust, UI and dependency checks pass, stage a collaborator-only draft.
   # A draft is never published automatically; public release gates remain.
@@ -132,6 +190,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+        with:
+          cef_flavor: official
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Build Windows x64 installer and portable ZIP
         run: |
@@ -164,7 +224,14 @@ jobs:
           - Contents: Windows x64 portable ZIP, installer, and SHA-256 checksums.
           - The installer has not been manually tested on Windows 10 x64. Manual installation, upgrade, uninstall, profile-isolation, and smoke checks are still required.
           - Unsigned development build; do not use for sensitive accounts or production browsing.
-          - This draft does not satisfy the project's public-release gates for branding, licensing, or codec-risk review.
+          - This draft uses the official CEF fallback, intended to omit
+            bundled proprietary software codecs; the real archive audit finds
+            codec-related strings and does not confirm omission or capability.
+            Verify the actual archive and CREDITS.html. This draft does not
+            satisfy the project's manual codec/extension checks or the remaining
+            branding and legal release gates. The official and Magnetite pins
+            are independent; review security fixes through the current release
+            bound before a stable release.
           EOF
           gh release create "$tag" \
             "$dist/Doxaiz-$VERSION-windows-x86_64.zip" \

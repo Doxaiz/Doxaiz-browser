@@ -94,9 +94,20 @@ pointer.
    and the app reads from it whether the Wayland patch is in. Open: CI runs
    the smoke test in a Wayland session.
 
+## Official CEF fallback note (2026-12-24)
+
+`scripts/cef-official.sh` deliberately selects the unmodified official CEF,
+which does not contain `wayland-child-windows.patch` or the other Magnetite
+patches. The application therefore keeps the existing fallback: X11 through
+XWayland when an X server is available. It must not be described as native
+Wayland support, and a session without XWayland remains a blocker for this
+flavour. Native Wayland still requires the Magnetite CEF build and its patch;
+the official route does not close that engineering gate.
+
 ## Consequences
 
-- Linux needs Magnetite's CEF build, as Apple silicon does. A build from
+- Linux needs Magnetite's CEF build for native Wayland, as Apple silicon does
+  for its patched features. A build from
   source with the official CEF keeps working, through XWayland.
 - The patch is ours to carry from CEF version to CEF version until upstream
   takes it.
@@ -104,5 +115,6 @@ pointer.
   picture-in-picture open where the compositor puts them and cannot stay on
   top by themselves, and the shortcut that opens a mini window from any app
   needs the desktop portal for global shortcuts.
-- Until step 4, a session without XWayland cannot run Magnetite: it starts
-  as a Wayland client and stops at the first page.
+- A session without XWayland cannot run the official CEF flavour. With
+  Magnetite's CEF, native Wayland works only when its patch is present and
+  selected; otherwise the same XWayland prerequisite applies.

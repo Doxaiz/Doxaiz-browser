@@ -265,9 +265,12 @@ Tried by hand:
   window Chromium made, every such window showing an extension's own page
   (`chrome-extension://`) stays a window; a pop-up window showing a web
   page still becomes a tab.
-- **Engine patches:** every release builds with Magnetite's CEF
-  ([magnetite-cef](https://github.com/magnetite-browser/magnetite-cef)),
-  whose `extension-*.patch` files this relies on. With them Chromium
+- **Engine patches:** the Magnetite CEF flavour builds with
+  [magnetite-cef](https://github.com/magnetite-browser/magnetite-cef),
+  whose `extension-*.patch` files this relies on. The official CEF flavour
+  has none of these patches, so the behaviours below are reduced and need
+  manual extension checks; `CEF-BUILD.txt` records which flavour is in use.
+  With the Magnetite patches Chromium
   counts only the page activated last as active, not every page whenever
   the main window is (`extension-last-active.patch`), and calls a page's
   window a normal one, not a pop-up window (`extension-window-type.patch`),
@@ -280,8 +283,8 @@ Tried by hand:
   or closes them (`extension-window-tabs`, `pinning.rs`). Chromium's tab of
   each page is pinned as the
   page's tab is in Magnetite (`tab-strip-pinned.patch`, `pinning.rs`).
-  Manifest V2 stays on (`extension-manifest-v2.patch`). A build from source with the
-  official CEF has none of this.
+  Manifest V2 stays on only with `extension-manifest-v2.patch`; the official
+  CEF flavour does not provide that behaviour.
 
 ## Data
 

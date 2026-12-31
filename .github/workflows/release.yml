@@ -31,6 +31,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+        with:
+          cef_flavor: official
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Rust formatting
         run: scripts/test.sh fmt
@@ -79,6 +81,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+        with:
+          cef_flavor: official
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Build Windows x64 installer and portable ZIP
         run: |
@@ -104,6 +108,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cef_version="$(sed -n "s/^CEF_VERSION='\\(.*\\)'$/\\1/p" scripts/cef-official.sh)"
+          cef_short="${cef_version%%+*}"
+          cef_chromium="${cef_version#*+chromium-}"
+          [[ $cef_version == *+chromium-* && $cef_chromium != "$cef_version" ]] ||
+            { echo "No pinned official CEF version in scripts/cef-official.sh" >&2; exit 1; }
           dist="$RUNNER_TEMP/doxaiz-dist"
           notes="$dist/RELEASE-NOTES.md"
           cat >"$notes" <<EOF
@@ -133,7 +142,20 @@ jobs:
             uninstall, profiles, extensions).
           - Auto-update and sync with Doxaiz servers are disabled; there is
             no Doxaiz update channel yet.
-          - Codec patent review (FFmpeg) is pending.
+          - Uses the pinned official CEF ${cef_short} (Chromium
+            ${cef_chromium}), selected as the unpatched fallback intended to
+            omit bundled H.264/AAC/HEVC software decoders and the H.264
+            encoder; verify the actual archive's codec and CREDITS.html
+            contents. Use VP8, VP9, AV1, Opus or Vorbis; platform-dependent
+            playback and Widevine remain separate limitations.
+          - Official CEF does not include Magnetite's patches. Manifest V2
+            and some extension, window and native-Wayland behaviour may be
+            reduced; manual codec and extension checks are still required.
+            The official and Magnetite pins are independent; review security
+            fixes relative to the Magnetite pin before a stable release.
+          - CEF/Chromium notices and corresponding-source links are in
+            THIRD_PARTY_NOTICES.md and docs/legal/license-compatibility.md.
+            This engineering choice is not legal or patent clearance.
           - macOS and Linux builds are not published yet.
 
           ### Verify

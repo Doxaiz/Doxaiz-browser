@@ -9,8 +9,10 @@
 #            + Doxaiz-<version>-windows-<arch>-setup.exe (with Inno Setup 6)
 #
 # Needs Rust (rust-toolchain.toml), cmake, Ninja, git, Node 22 and pnpm 10. The
-# first build downloads CEF (350 MB and more; set CEF_PATH to keep it outside
-# target/) and the ad blocker's scriptlets (scripts/scriptlets.sh).
+# first build downloads CEF (350 MB and more) and the ad blocker's scriptlets
+# (scripts/scriptlets.sh). With no CEF_PATH it uses the pinned official input;
+# set CEF_FLAVOR=magnetite for the patched compatibility input, or set CEF_PATH
+# to the output of one of the pin scripts to keep it outside target/.
 # macOS signing: MACOS_SIGN_IDENTITY, default "-" (ad hoc, for this computer).
 # macOS passkeys: MACOS_PROVISIONING_PROFILE, a Developer ID provisioning
 # profile for the app; with it the app is entitled to keep passkeys behind
@@ -48,6 +50,10 @@ fi
 # The ad blocker's scriptlets: a folder of its own in every package.
 scriptlets="$("$ROOT/scripts/scriptlets.sh")"
 
+# Use the pinned official input unless the caller selected another resolved
+# CEF_PATH or explicitly requested the Magnetite flavour.
+ensure_cef_path
+
 log "magnetite $version ($profile_dir) for $os-$arch"
 cargo build --locked --profile "$profile" -p magnetite --bins
 # Windows packages start Magnetite as a DLL in CEF's bootstrap.exe: only so
@@ -57,6 +63,39 @@ bin="$(target_dir)/$profile_dir"
 cef="$(cef_dir "$bin")"
 [[ -f $cef/CREDITS.html ]] || die "no CREDITS.html in $cef: packages must carry Chromium's licences"
 
+# Record the actual CEF input next to the notices. The static notices describe
+# both supported CEF flavours; this file prevents a recipient from mistaking
+# the official and Magnetite builds for the same binary.
+write_cef_build_notice() {
+  local dest="$1" archive="" sha1="" sha256="" version="" chromium="" patches=no
+  # Do not package an unknown input with a misleading "patches: no" line.
+  # The pinned downloaders and cef-dll-sys both write archive.json.
+  [[ -f $cef/archive.json ]] ||
+    die "no archive.json in $cef: use scripts/cef-official.sh or scripts/cef.sh so the package can identify its CEF input"
+  [[ -f $cef/include/cef_version.h ]] || die "no include/cef_version.h in $cef"
+  archive="$(sed -n 's/^[[:space:]]*"name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$cef/archive.json" | head -1)"
+  sha1="$(sed -n 's/^[[:space:]]*"sha1"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$cef/archive.json" | head -1)"
+  sha256="$(sed -n 's/^[[:space:]]*"sha256"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$cef/archive.json" | head -1)"
+  version="$(sed -n 's/^#define CEF_VERSION "\(.*\)"$/\1/p' "$cef/include/cef_version.h" | tr -d '\r' | head -1)"
+  [[ -n $archive && -n $sha1 && -n $version ]] ||
+    die "incomplete CEF identity in $cef/archive.json or include/cef_version.h"
+  [[ $archive == cef_binary_${version}_* ]] ||
+    die "CEF archive name and include/cef_version.h disagree in $cef"
+  chromium="${version#*+chromium-}"
+  [[ $chromium != "$version" ]] || die "CEF/Chromium version is missing from $version"
+  [[ ! -f $cef/magnetite-patches.txt ]] || patches=yes
+  {
+    echo "CEF build used for this Doxaiz package"
+    echo "Archive: $archive"
+    echo "Archive SHA-1: $sha1"
+    echo "Archive SHA-256: ${sha256:-not recorded}"
+    echo "CEF/Chromium version: $version"
+    echo "Chromium version: $chromium"
+    echo "Magnetite CEF patches: $patches"
+    echo "See THIRD_PARTY_NOTICES.md and docs/legal/license-compatibility.md for source and licence duties."
+  } >"$dest/CEF-BUILD.txt"
+}
+
 # LICENSE, our third-party notices, Chromium/CEF's credits and the Rust
 # standard library's notice go into every package: the licences of what we
 # ship require it (docs/legal/license-compatibility.md).
@@ -65,6 +104,7 @@ rust_notice="$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html"
 copy_licences() {
   cp "$ROOT/LICENSE" "$ROOT/THIRD_PARTY_NOTICES.md" "$cef/CREDITS.html" "$1/"
   cp "$rust_notice" "$1/COPYRIGHT-library.html"
+  write_cef_build_notice "$1"
 }
 
 # Fill the @…@ placeholders of a template in packaging/.

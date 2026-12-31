@@ -10,7 +10,8 @@
 # The Chromium workflow (.github/workflows/chromium.yml) runs it with
 # --issue. There is at most one such issue open, with the label
 # chromium-update; it closes once a release ships what Chrome serves. Needs
-# curl, jq, git and gh.
+# curl, jq, git and gh. This checker follows only the Magnetite pin in
+# scripts/cef.sh; it does not measure the independent official CEF fallback.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -21,12 +22,13 @@ case ${1:-} in
 esac
 
 repo="$(repo_slug)"
-cef_repo="${repo%%/*}/magnetite-cef"
+# The CEF build is maintained upstream, not under the Doxaiz GitHub owner.
+cef_repo=magnetite-browser/magnetite-cef
 label=chromium-update
 history=https://versionhistory.googleapis.com/v1/chrome/platforms
 fetch() { curl -fsSL --retry 3 "$@"; }
 
-# The CEF build a scripts/cef.sh pins: "156.0.31+ge603d97+chromium-156.0.8078.122".
+# The current CEF build in scripts/cef.sh (read from the file, not hardcoded).
 pin() { sed -n 's/^NAME="cef_binary_\(.*\)"$/\1/p'; }
 # "2026-11-23T20:46:40.348612Z" plus $2 days, as "2026-11-26 20:46 UTC".
 deadline() { jq -nr --arg t "$1" --argjson d "$2" '$t | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601 + $d * 86400 | strftime("%Y-%m-%d %H:%M UTC")'; }

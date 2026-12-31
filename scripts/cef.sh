@@ -4,8 +4,8 @@
 # leave out, and our patches
 # (https://github.com/magnetite-browser/magnetite-cef). There is one for
 # macOS on Apple silicon and on Intel, for Linux on x86_64 and on arm64, and
-# for Windows on x86_64; any other system builds with the official CEF, which
-# the build downloads by itself.
+# for Windows on x86_64. Other systems must supply a compatible CEF_PATH
+# explicitly; the build does not silently choose an arbitrary CDN archive.
 #
 #   scripts/cef.sh DIR
 #

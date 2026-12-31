@@ -8,7 +8,8 @@
 # The checkout is mounted read-only and copied into the container, so nothing
 # but dist/ is written to it. Cargo's target folder, the crate registry, the
 # pnpm store and CEF live in volumes named magnetite-linux-* and survive runs.
-# Builds are for the container's CPU (arm64 on Apple silicon).
+# Builds are for the container's CPU (arm64 on Apple silicon). CEF_FLAVOR
+# selects official (the default) or magnetite inside the persistent CEF cache.
 # CONTAINER_ENGINE=docker picks Docker when both are installed.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -30,6 +31,9 @@ mkdir -p "$ROOT/dist"
 vol=magnetite-linux
 # label=disable: SELinux hosts (Fedora) would deny the container the bind
 # mounts; relabelling them (:z) would change the checkout's labels instead.
+# /work/cef is a cache root, not a resolved CEF directory. The build/test
+# scripts select the pinned flavour inside it instead of letting cef-dll-sys
+# choose an arbitrary CDN archive.
 "$engine" run --rm -i --security-opt label=disable \
   -v "$ROOT:/src:ro" \
   -v "$ROOT/dist:/out" \
@@ -38,7 +42,8 @@ vol=magnetite-linux
   -v "$vol-pnpm:/root/.local/share/pnpm" \
   -v "$vol-cef:/work/cef" \
   -e CARGO_TARGET_DIR=/work/target \
-  -e CEF_PATH=/work/cef \
+  -e CEF_FLAVOR="${CEF_FLAVOR:-official}" \
+  -e CEF_CACHE_DIR=/work/cef \
   "$image" bash -s -- "$cmd" "$@" <<'EOF' | sed "s|^/out/|$ROOT/dist/|"
 set -euo pipefail
 mkdir -p /work/src
