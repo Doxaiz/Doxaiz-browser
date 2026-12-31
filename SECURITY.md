@@ -1,8 +1,8 @@
 # Security policy
 
 Security fixes land on the main branch and ship with the next release.
-Doxaiz currently publishes unsigned Windows x64 **prereleases** (including
-`v0.1.0`) and does not have an auto-update channel. A prerelease is not a
+Doxaiz currently publishes unsigned Windows x64 **prereleases** (currently
+`v0.2.0`) and does not have an auto-update channel. A prerelease is not a
 stable browser: its installer and remaining release gates are listed in the
 release notes and in [`docs/development/readiness.md`](docs/development/readiness.md).
 Report a vulnerability against the affected version or commit so the fix can

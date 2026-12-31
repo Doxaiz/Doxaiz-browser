@@ -1,6 +1,6 @@
 # Готовность к стабильному релизу
 
-Текущий публичный релиз — **Doxaiz Browser `v0.1.0` (prerelease)**. Он уже собран CI и доступен на [GitHub Releases](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.1.0), но это не стабильный браузер.
+Текущий публичный релиз — **Doxaiz Browser `v0.2.0` (prerelease)**. Он уже собран CI и доступен на [GitHub Releases](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.2.0), но это не стабильный браузер.
 
 ## Оценка
 

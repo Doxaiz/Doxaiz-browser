@@ -1,17 +1,17 @@
 # Doxaiz Browser
 
 [![CI](https://github.com/Doxaiz/Doxaiz-browser/actions/workflows/ci.yml/badge.svg)](https://github.com/Doxaiz/Doxaiz-browser/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v0.1.0%20prerelease-orange.svg)](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.1.0)
+[![Release](https://img.shields.io/badge/release-v0.2.0%20prerelease-orange.svg)](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.2.0)
 [![License: EUPL-1.2](https://img.shields.io/badge/License-EUPL--1.2-blue.svg)](LICENSE)
 
 Doxaiz — адаптация браузера на **Rust + CEF**, которая началась с upstream Magnetite `v0.0.26`. Техническая база зафиксирована; продуктовый ребрендинг и проверка релиза продолжаются. Подробности выбора основы — [`docs/upstream/adoption-decision.md`](docs/upstream/adoption-decision.md).
 
-> **Статус: публичный prerelease `v0.1.0`, не стабильный браузер.**
-> Релиз собран CI и доступен на [GitHub Releases](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.1.0). В нём есть известные ограничения: неподписанный installer, незавершённый ребрендинг, отсутствие ручного теста Windows 10 x64 и собственного канала обновлений, а также использование Magnetite CEF с программными декодерами H.264/AAC/HEVC. Для будущих сборок зафиксирован официальный CEF fallback; реальный CI audit проверил архивы, layout и `CREDITS.html`, но нашёл codec-related native strings на всех платформах. Это не доказывает codec capability или отсутствие и не подтверждает intended omission. Он не меняет уже опубликованный релиз и не является юридическим или патентным заключением. Не выдавайте адаптацию за готовый браузер или копию Яндекс Браузера.
+> **Статус: публичный prerelease `v0.2.0`, не стабильный браузер.**
+> Релиз собран CI и доступен на [GitHub Releases](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.2.0). В нём есть известные ограничения: неподписанный installer, незавершённый ребрендинг, отсутствие ручного теста Windows 10 x64 и собственного канала обновлений. Сборка использует зафиксированный официальный CEF `156.0.31` (Chromium `156.0.8078.100`), предназначенный не включать встроенные H.264/AAC/HEVC software декодеры и H.264 encoder; реальный CI audit проверил архивы, layout и `CREDITS.html`, но нашёл codec-related native strings на всех платформах. Это не доказывает codec capability или отсутствие и не подтверждает intended omission. Это не юридическое или патентное заключение. Предыдущий prerelease `v0.1.0` (Magnetite CEF) остаётся опубликованным без изменений. Не выдавайте адаптацию за готовый браузер или копию Яндекс Браузера.
 
 ## Быстрые ссылки
 
-- [Текущий релиз `v0.1.0`](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.1.0)
+- [Текущий релиз `v0.2.0`](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.2.0)
 - [Готовность и оставшиеся гейты](docs/development/readiness.md)
 - [Статус official CEF audit](docs/development/official-cef-review.md)
 - [Security delta Chromium для official CEF](docs/development/official-cef-security-delta.md)

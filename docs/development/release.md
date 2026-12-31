@@ -3,12 +3,12 @@
 ## Current Doxaiz process
 
 Doxaiz publishes **prereleases**, not stable browsers. The current public
-release is [`v0.1.0`](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.1.0).
+release is [`v0.2.0`](https://github.com/Doxaiz/Doxaiz-browser/releases/tag/v0.2.0).
 It contains a Windows x64 portable ZIP, an **unsigned** installer and
-`SHA256SUMS`. This historical prerelease uses the Magnetite CEF flavour with
+`SHA256SUMS`, built with the pinned official CEF described below. The
+earlier `v0.1.0` prerelease used the Magnetite CEF flavour with
 proprietary H.264/AAC/HEVC software codecs; its assets are not changed by the
-later official-CEF policy. Future release workflow builds use the pinned
-official CEF described below.
+later official-CEF policy.
 
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml) is the
 only public release workflow in this checkout. It runs on a `v*` tag, checks
@@ -49,8 +49,8 @@ merged `main` commit, tag that commit (replace the placeholder with its full
 SHA):
 
 ```sh
-git tag -a v0.1.0 <merged-main-commit> -m "Doxaiz Browser v0.1.0 (public prerelease)"
-git push origin v0.1.0
+git tag -a v0.2.0 <merged-main-commit> -m "Doxaiz Browser v0.2.0 (public prerelease)"
+git push origin v0.2.0
 ```
 
 Do not tag an unmerged working branch and call it a Doxaiz release. The
@@ -113,14 +113,14 @@ browser, codec, extension or Wayland test.
 After the workflow finishes, inspect the release and download its assets:
 
 ```sh
-gh release view v0.1.0 --json tagName,isPrerelease,isDraft,assets
-gh release download v0.1.0 --dir /tmp/doxaiz-release
+gh release view v0.2.0 --json tagName,isPrerelease,isDraft,assets
+gh release download v0.2.0 --dir /tmp/doxaiz-release
 cd /tmp/doxaiz-release
 sha256sum -c SHA256SUMS
 ```
 
 The checksum file must contain names such as
-`Doxaiz-0.1.0-windows-x86_64.zip`, not paths from a CI runner. Unpack the ZIP
+`Doxaiz-0.2.0-windows-x86_64.zip`, not paths from a CI runner. Unpack the ZIP
 and check that `CEF-BUILD.txt`, `THIRD_PARTY_NOTICES.md` and the matching
 `CREDITS.html` are present and name the same CEF input. Test both the
 portable ZIP and the installer on a real Windows 10 x64 machine before making
