@@ -452,11 +452,11 @@ const MAX_HOVER_DISTANCE: u32 = 50;
 #[serde(rename_all = "snake_case")]
 pub enum TopBarTabStyle {
     Underline,
+    Classic,
     /// Last: unknown future styles fall back to the detached pills.
     #[default]
     #[serde(other)]
     Pills,
-    Classic,
 }
 
 /// How much horizontal space each unpinned tab gets (Settings → Appearance).
