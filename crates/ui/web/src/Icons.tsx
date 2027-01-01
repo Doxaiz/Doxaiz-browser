@@ -82,6 +82,7 @@ export const PrivateIcon = icon(L.EyeOff);
 export const SiteIcon = icon(L.SlidersHorizontal);
 export const LinkIcon = icon(L.Link);
 export const LockAlert = icon(L.ShieldAlert);
+export const LockIcon = icon(L.Lock);
 // "+" menu: new space, split, capture, new tab, smart folder.
 export const SpacePlus = icon(L.CopyPlus);
 export const SplitIcon = icon(L.Columns2);

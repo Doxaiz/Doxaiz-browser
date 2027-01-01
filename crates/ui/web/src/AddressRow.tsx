@@ -3,7 +3,7 @@
 // notification panel, as every message does.
 import { useEffect, useRef, useState } from "react";
 import type { MenuItem } from "./ContextMenu";
-import { BookmarkIcon, Check, LinkIcon, LockAlert, SiteIcon, SpeakerOff } from "./Icons";
+import { BookmarkIcon, Check, LinkIcon, LockAlert, LockIcon, SiteIcon, SpeakerOff } from "./Icons";
 import { SitePanel } from "./SitePanel";
 import { t } from "./i18n";
 import { keysHint } from "./settings/shortcutKeys";
@@ -22,9 +22,10 @@ export function siteStates(rt: TabRuntime | undefined): { key: string; label: st
   return out;
 }
 
-function ChipIcon({ state }: { state?: string }) {
+function ChipIcon({ state, secure }: { state?: string; secure?: boolean }) {
   if (state === "connection") return <LockAlert width={15} height={15} />;
   if (state === "muted") return <SpeakerOff width={15} height={15} />;
+  if (secure) return <LockIcon width={15} height={15} />;
   return (
     <span className="relative grid place-items-center">
       <SiteIcon width={15} height={15} />
@@ -117,7 +118,7 @@ export function AddressRow({ state, item, rt, onEdit, openMenu, popups = false }
           aria-expanded={panel}
           onClick={() => (popups ? openPanel() : setPanel((p) => !p))}
         >
-          <ChipIcon state={top} />
+          <ChipIcon state={top} secure={rt?.site?.secure === true} />
         </button>
         <button type="button" className="addr-text no-drag" onClick={onEdit} title={item.url} aria-label={t("page.address.label", { url: item.url, keys: keysHint(state.keys, "focus_address") })}>
           {/* The top bar has room for the whole address. */}
