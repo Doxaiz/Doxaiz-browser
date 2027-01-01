@@ -3,7 +3,7 @@
 /* `bg-ink/10` and the like: the overlay colour of `--ink` (below). */
 @theme { --color-ink: rgb(var(--ink)); }
 
-/* Neutral paper in light mode, graphite in dark mode. New profiles default
+/* Neutral gray in light mode, graphite in dark mode. New profiles default
    to light. The top tabs follow the neutral chrome with a raised active tab,
    borrowing broad browser-interface cues without copying another browser's
    marks or artwork. `--bg` matches the window base (`chrome_rgb`
@@ -51,9 +51,9 @@
 @media (prefers-color-scheme: light) {
   :root {
     color-scheme: light;
-    --bg: #f4f3f0;
+    --bg: #e9ebee;
     --surface: #ffffff;
-    --surface-2: #f7f6f3;
+    --surface-2: #f1f3f5;
     --fg: #1d1c1a;
     --secondary: #4b4945;
     --muted: #77756f;
@@ -300,11 +300,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .row:hover .panel-mark, .row:focus-within .panel-mark { visibility: hidden; }
 
 /* address field: filled, borderless, host only */
-.urlbar { display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 12px; border-radius: 10px; background: rgb(var(--ink) / 0.06); color: var(--secondary); text-align: left; transition: background-color 100ms; }
+.urlbar { display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; padding: 0 12px; border-radius: 12px; background: rgb(var(--ink) / 0.06); color: var(--secondary); text-align: left; transition: background-color 100ms; }
 .urlbar[data-peek] { padding-right: 4px; box-shadow: inset 0 0 0 1px var(--space); }
 
 /* address row: site controls · address · bookmark · copy */
-.addr { display: flex; align-items: center; gap: 2px; height: 36px; padding: 0 2px; border-radius: 10px; background: rgb(var(--ink) / 0.06); }
+.addr { display: flex; align-items: center; gap: 2px; height: 36px; padding: 0 2px; border-radius: 12px; background: rgb(var(--ink) / 0.06); }
 .addr[data-alert] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent); }
 .addr-chip, .addr-copy, .addr-bookmark { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 8px; color: var(--muted); }
 .addr-chip:hover, .addr-copy:hover, .addr-bookmark:hover, .addr-chip[aria-expanded="true"] { background: rgb(var(--ink) / 0.08); color: var(--fg); }
@@ -320,12 +320,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 /* The top bar (TopBar.tsx): horizontal tabs in the first row, navigation
    and address in the second. */
 .topbar { display: flex; flex-direction: column; align-items: stretch; height: 100%; padding: 0; gap: 0; }
-.topbar-tabs { display: flex; align-items: center; gap: 5px; height: 42px; min-height: 42px; padding-top: 4px; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--bg); }
-.topbar-tab-list { display: flex; align-items: center; gap: 2px; min-width: 0; flex: 1; height: 100%; overflow-x: auto; scrollbar-width: none; }
+.topbar-tabs { display: flex; align-items: center; gap: 5px; height: 46px; min-height: 46px; padding-top: 6px; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--bg); }
+.topbar-tab-list { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; height: 100%; overflow-x: auto; scrollbar-width: none; }
 .topbar-tab-list::-webkit-scrollbar { display: none; }
 .topbar-tab-scroll { display: grid; place-items: center; flex: 0 0 24px; width: 24px; height: 24px; border-radius: 7px; color: var(--muted); }
 .topbar-tab-scroll:hover { color: var(--fg); background: rgb(var(--ink) / 0.09); }
-.topbar-tab { position: relative; display: flex; flex: 1 1 164px; align-items: center; min-width: 88px; max-width: 240px; height: 34px; border: 1px solid transparent; border-bottom: 0; border-radius: 10px 10px 5px 5px; color: var(--secondary); background: rgb(var(--ink) / 0.025); transition: background-color 120ms, color 120ms, box-shadow 120ms; }
+.topbar-tab { position: relative; display: flex; flex: 1 1 164px; align-items: center; min-width: 88px; max-width: 240px; height: 34px; border: 1px solid transparent; border-bottom: 0; border-radius: 12px 12px 6px 6px; color: var(--secondary); background: rgb(var(--ink) / 0.025); transition: background-color 120ms, color 120ms, box-shadow 120ms; }
 /* A quiet separator distinguishes persistent pinned pages from this session's
    tabs without adding a second row of group controls. */
 .topbar-tab[data-section-start] { margin-left: 5px; }
@@ -349,8 +349,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .topbar-tab[data-active] { z-index: 1; color: var(--fg); background: var(--surface); border-color: color-mix(in srgb, var(--line) 75%, transparent); box-shadow: inset 0 -2px color-mix(in srgb, var(--space) 75%, transparent), 0 1px 3px rgb(0 0 0 / calc(0.06 * var(--shade))); }
 .topbar-tabs[data-tab-style="underline"] .topbar-tab { border-color: transparent; border-radius: 5px 5px 0 0; background: transparent; box-shadow: none; }
 .topbar-tabs[data-tab-style="underline"] .topbar-tab[data-active] { border-color: transparent; background: transparent; box-shadow: inset 0 -2px var(--space); }
-.topbar-tabs[data-tab-style="pills"] .topbar-tab { height: 30px; border: 1px solid transparent; border-radius: 999px; background: transparent; }
-.topbar-tabs[data-tab-style="pills"] .topbar-tab[data-active] { border-color: color-mix(in srgb, var(--space) 32%, var(--line)); background: var(--space-soft); box-shadow: none; }
+.topbar-tabs[data-tab-style="pills"] { border-bottom: 0; }
+.topbar-tabs[data-tab-style="pills"] .topbar-tab { height: 36px; border: 1px solid transparent; border-radius: 12px; background: transparent; }
+.topbar-tabs[data-tab-style="pills"] .topbar-tab:hover:not([data-active]) { background: rgb(var(--ink) / 0.06); }
+.topbar-tabs[data-tab-style="pills"] .topbar-tab[data-active] { border-color: var(--line); background: var(--surface); box-shadow: 0 1px 3px rgb(0 0 0 / calc(0.10 * var(--shade))); }
 .topbar-tabs[data-tab-width="compact"] .topbar-tab:not([data-pinned]) { flex-basis: 120px; min-width: 68px; max-width: 176px; }
 .topbar-tabs[data-tab-width="wide"] .topbar-tab:not([data-pinned]) { flex-basis: 205px; min-width: 132px; max-width: 300px; }
 .topbar-tab[data-selected] { border-color: color-mix(in srgb, var(--space) 50%, var(--line)); background: var(--space-soft); color: var(--fg); }
@@ -360,7 +362,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .topbar-tab-title { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; height: 100%; padding: 0 6px 0 9px; text-align: left; font-size: 12.5px; }
 .topbar-tab-title .favicon { width: 17px; height: 17px; flex: 0 0 17px; border-radius: 5px; font-size: 10px; }
 .topbar-tab-label { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.topbar-tab-close, .topbar-tab-new { display: grid; place-items: center; flex: 0 0 23px; width: 23px; height: 23px; margin-right: 3px; border-radius: 7px; color: var(--muted); font-size: 15px; line-height: 1; }
+.topbar-tab-close, .topbar-tab-new { display: grid; place-items: center; flex: 0 0 23px; width: 23px; height: 23px; margin-right: 3px; border-radius: 50%; color: var(--muted); font-size: 15px; line-height: 1; }
 .topbar-tab-close { opacity: 0; visibility: hidden; transition: opacity 120ms, visibility 0s linear 120ms; }
 .topbar-tab-audio { display: grid; place-items: center; flex: 0 0 20px; width: 20px; height: 22px; border-radius: 6px; color: var(--muted); opacity: 0; visibility: hidden; transition: opacity 120ms, visibility 0s linear 120ms; }
 .topbar-tab:hover .topbar-tab-close, .topbar-tab:focus-within .topbar-tab-close,
@@ -368,14 +370,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .topbar-tab-audio:focus-visible { opacity: 1; visibility: visible; transition-delay: 0s; }
 .topbar-tab-audio:hover { color: var(--fg); background: rgb(var(--ink) / 0.1); }
 .topbar-tab-close:hover, .topbar-tab-new:hover { color: var(--fg); background: rgb(var(--ink) / 0.1); }
-.topbar-tab-new { flex-basis: 27px; width: 27px; height: 27px; margin: 0 2px; font-size: 19px; color: var(--secondary); background: rgb(var(--ink) / 0.055); }
-.topbar-tab-new:hover { background: var(--space-soft); color: var(--fg); }
-.topbar-window-buttons { display: flex; align-items: center; gap: 1px; margin-left: 6px; padding-left: 5px; border-left: 1px solid var(--line); flex: 0 0 auto; }
-.topbar-controls { display: flex; align-items: center; gap: 8px; height: 40px; min-height: 40px; background: var(--bg); }
-.topbar-address { flex: 1; min-width: 0; max-width: 1200px; margin: 0 auto; }
-.topbar-address .addr, .topbar-address .urlbar { height: 34px; border-radius: 18px; background: color-mix(in srgb, var(--surface) 94%, var(--bg)); box-shadow: inset 0 0 0 1px var(--line); }
-.topbar-profile { display: grid; width: 27px; height: 27px; flex: none; place-items: center; border: 1px solid color-mix(in srgb, currentColor 12%, transparent); border-radius: 50%; font-size: 11.5px; font-weight: 650; line-height: 1; }
+.topbar-tab-new { flex-basis: 32px; width: 32px; height: 32px; margin: 0 2px; font-size: 20px; color: var(--secondary); background: transparent; }
+.topbar-tab-new:hover { background: rgb(var(--ink) / 0.09); color: var(--fg); }
+.topbar-window-buttons { display: flex; align-items: center; gap: 1px; margin-left: 6px; flex: 0 0 auto; }
+.topbar-controls { display: flex; align-items: center; gap: 8px; height: 48px; min-height: 48px; background: var(--bg); }
+.topbar-address { flex: 1; min-width: 0; }
+.topbar-address .addr, .topbar-address .urlbar { height: 40px; border-radius: 20px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / calc(0.06 * var(--shade))); }
+.topbar-address .addr:hover { box-shadow: inset 0 0 0 1px var(--line), 0 2px 8px rgb(0 0 0 / calc(0.08 * var(--shade))); }
+.topbar-address .addr-text { font-size: 14.5px; }
+.topbar-profile { display: grid; width: 32px; height: 32px; flex: none; place-items: center; border: 1px solid color-mix(in srgb, currentColor 12%, transparent); border-radius: 50%; font-size: 12.5px; font-weight: 650; line-height: 1; }
 .topbar-profile:hover { filter: brightness(0.96); box-shadow: 0 0 0 2px color-mix(in srgb, var(--space) 20%, transparent); }
+.topbar .ib:not(.sm) { width: 36px; height: 36px; border-radius: 50%; }
+.topbar .topbar-window-buttons .ib { width: 44px; height: 30px; border-radius: 8px; }
 .topbar .window-close:hover:not(:disabled) { background: rgba(232, 17, 35, 0.9); color: #fff; }
 
 /* New tab: centered search and a restrained Tableau, following the broad
@@ -390,15 +396,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
     background: linear-gradient(180deg, rgb(27 27 30 / 0.04) 0%, rgb(27 27 30 / 0.04) 48%, rgb(27 27 30 / 0.4) 100%), url("./assets/newtab-night.jpg") center / cover no-repeat, var(--surface-2);
   }
 }
-.newtab-content { display: flex; min-height: 100%; flex-direction: column; align-items: center; padding: clamp(38px, 5vh, 64px) 24px 84px; }
-.newtab-clock { display: grid; justify-items: center; gap: 5px; margin-bottom: 59px; color: var(--fg); text-align: center; }
-.newtab-clock time { font-size: clamp(58px, 7vw, 86px); font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -0.055em; line-height: 0.98; }
+.newtab-content { display: flex; min-height: 100%; flex-direction: column; align-items: center; padding: clamp(30px, 4.5vh, 54px) 24px 84px; }
+.newtab-clock { display: grid; justify-items: center; gap: 5px; margin-bottom: 34px; color: var(--fg); text-align: center; }
+.newtab-clock time { font-size: clamp(52px, 6vw, 78px); font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -0.055em; line-height: 0.98; }
 .newtab-clock > span { color: var(--secondary); font-size: 17px; line-height: 22px; text-transform: capitalize; }
 .newtab-quick-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 25px; }
 .newtab-quick-action { display: inline-flex; align-items: center; gap: 9px; min-height: 56px; padding: 0 18px 0 10px; border: 1px solid var(--line); border-radius: 28px; background: color-mix(in srgb, var(--surface) 90%, transparent); color: var(--secondary); font-size: 14px; transition: transform 140ms, border-color 140ms, color 140ms, background-color 140ms; }
 .newtab-quick-action:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 36%, var(--line)); background: var(--surface); color: var(--fg); }
 .newtab-quick-icon { display: grid; width: 34px; height: 34px; flex: none; place-items: center; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
-.newtab-search { display: flex; align-items: center; width: min(920px, 100%); height: 60px; gap: 12px; padding: 0 19px; border: 1px solid color-mix(in srgb, var(--line) 75%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--surface) 97%, transparent); color: var(--muted); box-shadow: 0 7px 22px rgb(44 37 65 / calc(0.08 * var(--shade))), 0 1px 2px rgb(0 0 0 / calc(0.05 * var(--shade))); transition: box-shadow 150ms, border-color 150ms; }
+.newtab-search { display: flex; align-items: center; width: min(920px, 100%); height: 60px; gap: 12px; padding: 0 24px; border: 1px solid color-mix(in srgb, var(--line) 75%, transparent); border-radius: 30px; background: color-mix(in srgb, var(--surface) 97%, transparent); color: var(--muted); box-shadow: 0 7px 22px rgb(44 37 65 / calc(0.08 * var(--shade))), 0 1px 2px rgb(0 0 0 / calc(0.05 * var(--shade))); transition: box-shadow 150ms, border-color 150ms; }
 .newtab-search:focus-within { border-color: color-mix(in srgb, var(--accent) 48%, var(--line)); box-shadow: 0 10px 30px rgb(44 37 65 / calc(0.13 * var(--shade))), 0 0 0 3px color-mix(in srgb, var(--accent) 13%, transparent); }
 .newtab-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--fg); font: inherit; font-size: 16px; }
 .newtab-search input::placeholder { color: var(--muted); opacity: 0.86; }
@@ -407,9 +413,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .newtab-tableau-wrap { display: flex; width: 100%; flex-direction: column; align-items: center; }
 .newtab-tableau-toggle { display: inline-flex; min-height: 32px; align-items: center; justify-content: center; margin-top: 12px; padding: 0 14px; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--surface) 86%, transparent); color: var(--secondary); font-size: 12px; transition: border-color 140ms, color 140ms, background-color 140ms; }
 .newtab-tableau-toggle:hover { border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); background: var(--surface); color: var(--fg); }
-.newtab-tableau { display: flex; width: min(930px, 100%); flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 8px; margin-top: 21px; }
+.newtab-tableau { display: flex; width: min(930px, 100%); flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 10px; margin-top: 26px; }
 .newtab-tile-item { position: relative; display: flex; flex: 0 1 calc((100% - 40px) / 6); min-width: 0; }
-.newtab-tile { position: relative; display: flex; width: 100%; min-width: 0; min-height: 88px; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 9px 7px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--surface) 93%, transparent); color: var(--secondary); text-align: center; box-shadow: 0 1px 2px rgb(0 0 0 / calc(0.025 * var(--shade))); transition: transform 140ms, border-color 140ms, box-shadow 140ms, color 140ms; }
+.newtab-tile { position: relative; display: flex; width: 100%; min-width: 0; min-height: 88px; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 9px 7px; border: 1px solid color-mix(in srgb, var(--line) 55%, transparent); border-radius: 18px; background: color-mix(in srgb, var(--surface) 93%, transparent); color: var(--secondary); text-align: center; box-shadow: 0 1px 2px rgb(0 0 0 / calc(0.025 * var(--shade))); transition: transform 140ms, border-color 140ms, box-shadow 140ms, color 140ms; }
 .newtab-tile[data-dragging] { opacity: 0.42; }
 .newtab-tile[data-drop-before]::before, .newtab-tile[data-drop-after]::after { content: ""; position: absolute; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: var(--accent); pointer-events: none; }
 .newtab-tile[data-drop-before]::before { left: -2px; }
@@ -423,8 +429,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .newtab-tile-remove:hover { border-color: color-mix(in srgb, var(--danger) 36%, var(--line)); background: color-mix(in srgb, var(--danger) 18%, var(--surface)); color: var(--danger-fg); }
 .newtab-tile-add {  border-style: dashed; background: color-mix(in srgb, var(--surface) 66%, transparent); color: var(--muted); }
 .newtab-tile-add:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 48%, var(--line)); }
-.newtab-tile .favicon { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 12px; font-size: 14px; }
-.newtab-tile .favicon img { width: 22px; height: 22px; }
+.newtab-tile .favicon { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 13px; font-size: 14px; }
+.newtab-tile .favicon img { width: 24px; height: 24px; }
 .newtab-tile > span:last-child { width: 100%; overflow: hidden; font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
 .newtab-empty { display: grid; justify-items: center; gap: 9px; margin-top: 25px; color: var(--muted); font-size: 13px; text-align: center; }
 .newtab-empty-action { display: inline-flex; min-height: 34px; align-items: center; gap: 7px; padding: 0 12px; border: 1px solid var(--line); border-radius: 18px; background: color-mix(in srgb, var(--surface) 90%, transparent); color: var(--secondary); font-size: 12px; }
@@ -664,7 +670,7 @@ button.panel-row:disabled { opacity: 0.45; }
 
 /* menus */
 /* As wide as its widest row, from 200 px up to `--menu-wide` (ContextMenu.tsx: 320 px, less in a narrow window). */
-.menu { position: fixed; z-index: 50; width: max-content; min-width: min(200px, var(--menu-wide, 200px)); max-width: var(--menu-wide, 320px); max-height: var(--menu-room, none); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px; box-shadow: 0 12px 32px rgb(0 0 0 / calc(0.45 * var(--shade))); }
+.menu { position: fixed; z-index: 50; width: max-content; min-width: min(200px, var(--menu-wide, 200px)); max-width: var(--menu-wide, 320px); max-height: var(--menu-room, none); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px; box-shadow: 0 12px 32px rgb(0 0 0 / calc(0.45 * var(--shade))); }
 .menu button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; height: 28px; padding: 0 10px; border-radius: 6px; }
 /* One line per entry: the menu's height is counted in 28 px rows (ContextMenu.tsx). */
 .menu button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1412,10 +1418,10 @@ html[data-sorting], html[data-sorting] * { cursor: grabbing !important; user-sel
 .set-glyphs button[data-active] { background: var(--accent-soft); color: var(--accent); }
 
 .yandex-tools { display: flex; flex: none; flex-direction: column; align-items: center; gap: 3px; padding: 9px 6px 8px; border-bottom: 1px solid var(--line); }
-.yandex-tool { position: relative; display: grid; width: 34px; height: 34px; flex: none; place-items: center; border-radius: 10px; color: var(--muted); transition: background-color 100ms, color 100ms; }
+.yandex-tool { position: relative; display: grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: 50%; color: var(--muted); transition: background-color 100ms, color 100ms; }
 .yandex-tool:hover, .yandex-tool:focus-visible { background: var(--row-hover); color: var(--fg); }
 .yandex-tool[data-active] { background: var(--row-active); color: var(--space, var(--accent)); }
-.yandex-tool.yandex-profile { width: 30px; height: 30px; margin-bottom: 4px; border-radius: 50%; background: var(--space-soft); color: var(--space, var(--accent)); font-size: 13px; font-weight: 650; }
+.yandex-tool.yandex-profile { width: 34px; height: 34px; margin-bottom: 4px; border-radius: 50%; background: var(--space-soft); color: var(--space, var(--accent)); font-size: 13px; font-weight: 650; }
 .yandex-tool-separator { width: 22px; height: 1px; margin: 3px 0; background: var(--line); }
 [data-slim] .footer .library { display: none; }
 

@@ -452,10 +452,10 @@ const MAX_HOVER_DISTANCE: u32 = 50;
 #[serde(rename_all = "snake_case")]
 pub enum TopBarTabStyle {
     Underline,
-    Pills,
-    /// Last: unknown future styles fall back to the familiar card treatment.
+    /// Last: unknown future styles fall back to the detached pills.
     #[default]
     #[serde(other)]
+    Pills,
     Classic,
 }
 
@@ -492,6 +492,7 @@ pub struct Appearance {
     /// The side of the window the sidebar is docked on. The right counts
     /// only with the top bar (`docked_side`): without it the window's
     /// buttons would lie over the pages.
+    #[serde(default = "sidebar_side_left_for_old_settings")]
     pub sidebar_side: magnetite_engine::SidebarSide,
     /// A row of extension icons below the sidebar's address, in place of
     /// the icons in its title band.
@@ -565,6 +566,11 @@ fn slim_sidebar_off_for_old_settings() -> bool {
     false
 }
 
+/// Settings saved before the sidebar side was chosen keep it on the left.
+fn sidebar_side_left_for_old_settings() -> magnetite_engine::SidebarSide {
+    magnetite_engine::SidebarSide::Left
+}
+
 impl Default for Appearance {
     fn default() -> Self {
         Self {
@@ -572,14 +578,14 @@ impl Default for Appearance {
             density: Density::Comfortable,
             sidebar_width: 264,
             top_bar: true,
-            top_bar_tab_style: TopBarTabStyle::Classic,
+            top_bar_tab_style: TopBarTabStyle::Pills,
             top_bar_tab_width: TopBarTabWidth::Standard,
-            sidebar_side: magnetite_engine::SidebarSide::Left,
+            sidebar_side: magnetite_engine::SidebarSide::Right,
             extension_bar: false,
             slim_sidebar: true,
             slim_icons: SlimIcons::Medium,
             space_switcher: SpaceSwitcher::Icons,
-            page_frame: magnetite_engine::PageFrame::Always,
+            page_frame: magnetite_engine::PageFrame::Never,
             notifications_corner: magnetite_engine::NotificationsCorner::TopRight,
             hover_delay: 0,
             hover_distance: 0,
@@ -616,6 +622,19 @@ impl Appearance {
         } else {
             Self::sidebar_width(self.sidebar_width)
         }
+    }
+
+    /// Adoption of the Yandex-style layout for settings saved before it
+    /// was the default: detached pill tabs in the top bar, the slim
+    /// sidebar docked right and pages reaching the window's edges (no
+    /// page frame). The persisted layout revision (`persist.rs`) runs
+    /// this once, so a later choice in Settings -> Appearance stands.
+    pub fn migrate_layout(&mut self) {
+        self.top_bar = true;
+        self.top_bar_tab_style = TopBarTabStyle::Pills;
+        self.sidebar_side = magnetite_engine::SidebarSide::Right;
+        self.slim_sidebar = true;
+        self.page_frame = magnetite_engine::PageFrame::Never;
     }
 
     /// Keep values inside what the layout handles.
@@ -1681,7 +1700,7 @@ mod tests {
         let fresh = Appearance::default();
         assert!(fresh.top_bar);
         assert!(fresh.slim_sidebar);
-        assert_eq!(fresh.top_bar_tab_style, TopBarTabStyle::Classic);
+        assert_eq!(fresh.top_bar_tab_style, TopBarTabStyle::Pills);
         assert_eq!(fresh.top_bar_tab_width, TopBarTabWidth::Standard);
         assert_eq!(fresh.color_mode, magnetite_engine::ColorMode::Light);
 
@@ -1696,6 +1715,7 @@ mod tests {
                 sidebar_width: 300,
                 top_bar: false,
                 slim_sidebar: false,
+                sidebar_side: magnetite_engine::SidebarSide::Left,
                 ..Appearance::default()
             }
         );
@@ -1710,8 +1730,29 @@ mod tests {
             r#"{"top_bar_tab_style":"future_style","top_bar_tab_width":"extra_wide"}"#,
         )
         .unwrap();
-        assert_eq!(later.top_bar_tab_style, TopBarTabStyle::Classic);
+        assert_eq!(later.top_bar_tab_style, TopBarTabStyle::Pills);
         assert_eq!(later.top_bar_tab_width, TopBarTabWidth::Standard);
+    }
+
+    /// Settings saved before the Yandex-style layout was the default
+    /// adopt it through `migrate_layout` (run once by the persisted
+    /// layout revision in `persist.rs`).
+    #[test]
+    fn layout_migration_applies_the_yandex_style_defaults() {
+        use magnetite_engine::{PageFrame, SidebarSide};
+        let mut older: Appearance = serde_json::from_str(
+            r#"{"top_bar":false,"top_bar_tab_style":"classic","sidebar_side":"left","slim_sidebar":false,"page_frame":"always"}"#,
+        )
+        .unwrap();
+        older.migrate_layout();
+        assert!(older.top_bar);
+        assert_eq!(older.top_bar_tab_style, TopBarTabStyle::Pills);
+        assert_eq!(older.sidebar_side, SidebarSide::Right);
+        assert!(older.slim_sidebar);
+        assert_eq!(older.page_frame, PageFrame::Never);
+        // Running it again changes nothing.
+        older.migrate_layout();
+        assert_eq!(older.top_bar_tab_style, TopBarTabStyle::Pills);
     }
 
     /// The sidebar is on the right only with the top bar, which has the

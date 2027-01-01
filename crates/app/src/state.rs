@@ -525,7 +525,7 @@ impl AppState {
     /// bases are `--bg` in `index.css`.
     pub fn chrome_rgb(&self) -> u32 {
         const DARK: (f32, f32, f32) = (27.0, 27.0, 30.0); // #1b1b1e
-        const LIGHT: (f32, f32, f32) = (244.0, 243.0, 240.0); // #f4f3f0
+        const LIGHT: (f32, f32, f32) = (233.0, 235.0, 238.0); // #e9ebee
         let base = if self.dark() { DARK } else { LIGHT };
         let accent = self.space(&self.active_space).and_then(|s| s.accent);
         // At most 30, so the cast is exact.

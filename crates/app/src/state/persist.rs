@@ -194,8 +194,8 @@ impl AppState {
                 (Some(p), Some(sidebar)) => {
                     let space = sidebar.spaces[0].id.clone();
                     let mut settings = p.settings.sanitised().with_current_defaults();
-                    if p.ui_layout_revision == 0 {
-                        settings.appearance.top_bar = true;
+                    if p.ui_layout_revision < 2 {
+                        settings.appearance.migrate_layout();
                     }
                     (
                         sidebar,
@@ -210,8 +210,8 @@ impl AppState {
                 }
                 (Some(p), None) => {
                     let mut settings = p.settings.sanitised().with_current_defaults();
-                    if p.ui_layout_revision == 0 {
-                        settings.appearance.top_bar = true;
+                    if p.ui_layout_revision < 2 {
+                        settings.appearance.migrate_layout();
                     }
                     (
                         p.sidebar,
@@ -465,7 +465,7 @@ impl AppState {
             synced_archive: self.synced_archive.clone(),
             windows,
             pages_dark: Some(self.pages_dark),
-            ui_layout_revision: 1,
+            ui_layout_revision: 2,
         }
     }
 }
