@@ -1,12 +1,20 @@
-/** An original Doxaiz monogram; deliberately independent of upstream artwork. */
+import iconUrl from "./assets/icon.png";
+
+/**
+ * The Doxaiz app icon (crystal mark). Rendered from the master artwork in
+ * `packaging/icons/doxaiz-1024.png` by `tools/render-doxaiz-icons.mjs`.
+ */
 export function ProductMark({ size = 40 }: { size?: number }) {
   return (
-    <span
+    <img
+      src={iconUrl}
+      width={size}
+      height={size}
+      alt=""
       aria-hidden="true"
-      className="inline-flex shrink-0 select-none items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-700 font-bold leading-none text-white shadow-sm"
-      style={{ width: size, height: size, fontSize: size * 0.48 }}
-    >
-      D
-    </span>
+      draggable={false}
+      className="inline-flex shrink-0 select-none"
+      style={{ width: size, height: size }}
+    />
   );
 }

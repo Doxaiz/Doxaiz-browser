@@ -1,20 +1,20 @@
 #!/usr/bin/env node
-// Render Doxaiz's SVG app mark in the formats used by each platform.
+// Render Doxaiz's app-icon master in the formats used by each platform.
 // Requires `sharp@0.35.6` (npm install --prefix /tmp/doxaiz-icon-tool sharp@0.35.6); then run
 // with NODE_PATH=/tmp/doxaiz-icon-tool/node_modules node tools/render-doxaiz-icons.mjs.
-import { createRequire } from "node:module";
 import { readFile, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const require = createRequire(import.meta.url);
 const sharp = require("sharp");
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const svg = await readFile(path.join(root, "packaging/icons/doxaiz.svg"));
-const png = async (size) => sharp(svg).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
+const master = await readFile(path.join(root, "packaging/icons/doxaiz-1024.png"));
+const png = async (size) => sharp(master).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
 const write = async (file, data) => writeFile(path.join(root, file), data);
 
-// Settings → About and the Linux launcher.
+// Settings → About (also the in-app ProductMark) and the Linux launcher.
 await write("crates/ui/web/src/assets/icon.png", await png(128));
 await write("packaging/linux/doxaiz.png", await png(512));
 
