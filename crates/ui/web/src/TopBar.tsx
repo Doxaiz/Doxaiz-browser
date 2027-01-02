@@ -151,14 +151,14 @@ export function TopBar() {
     const button = menuButtonRef.current;
     if (!button) return;
     const rect = button.getBoundingClientRect();
-    const menuWidth = 288;
+    const menuWidth = 304;
     void send({
       cmd: "top_bar_popup",
       popup: "browser_menu",
       x: Math.max(0, Math.round(rect.right - menuWidth)),
       y: Math.round(rect.bottom + 4),
       width: menuWidth,
-      height: 250,
+      height: 292,
     });
   };
   const openDownloadsPopup = () => {
