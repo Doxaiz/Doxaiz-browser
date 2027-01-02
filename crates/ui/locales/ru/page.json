@@ -5,6 +5,7 @@
     "back": "Назад ({keys})",
     "forward": "Вперёд ({keys})",
     "reload": "Обновить ({keys})",
+    "stop": "Остановить",
     "peek": "<muted>Предпросмотр · </muted>{title}",
     "keep": "Оставить",
     "keep_title": "Оставить как вкладку ({keys})",

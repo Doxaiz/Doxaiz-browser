@@ -353,6 +353,11 @@ pub(super) enum UiCommand {
         #[serde(default)]
         id: Option<String>,
     },
+    /// Stop loading the active page, or the tab `id`.
+    Stop {
+        #[serde(default)]
+        id: Option<String>,
+    },
     /// System share menu for a tab's page at (`x`, `y`) on the screen.
     Share {
         id: String,
@@ -1625,6 +1630,16 @@ impl MagnetiteApp {
             UiCommand::Reload { id: Some(id) } => {
                 if let Some(c) = self.content_of(&id) {
                     engine.content_reload(c);
+                }
+            }
+            UiCommand::Stop { id: None } => {
+                if let Some(c) = self.focused_content(None) {
+                    engine.content_stop(c);
+                }
+            }
+            UiCommand::Stop { id: Some(id) } => {
+                if let Some(c) = self.content_of(&id) {
+                    engine.content_stop(c);
                 }
             }
             UiCommand::Share { id, x, y } => {

@@ -5,6 +5,7 @@
     "back": "Back ({keys})",
     "forward": "Forward ({keys})",
     "reload": "Reload ({keys})",
+    "stop": "Stop",
     "peek": "<muted>Peek · </muted>{title}",
     "keep": "Keep",
     "keep_title": "Keep as tab ({keys})",

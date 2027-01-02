@@ -333,7 +333,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 .topbar-tab[data-section-start]::before { content: ""; position: absolute; left: -5px; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
 /* Persistent pages use a favicon-sized footprint, with their full names kept
    in the tooltip and accessible button label. */
-.topbar-tab[data-pinned] { flex: 0 0 52px; min-width: 52px; max-width: 52px; }
+.topbar-tab[data-pinned] { flex: 0 0 44px; min-width: 44px; max-width: 44px; }
 .topbar-tab[data-pinned] .topbar-tab-title { justify-content: center; gap: 3px; padding: 0; }
 .topbar-tab[data-split]:not([data-active]) { border-top-color: color-mix(in srgb, var(--space) 38%, transparent); }
 .topbar-tab-group-count { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 14px; height: 15px; padding: 0 4px; border-radius: 4px; background: rgb(var(--ink) / 0.09); color: var(--secondary); font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
