@@ -4,6 +4,7 @@
 
 use cef::*;
 use serde::{Deserialize, Serialize};
+use std::sync::atomic::{AtomicI32, Ordering};
 
 use crate::client::MagnetiteClient;
 use crate::engine::{Engine, WindowId, WindowState};
@@ -224,8 +225,12 @@ impl Engine {
     pub(crate) const PAGE_RADIUS: i32 = 10;
     /// How far the window-drag strip reaches into the top of the pages.
     const GRAB_OVERLAP: i32 = 6;
-    /// Height of the top bar (`doxaiz://ui/topbar`).
-    pub const TOP_BAR_HEIGHT: i32 = 78;
+    /// Height of the top bar (`doxaiz://ui/topbar`): its tabs row and its
+    /// navigation row together (46 + 48 in the page, in points).
+    pub const TOP_BAR_HEIGHT: i32 = 94;
+    /// Height of the bookmarks bar row inside the top bar, while it shows
+    /// (`set_bookmarks_bar_visible`); the page's row is this tall.
+    pub const BOOKMARKS_BAR_HEIGHT: i32 = 36;
     /// Height of the developer bar (`doxaiz://ui/devbar`).
     pub const DEV_BAR_HEIGHT: i32 = 36;
 
@@ -475,7 +480,7 @@ impl Engine {
     /// while it is on.
     pub(crate) fn top_bar_offset(&self) -> i32 {
         if self.top_bar_visible() {
-            Self::TOP_BAR_HEIGHT
+            TOP_BAR_HEIGHT_PX.load(Ordering::Relaxed)
         } else {
             0
         }
@@ -501,7 +506,7 @@ impl Engine {
             SidebarSide::Right => 0,
         };
         let top_bar = if inner.top_bar_visible {
-            Self::TOP_BAR_HEIGHT
+            TOP_BAR_HEIGHT_PX.load(Ordering::Relaxed)
         } else {
             0
         };
@@ -578,6 +583,29 @@ impl Engine {
         self.update_edge_zone();
     }
 
+    /// Show the bookmarks bar row inside the top bar, or hide it: the bar's
+    /// view is laid out at the new height (`TopBarViewDelegate` reads
+    /// `TOP_BAR_HEIGHT_PX`) and the pages below follow. One setting for
+    /// every window, like the top bar itself.
+    pub fn set_bookmarks_bar_visible(&self, visible: bool) {
+        {
+            let mut inner = self.lock();
+            if inner.bookmarks_bar == visible {
+                return;
+            }
+            inner.bookmarks_bar = visible;
+        }
+        TOP_BAR_HEIGHT_PX.store(top_bar_px(visible), Ordering::Relaxed);
+        for win in self.windows() {
+            self.in_window(win, || {
+                if let Some(window) = self.frame_window() {
+                    window.layout();
+                }
+                self.reposition_contents();
+            });
+        }
+    }
+
     /// The current window's top bar follows the setting.
     pub(crate) fn show_top_bar(&self, visible: bool) {
         let frame = {
@@ -594,7 +622,7 @@ impl Engine {
         match view {
             Some(view) => View::from(&view).set_visible(visible.into()),
             None if visible => {
-                let Some(view) = create_bar_view("topbar", Self::TOP_BAR_HEIGHT) else {
+                let Some(view) = create_top_bar_view() else {
                     return;
                 };
                 // Before the view is added: its browser is matched to its
@@ -1152,6 +1180,78 @@ wrap_browser_view_delegate! {
             1
         }
     }
+}
+
+/// The top bar's height in points now: its base rows plus the bookmarks
+/// bar while that shows. `set_bookmarks_bar_visible` stores it and lays
+/// the windows out again; `TopBarViewDelegate` reads it for the view's
+/// size, so no view is remade when the bar comes or goes.
+static TOP_BAR_HEIGHT_PX: AtomicI32 = AtomicI32::new(Engine::TOP_BAR_HEIGHT);
+
+fn top_bar_px(bookmarks_bar: bool) -> i32 {
+    Engine::TOP_BAR_HEIGHT
+        + if bookmarks_bar {
+            Engine::BOOKMARKS_BAR_HEIGHT
+        } else {
+            0
+        }
+}
+
+wrap_browser_view_delegate! {
+    struct TopBarViewDelegate {
+        height: i32,
+    }
+    impl ViewDelegate {
+        // The live height, with the bookmarks bar while it shows: never
+        // below the base height the view was made with.
+        fn preferred_size(&self, _view: Option<&mut View>) -> Size {
+            Size { width: 1, height: self.height.max(TOP_BAR_HEIGHT_PX.load(Ordering::Relaxed)) }
+        }
+        fn minimum_size(&self, _view: Option<&mut View>) -> Size {
+            Size { width: 1, height: self.height.max(TOP_BAR_HEIGHT_PX.load(Ordering::Relaxed)) }
+        }
+        fn maximum_size(&self, _view: Option<&mut View>) -> Size {
+            Size { width: i32::MAX, height: self.height.max(TOP_BAR_HEIGHT_PX.load(Ordering::Relaxed)) }
+        }
+        // A column layout asks this, not the preferred size.
+        fn height_for_width(&self, _view: Option<&mut View>, _width: ::std::os::raw::c_int) -> ::std::os::raw::c_int {
+            self.height.max(TOP_BAR_HEIGHT_PX.load(Ordering::Relaxed))
+        }
+    }
+    impl BrowserViewDelegate {
+        fn browser_runtime_style(&self) -> RuntimeStyle { RuntimeStyle::ALLOY }
+        fn on_popup_browser_view_created(
+            &self,
+            _browser_view: Option<&mut BrowserView>,
+            _popup_browser_view: Option<&mut BrowserView>,
+            _is_devtools: ::std::os::raw::c_int,
+        ) -> ::std::os::raw::c_int {
+            // No popups from a bar's page.
+            1
+        }
+    }
+}
+
+/// The top bar's view, sized by `TopBarViewDelegate` from the live height:
+/// the tabs and navigation rows, plus the bookmarks bar while it shows.
+fn create_top_bar_view() -> Option<BrowserView> {
+    let engine = Engine::global();
+    let mut client = MagnetiteClient::top_bar();
+    let mut delegate = TopBarViewDelegate::new(Engine::TOP_BAR_HEIGHT);
+    let settings = BrowserSettings {
+        background_color: engine.lock().win.chrome_color,
+        ..Default::default()
+    };
+    // Next to the sidebar's page, also on a development server.
+    let url = format!("{}/topbar", engine.config().ui_url.trim_end_matches('/'));
+    browser_view_create(
+        Some(&mut client),
+        Some(&CefString::from(url.as_str())),
+        Some(&settings),
+        None,
+        None,
+        Some(&mut delegate),
+    )
 }
 
 /// The top bar's view: our UI at `doxaiz://ui/topbar`, full width.

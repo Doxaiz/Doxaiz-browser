@@ -253,6 +253,9 @@ pub(crate) struct Inner {
     pub extension_new_tabs: bool,
     /// The top bar is on (`set_top_bar_visible`).
     pub top_bar_visible: bool,
+    /// The bookmarks bar row inside the top bar shows
+    /// (`set_bookmarks_bar_visible`).
+    pub bookmarks_bar: bool,
     /// When the frame around the pages shows (`set_page_frame`).
     pub page_frame: crate::PageFrame,
     /// Where DevTools open, and the docked ones per page.
@@ -408,6 +411,7 @@ impl Engine {
                 chrome_toolbar: config.chrome_toolbar,
                 extension_new_tabs: false,
                 top_bar_visible: false,
+                bookmarks_bar: false,
                 page_frame: crate::PageFrame::default(),
                 devtools_dock: crate::DevToolsDock::default(),
                 docked: HashMap::new(),

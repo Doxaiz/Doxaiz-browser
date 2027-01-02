@@ -7,11 +7,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { AddressRow } from "./AddressRow";
 import { Favicon } from "./Favicon";
 import { record } from "./recorder";
-import { Back, Close, DownloadIcon, Forward, Maximize, MenuIcon, Minus, Reload, SidebarIcon, Speaker, SpeakerOff, SplitIcon, UserIcon } from "./Icons";
+import { Back, ChevronDown, Close, DownloadIcon, FolderIcon, Forward, Maximize, MenuIcon, Minus, Reload, SidebarIcon, Speaker, SpeakerOff, SplitIcon, UserIcon } from "./Icons";
 import { UnreadCount } from "./UnreadCount";
 import { PinnedExtensions, SLOT } from "./PinnedExtensions";
 import { windowBackground } from "./backgrounds";
-import { IS_LINUX, IS_MAC, accentCss, applyAppearance, dockedSide, findTab, hostOf, keyLabel, lookOf, onRecord, profileName, send, splitGroup, splitIds, subscribe, type SidebarNode, type TabItem, type UiState } from "./bridge";
+import { IS_LINUX, IS_MAC, accentCss, applyAppearance, dockedSide, findTab, hostOf, keyLabel, lookOf, onRecord, profileName, send, splitGroup, splitIds, subscribe, type Folder, type SidebarNode, type TabItem, type UiState } from "./bridge";
+import type { MenuItem } from "./ContextMenu";
+import { openMenuWindow } from "./menuWindow";
 import { rich, t } from "./i18n";
 import { keysHint } from "./settings/shortcutKeys";
 import { dragging, dropTab, endDrag, indexAfterTaking, movedIds, startDrag } from "./dnd";
@@ -151,14 +153,14 @@ export function TopBar() {
     const button = menuButtonRef.current;
     if (!button) return;
     const rect = button.getBoundingClientRect();
-    const menuWidth = 288;
+    const menuWidth = 304;
     void send({
       cmd: "top_bar_popup",
       popup: "browser_menu",
       x: Math.max(0, Math.round(rect.right - menuWidth)),
       y: Math.round(rect.bottom + 4),
       width: menuWidth,
-      height: 250,
+      height: 292,
     });
   };
   const openDownloadsPopup = () => {
@@ -221,6 +223,66 @@ export function TopBar() {
     const list = tabListRef.current;
     if (list) list.scrollBy({ left: direction * Math.max(144, list.clientWidth * 0.72), behavior: tabScrollBehavior() });
   };
+  // The bookmarks bar (Settings → Appearance): the active space's bookmarks
+  // in a row under the address. A folder's menu opens in a window of its
+  // own (menuWindow): this page is too short to hold one.
+  const bookmarksOn = state.settings.appearance.bookmarks_bar;
+  const barBookmarks = state.sidebar.spaces.find((space) => space.id === state.active_space)?.bookmarks ?? [];
+  // A folder inside a folder opens the next menu in its place: menu rows
+  // nest one level only, the menu window takes the rest.
+  const folderMenuPos = useRef({ x: 0, y: 0 });
+  const bookmarkItems = (nodes: SidebarNode[]): MenuItem[] =>
+    nodes.map((node) =>
+      node.kind === "folder"
+        ? {
+            label: node.title,
+            icon: <FolderIcon width={16} height={16} />,
+            disabled: node.children.length === 0,
+            onClick: () => openMenuWindow(folderMenuPos.current.x, folderMenuPos.current.y, bookmarkItems(node.children)),
+          }
+        : {
+            label: node.title || hostOf(node.url),
+            icon: <Favicon url={node.url} />,
+            onClick: () => void send({ cmd: "open_bookmark", id: node.id }),
+          },
+    );
+  const openFolderMenu = (event: React.MouseEvent<HTMLButtonElement>, folder: Folder) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    folderMenuPos.current = { x: rect.left, y: rect.bottom };
+    openMenuWindow(rect.left, rect.bottom, bookmarkItems(folder.children));
+  };
+  const bookmarksBar = bookmarksOn ? (
+    <div className="topbar-bookmarks">
+      {barBookmarks.map((node) =>
+        node.kind === "folder" ? (
+          <button
+            key={node.id}
+            type="button"
+            className="topbar-bookmark no-drag"
+            title={node.title}
+            disabled={node.children.length === 0}
+            onClick={(event) => openFolderMenu(event, node)}
+          >
+            <FolderIcon width={15} height={15} />
+            <span>{node.title}</span>
+            {node.children.length > 0 && <ChevronDown width={12} height={12} />}
+          </button>
+        ) : (
+          <button
+            key={node.id}
+            type="button"
+            className="topbar-bookmark no-drag"
+            title={node.title ? `${node.title} · ${node.url}` : node.url}
+            onClick={(event) => void send({ cmd: "open_bookmark", id: node.id, background: IS_MAC ? event.metaKey : event.ctrlKey })}
+            onAuxClick={(event) => event.button === 1 && void send({ cmd: "open_bookmark", id: node.id, background: true })}
+          >
+            <Favicon url={node.url} />
+            <span>{node.title || hostOf(node.url)}</span>
+          </button>
+        ),
+      )}
+    </div>
+  ) : null;
   return (
     <div
       className="topbar titlebar-drag"
@@ -230,7 +292,7 @@ export function TopBar() {
       onPointerDownCapture={() => IS_LINUX && send({ cmd: "bar_pressed" })}
     >
       {/* Yandex-style order: tabs above the navigation and address row. */}
-      <div className="topbar-tabs titlebar-drag" data-tab-style={appearance?.top_bar_tab_style ?? "classic"} data-tab-width={appearance?.top_bar_tab_width ?? "standard"} style={{ paddingLeft: IS_MAC ? 86 : 8, paddingRight: IS_MAC ? 0 : 8 }} role="toolbar" aria-label={t("sidebar.tabs_on_top.label")}>
+      <div className="topbar-tabs titlebar-drag" data-tab-style={appearance?.top_bar_tab_style ?? "pills"} data-tab-width={appearance?.top_bar_tab_width ?? "standard"} style={{ paddingLeft: IS_MAC ? 86 : 8, paddingRight: IS_MAC ? 0 : 8 }} role="toolbar" aria-label={t("sidebar.tabs_on_top.label")}>
         {tabScroll.left && (
           <button className="topbar-tab-scroll no-drag" aria-label={t("sidebar.tabs_on_top.scroll_left")} title={t("sidebar.tabs_on_top.scroll_left")} onClick={() => scrollTabs(-1)}>
             <Back width={14} height={14} />
@@ -399,10 +461,10 @@ export function TopBar() {
       </div>
       <div className="topbar-controls">
         <div className="flex shrink-0 items-center gap-0.5 pl-2">
-          <button className="ib no-drag" onClick={() => send({ cmd: "toggle_sidebar" })} title={`${state.sidebar_visible ? t("page.top_bar.hide_sidebar") : t("page.top_bar.show_sidebar")}${keysHint(state.keys, "toggle_sidebar")}`}><SidebarIcon /></button>
           <button className="ib no-drag" disabled={!frontRt?.can_go_back} onClick={() => send({ cmd: "go_back" })} onAuxClick={(e) => e.button === 1 && send({ cmd: "open_history_tab", step: -1 })} title={t("page.top_bar.back", { keys: keyLabel("⌘[", "Alt+←") })}><Back /></button>
           <button className="ib no-drag" disabled={!frontRt?.can_go_forward} onClick={() => send({ cmd: "go_forward" })} onAuxClick={(e) => e.button === 1 && send({ cmd: "open_history_tab", step: 1 })} title={t("page.top_bar.forward", { keys: keyLabel("⌘]", "Alt+→") })}><Forward /></button>
-          <button className="ib no-drag" disabled={!activeItem && !state.peek} onClick={() => send({ cmd: "reload" })} onAuxClick={(e) => e.button === 1 && send({ cmd: "open_history_tab", step: 0 })} title={t("page.top_bar.reload", { keys: keyLabel("⌘R") })}><Reload /></button>
+          <button className="ib no-drag" disabled={!activeItem && !state.peek} onClick={() => send(frontRt?.loading ? { cmd: "stop" } : { cmd: "reload" })} onAuxClick={(e) => e.button === 1 && send({ cmd: "open_history_tab", step: 0 })} title={frontRt?.loading ? t("page.top_bar.stop") : t("page.top_bar.reload", { keys: keyLabel("⌘R") })}>{frontRt?.loading ? <Close /> : <Reload />}</button>
+          <button className="ib no-drag ml-1.5" aria-pressed={state.sidebar_visible} onClick={() => send({ cmd: "toggle_sidebar" })} title={`${state.sidebar_visible ? t("page.top_bar.hide_sidebar") : t("page.top_bar.show_sidebar")}${keysHint(state.keys, "toggle_sidebar")}`}><SidebarIcon /></button>
         </div>
 
         {/* The address, or the peek's controls in the same place so nothing moves. */}
@@ -436,6 +498,7 @@ export function TopBar() {
           <button ref={menuButtonRef} className="ib no-drag" aria-label={t("page.top_bar.menu")} title={t("page.top_bar.menu")} onClick={openBrowserMenu}><MenuIcon /></button>
         </div>
       </div>
+      {bookmarksBar}
     </div>
   );
 }

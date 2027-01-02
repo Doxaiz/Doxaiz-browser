@@ -319,6 +319,7 @@ export function AppearanceSection({ info, update, open }: { info: Info; update: 
       {draft.top_bar && (
         <>
           <Toggle label={t("settings.appearance.slim_sidebar.label")} hint={t("settings.appearance.slim_sidebar.hint")} checked={draft.slim_sidebar} onChange={(on) => set({ slim_sidebar: on }, true)} />
+          <Toggle label={t("settings.appearance.bookmarks_bar.label")} hint={t("settings.appearance.bookmarks_bar.hint")} checked={draft.bookmarks_bar} onChange={(on) => set({ bookmarks_bar: on }, true)} />
           <Field side label={t("settings.appearance.top_bar_tabs.label")} hint={t("settings.appearance.top_bar_tabs.hint")}>
             <div className="seg">
               {TOP_BAR_TAB_STYLES.map(([label, style]) => (

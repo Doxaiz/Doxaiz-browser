@@ -502,6 +502,8 @@ export interface Appearance {
   sidebar_side: SidebarSide;
   /** A row of extension icons below the sidebar's address, in place of the icons in its title band. */
   extension_bar: boolean;
+  /** A row of the active space's bookmarks under the address row; counts only with the top bar. */
+  bookmarks_bar: boolean;
   /** The docked sidebar shows only icons; counts only with the top bar. */
   slim_sidebar: boolean;
   /** How big the slim sidebar's icons are (`SLIM_ICON_PX`); it is as wide as they need. */
@@ -658,6 +660,7 @@ export type Command =
   /** Middle click on back (-1), reload (0) or forward (1): that page of the front page's history in a new tab. */
   | { cmd: "open_history_tab"; step: -1 | 0 | 1 }
   | { cmd: "reload"; id?: Id }
+  | { cmd: "stop"; id?: Id }
   /** The system's share menu at (`x`, `y`) on the screen (`screenX`, `screenY`). */
   | { cmd: "share"; id: Id; x: number; y: number }
   /** `notify`: the sidebar shows the result too (for a sender that closes at once). */
