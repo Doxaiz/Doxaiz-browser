@@ -497,6 +497,10 @@ pub struct Appearance {
     /// A row of extension icons below the sidebar's address, in place of
     /// the icons in its title band.
     pub extension_bar: bool,
+    /// A row of the active space's bookmarks under the address row in the
+    /// top bar. Counts only with the top bar; the engine grows the bar by
+    /// the row's height while it shows.
+    pub bookmarks_bar: bool,
     /// The docked sidebar shows only icons (`docked_width`). Counts only
     /// with the top bar (`slim`), which holds what needs the width: the
     /// window's buttons, navigation and the address.
@@ -582,6 +586,7 @@ impl Default for Appearance {
             top_bar_tab_width: TopBarTabWidth::Standard,
             sidebar_side: magnetite_engine::SidebarSide::Right,
             extension_bar: false,
+            bookmarks_bar: false,
             slim_sidebar: true,
             slim_icons: SlimIcons::Medium,
             space_switcher: SpaceSwitcher::Icons,

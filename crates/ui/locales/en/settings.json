@@ -628,6 +628,10 @@
       "label": "Extension bar",
       "hint": "A row of pinned extensions below the address, with a button that lists the rest. The icons leave the row above it."
     },
+    "bookmarks_bar": {
+      "label": "Bookmarks bar",
+      "hint": "A row of the active space bookmarks under the address row."
+    },
     "frame": {
       "label": "Frame around the page",
       "hint": "The gap between a page and the window's edges, and the page's round corners. Without it a page reaches the edges of the window.",

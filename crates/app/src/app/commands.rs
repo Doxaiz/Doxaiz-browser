@@ -1459,6 +1459,7 @@ impl MagnetiteApp {
     /// buttons.
     pub(super) fn apply_layout(engine: &Engine, appearance: &crate::state::Appearance) {
         engine.set_sidebar_width(appearance.docked_width());
+        engine.set_bookmarks_bar_visible(appearance.bookmarks_bar);
         let side = appearance.docked_side();
         if appearance.top_bar {
             engine.set_top_bar_visible(true);

@@ -502,6 +502,8 @@ export interface Appearance {
   sidebar_side: SidebarSide;
   /** A row of extension icons below the sidebar's address, in place of the icons in its title band. */
   extension_bar: boolean;
+  /** A row of the active space's bookmarks under the address row; counts only with the top bar. */
+  bookmarks_bar: boolean;
   /** The docked sidebar shows only icons; counts only with the top bar. */
   slim_sidebar: boolean;
   /** How big the slim sidebar's icons are (`SLIM_ICON_PX`); it is as wide as they need. */
